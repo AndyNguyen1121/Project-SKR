@@ -7,6 +7,7 @@
 #include "CharacterInputManager.generated.h"
 
 
+struct FInputActionValue;
 class UEnhancedPlayerInput;
 class UInputAction;
 
@@ -49,4 +50,7 @@ public:
 	UInputAction* BlockAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* DashAction;
+
+	// Movement Information
+	FVector2D RawMovementInput;
 };

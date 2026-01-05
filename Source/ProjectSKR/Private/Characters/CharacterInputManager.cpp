@@ -29,7 +29,7 @@ void UCharacterInputManager::BeginPlay()
 
 void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
-	//DEBUG_LOG(FString::Printf(TEXT("%.f"), Value.Get<FVector2D>()));
+	RawMovementInput = Value.Get<FVector2D>();
 }
 
 
@@ -44,6 +44,10 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 {
-	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, )
+	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleMovementInput);
+	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Canceled, [this]()
+	{
+		this->RawMovementInput = FVector2D::ZeroVector;
+	});
 }
 
