@@ -1,0 +1,52 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Components/ActorComponent.h"
+#include "CharacterInputManager.generated.h"
+
+
+class UEnhancedPlayerInput;
+class UInputAction;
+
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+class PROJECTSKR_API UCharacterInputManager : public UActorComponent
+{
+	GENERATED_BODY()
+
+public:
+	// Sets default values for this component's properties
+	UCharacterInputManager();
+
+protected:
+	// Called when the game starts
+	virtual void BeginPlay() override;
+
+	void HandleMovementInput(const FInputActionValue& Value);
+
+public:
+	// Called every frame
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
+	                           FActorComponentTickFunction* ThisTickFunction) override;
+
+	void SetupInputs(UEnhancedInputComponent* PlayerInput);
+
+	// Input Actions
+	UPROPERTY(EditAnywhere)
+	UInputAction* LightAttackAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* HeavyAttackAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* SpecialAttackAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* GrabAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* MovementAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* JumpAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* BlockAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* DashAction;
+};
