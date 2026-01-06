@@ -45,7 +45,8 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 {
 	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleMovementInput);
-	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Canceled, [this]()
+	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Canceled,
+	[this](const FInputActionInstance& Instance)
 	{
 		this->RawMovementInput = FVector2D::ZeroVector;
 	});
