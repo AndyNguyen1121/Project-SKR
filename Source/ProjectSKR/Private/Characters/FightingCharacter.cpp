@@ -1,9 +1,10 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
+#include "Characters/FightingCharacter.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Characters/CharacterInputManager.h"
-#include "Characters/FightingCharacter.h"
+
 
 // Sets default values
 AFightingCharacter::AFightingCharacter()
