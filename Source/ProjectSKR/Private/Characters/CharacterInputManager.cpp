@@ -30,6 +30,8 @@ void UCharacterInputManager::BeginPlay()
 void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
 	RawMovementInput = Value.Get<FVector2D>();
+
+	DEBUG_LOG(GetOwner()->GetName());
 }
 
 
