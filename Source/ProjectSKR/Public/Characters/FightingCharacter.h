@@ -25,6 +25,8 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
 
+	void HandleHorizontalMovement();
+
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

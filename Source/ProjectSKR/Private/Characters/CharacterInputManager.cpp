@@ -31,8 +31,26 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
 	RawMovementInput = Value.Get<FVector2D>();
 
-	float ClampedHorizontal = RawMovementInput.X > 0 ? 1 : -1;
-	float ClampedVertical = RawMovementInput.Y > 0 ? 1 : -1;
+	float ClampedHorizontal = 0.0f;
+	if (RawMovementInput.X > 0)
+	{
+		ClampedHorizontal = 1.0f;
+	}
+	else if (RawMovementInput.X < 0)
+	{
+		ClampedHorizontal = -1.0f;
+	}
+	
+	float ClampedVertical = 0.0f;
+	if (RawMovementInput.Y > 0)
+	{
+		ClampedVertical = 1.0f;
+	}
+	else if (RawMovementInput.Y < 0)
+	{
+		ClampedVertical = -1.0f;
+	}
+	
 	MoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 }
 
@@ -49,7 +67,7 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 {
 	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleMovementInput);
-	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Canceled,
+	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
 		this->RawMovementInput = FVector2D::ZeroVector;

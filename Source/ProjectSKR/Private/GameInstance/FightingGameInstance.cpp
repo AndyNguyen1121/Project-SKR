@@ -3,7 +3,3 @@
 
 #include "GameInstance/FightingGameInstance.h"
 
-AActor* UFightingGameInstance::GetEnemyPlayer(const AActor* Player)
-{
-	return nullptr;
-}
