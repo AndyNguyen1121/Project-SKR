@@ -3,7 +3,9 @@
 #include "Characters/FightingCharacter.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterInputManager.h"
+#include "Kismet/GameplayStatics.h"
 
 
 // Sets default values
@@ -27,6 +29,17 @@ void AFightingCharacter::BeginPlay()
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
 	}*/
+
+	
+}
+
+void AFightingCharacter::HandleHorizontalMovement()
+{
+	if (InputManager->MoveAmount == 0)
+		return;
+
+	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
+
 	
 }
 
@@ -34,6 +47,17 @@ void AFightingCharacter::BeginPlay()
 void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (InputManager->MoveAmount == 0)
+		return;
+
+	if (AFightingGameCamera::MainCamera)
+	{
+		FVector CameraRight = AFightingGameCamera::MainCamera->GetActorRightVector();
+		AddMovementInput(CameraRight, 100);
+	}
+
+
 }
 
 // Called to bind functionality to input

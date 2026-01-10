@@ -13,15 +13,5 @@ UCLASS()
 class PROJECTSKR_API UFightingGameInstance : public UGameInstance
 {
 	GENERATED_BODY()
-
-public:
 	
-	UPROPERTY(BlueprintReadWrite)
-	AActor* Player1;
-
-	UPROPERTY(BlueprintReadWrite)
-	AActor* Player2;
-
-	UFUNCTION(BlueprintCallable)
-	AActor* GetEnemyPlayer(const AActor* Player);
 };
