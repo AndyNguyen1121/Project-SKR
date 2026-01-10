@@ -34,4 +34,7 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterInputManager* GetInputManager();
 };

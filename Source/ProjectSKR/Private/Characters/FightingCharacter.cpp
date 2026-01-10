@@ -50,3 +50,8 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	}
 }
 
+UCharacterInputManager* AFightingCharacter::GetInputManager()
+{
+	return InputManager;
+}
+

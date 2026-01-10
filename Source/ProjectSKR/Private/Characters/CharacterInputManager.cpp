@@ -31,7 +31,9 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
 	RawMovementInput = Value.Get<FVector2D>();
 
-	DEBUG_LOG(GetOwner()->GetName());
+	float ClampedHorizontal = RawMovementInput.X > 0 ? 1 : -1;
+	float ClampedVertical = RawMovementInput.Y > 0 ? 1 : -1;
+	MoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 }
 
 
@@ -51,6 +53,8 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	[this](const FInputActionInstance& Instance)
 	{
 		this->RawMovementInput = FVector2D::ZeroVector;
+		this->MoveAmount = 0;
+		this->LocalMovementDirection = FVector2D::ZeroVector;
 	});
 }
 
