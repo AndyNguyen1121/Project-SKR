@@ -52,5 +52,13 @@ public:
 	UInputAction* DashAction;
 
 	// Movement Information
+	UPROPERTY(BlueprintReadOnly)
 	FVector2D RawMovementInput;
+
+	UPROPERTY(BlueprintReadOnly)
+	FVector2D LocalMovementDirection;
+
+	UPROPERTY(BlueprintReadOnly)
+	float MoveAmount;
+	
 };
