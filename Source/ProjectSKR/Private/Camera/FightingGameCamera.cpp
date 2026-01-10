@@ -10,8 +10,6 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "ProjectSKR/DebugMacros.h"
 
-AFightingGameCamera* AFightingGameCamera::MainCamera = nullptr;
-
 // Sets default values
 AFightingGameCamera::AFightingGameCamera()
 {
@@ -32,16 +30,6 @@ void AFightingGameCamera::BeginPlay()
 	{
 		UGameplayStatics::GetPlayerController(GetWorld(), 0)->SetViewTargetWithBlend(this);
 	}
-	
-	if (!MainCamera)
-	{
-		MainCamera = this;
-	}
-	else
-	{
-		DEBUG_ERR("There is more than one FightingCameraManager in the level");
-	}
-	
 }
 
 // Called every frame

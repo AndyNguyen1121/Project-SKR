@@ -53,7 +53,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 
 	if (AFightingGameCamera::MainCamera)
 	{
-		FVector CameraRight = AFightingGameCamera::MainCamera->GetActorRightVector();
+		FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
 		AddMovementInput(CameraRight, 100);
 	}
 

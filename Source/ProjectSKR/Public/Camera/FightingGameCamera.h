@@ -52,8 +52,6 @@ public:
 	UPROPERTY(EditAnywhere)
 	AActor* Player2;
 
-	static AFightingGameCamera* MainCamera;
-
 private:
 	float LastDotSign = 1;
 	bool bIsFlipped;
