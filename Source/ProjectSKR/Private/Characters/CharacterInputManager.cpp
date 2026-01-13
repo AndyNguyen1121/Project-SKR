@@ -31,15 +31,14 @@ void UCharacterInputManager::BeginPlay()
 
 void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
+	if (!IsValid(GetWorld()) || !IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)))
+		return;
+	
 	RawMovementInput = Value.Get<FVector2D>();
+	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
+	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
 
-	if (IsValid(GetWorld()))
-	{
-		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
-		FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
-		//MovementDirection = CameraRight * NormalizedMovementInput.X;
-	}
-
+	// Get clamped input
 	float ClampedHorizontal = 0.0f;
 	if (RawMovementInput.X > 0)
 	{
@@ -59,10 +58,35 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 	{
 		ClampedVertical = -1.0f;
 	}
-	
 	MoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 
-	FVector InverseDirection = UKismetMathLibrary::InverseTransformDirection(GetOwner()->GetActorTransform(), )
+	// Get local direction
+	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
+	WorldDirection += Camera->GetActorUpVector() * RawMovementInput.Y;
+	WorldDirection.Normalize();
+
+	FVector NormalizedLocalWorldDirection = UKismetMathLibrary::InverseTransformDirection(GetOwner()->GetActorTransform(), WorldDirection);
+	NormalizedLocalWorldDirection.Normalize();
+
+	LocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, NormalizedLocalWorldDirection.Z);
+	
+	if (LocalMovementDirection.X > 0)
+	{
+		LocalMovementDirection.X = 1.0f;
+	}
+	else if (LocalMovementDirection.X < 0)
+	{
+		LocalMovementDirection.X = -1.0f;
+	}
+
+	if (LocalMovementDirection.Y > 0)
+	{
+		LocalMovementDirection.Y = 1.0f;
+	}
+	else if (LocalMovementDirection.Y < 0)
+	{
+		LocalMovementDirection.Y = -1.0f;
+	}
 }
 
 
