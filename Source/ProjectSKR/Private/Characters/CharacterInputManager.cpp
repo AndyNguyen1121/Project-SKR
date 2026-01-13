@@ -4,6 +4,8 @@
 #include "Characters/CharacterInputManager.h"
 
 #include "EnhancedInputComponent.h"
+#include "Kismet/GameplayStatics.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -31,6 +33,13 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
 	RawMovementInput = Value.Get<FVector2D>();
 
+	if (IsValid(GetWorld()))
+	{
+		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
+		FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
+		//MovementDirection = CameraRight * NormalizedMovementInput.X;
+	}
+
 	float ClampedHorizontal = 0.0f;
 	if (RawMovementInput.X > 0)
 	{
@@ -52,6 +61,8 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 	}
 	
 	MoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
+
+	FVector InverseDirection = UKismetMathLibrary::InverseTransformDirection(GetOwner()->GetActorTransform(), )
 }
 
 

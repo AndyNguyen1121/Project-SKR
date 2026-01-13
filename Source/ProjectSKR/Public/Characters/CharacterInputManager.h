@@ -56,6 +56,9 @@ public:
 	FVector2D RawMovementInput;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	FVector2D MovementDirection;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)

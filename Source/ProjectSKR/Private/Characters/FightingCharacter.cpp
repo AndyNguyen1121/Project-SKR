@@ -5,6 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterInputManager.h"
+#include "GameMode/FightingGameMode.h"
 #include "Kismet/GameplayStatics.h"
 
 
@@ -21,16 +22,6 @@ AFightingCharacter::AFightingCharacter()
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
-	/*if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
-	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-		{
-			Subsystem->AddMappingContext(InputMappingContext, 0);
-		}
-	}*/
-
-	
 }
 
 void AFightingCharacter::HandleHorizontalMovement()
@@ -43,20 +34,14 @@ void AFightingCharacter::HandleHorizontalMovement()
 	
 }
 
+
+
 // Called every frame
 void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	if (InputManager->MoveAmount == 0)
-		return;
-
-	if (AFightingGameCamera::MainCamera)
-	{
-		FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
-		AddMovementInput(CameraRight, 100);
-	}
-
+	HandleMovement();
+	HandleRotation();
 
 }
 
@@ -70,6 +55,35 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 		if (InputManager)
 		{
 			InputManager->SetupInputs(EnhancedInputComponent);
+		}
+	}
+}
+
+
+void AFightingCharacter::HandleMovement()
+{
+	if (InputManager->MoveAmount == 0)
+		return;
+
+	if (IsValid(GetWorld()))
+	{
+		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
+		AddMovementInput(CameraRight, 100 * FMath::Sign(InputManager->RawMovementInput.X));
+	}
+}
+
+void AFightingCharacter::HandleRotation()
+{
+	if (AFightingGameMode* GameMode = Cast<AFightingGameMode>(GetWorld()->GetAuthGameMode()))
+	{
+		if (IsValid(GameMode->GetEnemyPlayer(this)))
+		{
+			AActor* Enemy = GameMode->GetEnemyPlayer(this);
+			FVector DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
+			DirToEnemy.Z = 0;
+			DirToEnemy.Normalize();
+
+			SetActorRotation(DirToEnemy.Rotation());
 		}
 	}
 }

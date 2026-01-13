@@ -26,6 +26,8 @@ protected:
 	UCharacterInputManager* InputManager;
 
 	void HandleHorizontalMovement();
+	void HandleMovement();
+	void HandleRotation();
 
 public:
 	// Called every frame
