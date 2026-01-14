@@ -6,6 +6,7 @@
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterInputManager.h"
 #include "GameMode/FightingGameMode.h"
+#include "GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 
 
@@ -22,6 +23,16 @@ AFightingCharacter::AFightingCharacter()
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(InputMappingContext, 0);
+		}
+	}
+
+	GetWorld()->SpawnActor(Camera);
 }
 
 void AFightingCharacter::HandleHorizontalMovement()
@@ -74,11 +85,11 @@ void AFightingCharacter::HandleMovement()
 
 void AFightingCharacter::HandleRotation()
 {
-	if (AFightingGameMode* GameMode = Cast<AFightingGameMode>(GetWorld()->GetAuthGameMode()))
+	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
 	{
-		if (IsValid(GameMode->GetEnemyPlayer(this)))
+		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
-			AActor* Enemy = GameMode->GetEnemyPlayer(this);
+			AActor* Enemy = GameState->GetEnemyPlayer(this);
 			FVector DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
 			DirToEnemy.Z = 0;
 			DirToEnemy.Normalize();

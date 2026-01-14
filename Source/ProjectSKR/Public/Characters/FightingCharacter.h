@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "FightingCharacter.generated.h"
 
+class AFightingGameCamera;
 class UCharacterInputManager;
 class UInputMappingContext;
 
@@ -41,4 +42,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UCharacterInputManager* GetInputManager();
+
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AFightingGameCamera> Camera;
 };

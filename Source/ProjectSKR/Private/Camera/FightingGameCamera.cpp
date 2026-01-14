@@ -4,10 +4,14 @@
 #include "Camera/FightingGameCamera.h"
 
 #include "Camera/CameraComponent.h"
+#include "GameFramework/GameStateBase.h"
+#include "GameFramework/PlayerState.h"
 #include "GameInstance/FightingGameInstance.h"
 #include "GameMode/FightingGameMode.h"
+#include "GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
 // Sets default values
@@ -17,41 +21,46 @@ AFightingGameCamera::AFightingGameCamera()
 	PrimaryActorTick.bCanEverTick = true;
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
-
-
 }
 
 // Called when the game starts or when spawned
 void AFightingGameCamera::BeginPlay()
 {
 	Super::BeginPlay();
-
-	if (UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	if (IsValid(PC))
 	{
-		UGameplayStatics::GetPlayerController(GetWorld(), 0)->SetViewTargetWithBlend(this);
+		PC->SetViewTargetWithBlend(this);
+		bCameraViewSet = true;
 	}
 }
+
 
 // Called every frame
 void AFightingGameCamera::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-
-	// inefficient change later
 	if (!Player1 || !Player2)
 	{
-		if (AFightingGameMode* FightingGameMode = Cast<AFightingGameMode>(UGameplayStatics::GetGameMode(this)))
+		AFightingGameState* FS = GetWorld()->GetGameState<AFightingGameState>();
+		if (!FS) return;
+
+		Player1 = FS->Player1;
+		Player2 = FS->Player2;
+
+		if (!Player1 || !Player2)
 		{
-			this->Player1 = FightingGameMode->Player1;
-			this->Player2 = FightingGameMode->Player2;
-		}
-		else
-		{
-			DEBUG_ERR("Uninitialized players in game instance.")
 			return;
 		}
-	}
 
+		
+	}
+	else if (!bCameraViewSet)
+	{
+		
+	}
+	
+	
 	FVector Midpoint = (Player1->GetActorLocation() + Player2->GetActorLocation()) * 0.5f;
 	Midpoint.Z = 0;
 
@@ -105,5 +114,7 @@ void AFightingGameCamera::Tick(float DeltaTime)
 	FRotator BlendedRotation = UKismetMathLibrary::RInterpTo_Constant(GetActorRotation(), TiltRotation, GetWorld()->GetDeltaSeconds(), RotateBlendAmount);
 	SetActorRotation(BlendedRotation);
 }
+
+
 
 

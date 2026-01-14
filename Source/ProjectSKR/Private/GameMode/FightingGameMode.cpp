@@ -4,24 +4,31 @@
 #include "GameMode/FightingGameMode.h"
 
 #include "Characters/FightingCharacter.h"
+#include "GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
-AActor* AFightingGameMode::GetEnemyPlayer(const AActor* Player)
+
+
+void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
-	if (!Cast<AFightingCharacter>(Player))
+	Super::PostLogin(NewPlayer);
+
+	APawn* Pawn = NewPlayer->GetPawnOrSpectator();
+	if (!Pawn) return;
+
+	AFightingGameState* FS = GetGameState<AFightingGameState>();
+	if (!FS) return;
+
+	if (!FS->Player1)
 	{
-		DEBUG_ERR("Tried to retrieve enemy but the object calling the function is not a fighting game character.")
-		return nullptr;
+		FS->Player1 = Pawn;
 	}
-	
-	if (Player == Player1)
+	else if (!FS->Player2)
 	{
-		return Player2;
-	}
-	else
-	{
-		return Player1;
+		FS->Player2 = Pawn;
 	}
 }
+
 

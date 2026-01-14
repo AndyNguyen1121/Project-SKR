@@ -47,10 +47,10 @@ public:
 	float RotateBlendAmount = 200.f;
 	
 	UPROPERTY(EditAnywhere)
-	AActor* Player1;
+	APawn* Player1;
 
 	UPROPERTY(EditAnywhere)
-	AActor* Player2;
+	APawn* Player2;
 
 private:
 	float LastDotSign = 1;
@@ -62,4 +62,7 @@ private:
 	UPROPERTY(VisibleAnywhere, Instanced, Category="StaticMeshObject")
 	UCameraComponent* Camera;
 	
+	bool bCameraViewSet;
+
+
 };

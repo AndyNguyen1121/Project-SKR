@@ -17,15 +17,6 @@ class PROJECTSKR_API AFightingGameMode : public AGameModeBase
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(BlueprintReadWrite)
-	AActor* Player1;
-
-	UPROPERTY(BlueprintReadWrite)
-	AActor* Player2;
-
-	UFUNCTION(BlueprintCallable)
-	AActor* GetEnemyPlayer(const AActor* Player);
-	
-
+	virtual void PostLogin(APlayerController* NewPlayer) override;
 	
 };
