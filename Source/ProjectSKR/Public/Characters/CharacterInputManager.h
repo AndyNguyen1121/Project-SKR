@@ -54,7 +54,7 @@ public:
 	UInputAction* DashAction;
 
 	// Movement Information
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D RawMovementInput;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
@@ -71,4 +71,7 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void SetLocalInputDirection(FVector2D Input);
+
+	UFUNCTION(Server, Reliable)
+	void SetRawInput(FVector2D Input);
 };

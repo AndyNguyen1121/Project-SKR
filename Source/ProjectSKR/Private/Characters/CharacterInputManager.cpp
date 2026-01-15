@@ -35,7 +35,7 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 	if (!IsValid(GetWorld()) || !IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)))
 		return;
 	
-	RawMovementInput = Value.Get<FVector2D>();
+	SetRawInput(Value.Get<FVector2D>());
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
 
@@ -109,7 +109,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
-		this->RawMovementInput = FVector2D::ZeroVector;
+		SetRawInput(FVector2D::ZeroVector);
 		SetMoveAmount(0);
 		SetLocalInputDirection(FVector2D::ZeroVector);
 	});
@@ -121,6 +121,11 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
+}
+
+void UCharacterInputManager::SetRawInput_Implementation(FVector2D Input)
+{
+	RawMovementInput = Input;
 }
 
 void UCharacterInputManager::SetMoveAmount_Implementation(float Value)

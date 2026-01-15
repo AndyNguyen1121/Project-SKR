@@ -41,8 +41,6 @@ void AFightingCharacter::HandleHorizontalMovement()
 		return;
 
 	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
-
-	
 }
 
 
