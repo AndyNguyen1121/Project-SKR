@@ -6,6 +6,7 @@
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -16,7 +17,7 @@ UCharacterInputManager::UCharacterInputManager()
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
-	// ...
+	SetIsReplicated(true);
 }
 
 
@@ -58,7 +59,8 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 	{
 		ClampedVertical = -1.0f;
 	}
-	MoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
+	float CalculatedMoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
+	SetMoveAmount(CalculatedMoveAmount);
 
 	// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
@@ -68,25 +70,27 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 	FVector NormalizedLocalWorldDirection = UKismetMathLibrary::InverseTransformDirection(GetOwner()->GetActorTransform(), WorldDirection);
 	NormalizedLocalWorldDirection.Normalize();
 
-	LocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, NormalizedLocalWorldDirection.Z);
+	FVector2D CalculatedLocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, NormalizedLocalWorldDirection.Z);
 	
-	if (LocalMovementDirection.X > 0)
+	if (CalculatedLocalMovementDirection.X > 0)
 	{
-		LocalMovementDirection.X = 1.0f;
+		CalculatedLocalMovementDirection.X = 1.0f;
 	}
-	else if (LocalMovementDirection.X < 0)
+	else if (CalculatedLocalMovementDirection.X < 0)
 	{
-		LocalMovementDirection.X = -1.0f;
+		CalculatedLocalMovementDirection.X = -1.0f;
 	}
 
-	if (LocalMovementDirection.Y > 0)
+	if (CalculatedLocalMovementDirection.Y > 0)
 	{
-		LocalMovementDirection.Y = 1.0f;
+		CalculatedLocalMovementDirection.Y = 1.0f;
 	}
-	else if (LocalMovementDirection.Y < 0)
+	else if (CalculatedLocalMovementDirection.Y < 0)
 	{
-		LocalMovementDirection.Y = -1.0f;
+		CalculatedLocalMovementDirection.Y = -1.0f;
 	}
+
+	SetLocalInputDirection(CalculatedLocalMovementDirection);
 }
 
 
@@ -106,8 +110,26 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	[this](const FInputActionInstance& Instance)
 	{
 		this->RawMovementInput = FVector2D::ZeroVector;
-		this->MoveAmount = 0;
-		this->LocalMovementDirection = FVector2D::ZeroVector;
+		SetMoveAmount(0);
+		SetLocalInputDirection(FVector2D::ZeroVector);
 	});
+}
+
+void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
+	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
+}
+
+void UCharacterInputManager::SetMoveAmount_Implementation(float Value)
+{
+	MoveAmount = Value;
+}
+
+void UCharacterInputManager::SetLocalInputDirection_Implementation(FVector2D Input)
+{
+	LocalMovementDirection = Input;
 }
 

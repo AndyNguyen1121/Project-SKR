@@ -32,6 +32,8 @@ public:
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
 	void SetupInputs(UEnhancedInputComponent* PlayerInput);
+	
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	// Input Actions
 	UPROPERTY(EditAnywhere)
@@ -58,10 +60,15 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D MovementDirection;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	float MoveAmount;
-	
+
+	UFUNCTION(Server, Reliable)
+	void SetMoveAmount(float Value);
+
+	UFUNCTION(Server, Reliable)
+	void SetLocalInputDirection(FVector2D Input);
 };
