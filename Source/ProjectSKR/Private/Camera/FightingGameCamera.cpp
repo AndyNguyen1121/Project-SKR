@@ -2,17 +2,9 @@
 
 
 #include "Camera/FightingGameCamera.h"
-
 #include "Camera/CameraComponent.h"
-#include "GameFramework/GameStateBase.h"
-#include "GameFramework/PlayerState.h"
-#include "GameInstance/FightingGameInstance.h"
-#include "GameMode/FightingGameMode.h"
 #include "GameState/FightingGameState.h"
-#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
-#include "Net/UnrealNetwork.h"
-#include "ProjectSKR/DebugMacros.h"
 
 // Sets default values
 AFightingGameCamera::AFightingGameCamera()
@@ -52,15 +44,7 @@ void AFightingGameCamera::Tick(float DeltaTime)
 		{
 			return;
 		}
-
-		
 	}
-	else if (!bCameraViewSet)
-	{
-		
-	}
-	
-	
 	FVector Midpoint = (Player1->GetActorLocation() + Player2->GetActorLocation()) * 0.5f;
 	Midpoint.Z = 0;
 
@@ -106,11 +90,7 @@ void AFightingGameCamera::Tick(float DeltaTime)
 	LookDir.Z = 0.f;
 
 	FRotator BaseRotation = LookDir.Rotation();
-
 	FRotator TiltRotation = FRotator(TiltAngle, BaseRotation.Yaw, BaseRotation.Roll);
-
-	//FQuat BlendedRotation = UKismetMathLibrary::Quat_Slerp()
-
 	FRotator BlendedRotation = UKismetMathLibrary::RInterpTo_Constant(GetActorRotation(), TiltRotation, GetWorld()->GetDeltaSeconds(), RotateBlendAmount);
 	SetActorRotation(BlendedRotation);
 }

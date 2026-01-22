@@ -19,6 +19,11 @@ AFightingCharacter::AFightingCharacter()
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 }
 
+void AFightingCharacter::HandleJumpInput()
+{
+	Jump();
+}
+
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
 {
@@ -72,6 +77,9 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 void AFightingCharacter::HandleMovement()
 {
 	if (InputManager->MoveAmount == 0)
+		return;
+
+	if (InputManager->LocalMovementDirection.Y < 0.0f || InputManager->bIsBlocking)
 		return;
 
 	if (IsValid(GetWorld()))

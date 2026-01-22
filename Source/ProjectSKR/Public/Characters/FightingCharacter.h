@@ -18,6 +18,7 @@ class PROJECTSKR_API AFightingCharacter : public ACharacter
 public:
 	// Sets default values for this character's properties
 	AFightingCharacter();
+	void HandleJumpInput();
 
 protected:
 	// Called when the game starts or when spawned

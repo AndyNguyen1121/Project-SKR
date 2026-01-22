@@ -7,6 +7,7 @@
 #include "CharacterInputManager.generated.h"
 
 
+class AFightingCharacter;
 struct FInputActionValue;
 class UEnhancedPlayerInput;
 class UInputAction;
@@ -25,6 +26,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	void HandleMovementInput(const FInputActionValue& Value);
+	void HandleBlockInput(const FInputActionValue& Value);
 
 public:
 	// Called every frame
@@ -35,6 +37,8 @@ public:
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	AFightingCharacter* FightingCharacter;
+	
 	// Input Actions
 	UPROPERTY(EditAnywhere)
 	UInputAction* LightAttackAction;
@@ -53,6 +57,10 @@ public:
 	UPROPERTY(EditAnywhere)
 	UInputAction* DashAction;
 
+	// Blocking
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	bool bIsBlocking;
+	
 	// Movement Information
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D RawMovementInput;
@@ -74,4 +82,7 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void SetRawInput(FVector2D Input);
+
+	UFUNCTION(Server, Reliable)
+	void SetBlockInput(bool IsBlocking);
 };

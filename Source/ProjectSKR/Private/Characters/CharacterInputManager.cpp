@@ -7,6 +7,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
+#include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -18,6 +19,15 @@ UCharacterInputManager::UCharacterInputManager()
 	PrimaryComponentTick.bCanEverTick = true;
 
 	SetIsReplicated(true);
+
+	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
+	{
+		FightingCharacter = Character;
+	}
+	else
+	{
+		DEBUG_ERR("No fighting character found.")
+	}
 }
 
 
@@ -34,7 +44,6 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 {
 	if (!IsValid(GetWorld()) || !IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)))
 		return;
-	
 	SetRawInput(Value.Get<FVector2D>());
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
@@ -60,17 +69,18 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 		ClampedVertical = -1.0f;
 	}
 	float CalculatedMoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
-	SetMoveAmount(CalculatedMoveAmount);
+	
 
 	// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
 	WorldDirection += Camera->GetActorUpVector() * RawMovementInput.Y;
+	WorldDirection.Z = 0;
 	WorldDirection.Normalize();
 
 	FVector NormalizedLocalWorldDirection = UKismetMathLibrary::InverseTransformDirection(GetOwner()->GetActorTransform(), WorldDirection);
 	NormalizedLocalWorldDirection.Normalize();
 
-	FVector2D CalculatedLocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, NormalizedLocalWorldDirection.Z);
+	FVector2D CalculatedLocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, ClampedVertical);
 	
 	if (CalculatedLocalMovementDirection.X > 0)
 	{
@@ -81,16 +91,13 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 		CalculatedLocalMovementDirection.X = -1.0f;
 	}
 
-	if (CalculatedLocalMovementDirection.Y > 0)
-	{
-		CalculatedLocalMovementDirection.Y = 1.0f;
-	}
-	else if (CalculatedLocalMovementDirection.Y < 0)
-	{
-		CalculatedLocalMovementDirection.Y = -1.0f;
-	}
-
 	SetLocalInputDirection(CalculatedLocalMovementDirection);
+	SetMoveAmount(CalculatedMoveAmount);
+}
+
+void UCharacterInputManager::HandleBlockInput(const FInputActionValue& Value)
+{
+	SetBlockInput(true);
 }
 
 
@@ -113,6 +120,15 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetMoveAmount(0);
 		SetLocalInputDirection(FVector2D::ZeroVector);
 	});
+	
+	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
+	PlayerInput->BindActionInstanceLambda(BlockAction, ETriggerEvent::Completed,
+	[this](const FInputActionInstance& Instance)
+	{
+		SetBlockInput(false);
+	});
+
+	PlayerInput->BindAction(JumpAction, ETriggerEvent::Triggered, FightingCharacter, &AFightingCharacter::HandleJumpInput);
 }
 
 void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -121,6 +137,12 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
+	DOREPLIFETIME(UCharacterInputManager, bIsBlocking)
+}
+
+void UCharacterInputManager::SetBlockInput_Implementation(bool IsBlocking)
+{
+	bIsBlocking = IsBlocking;
 }
 
 void UCharacterInputManager::SetRawInput_Implementation(FVector2D Input)
