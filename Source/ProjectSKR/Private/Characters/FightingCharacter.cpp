@@ -8,12 +8,13 @@
 #include "GameMode/FightingGameMode.h"
 #include "GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
-
+UPROPERTY(BlueprintReadOnly)
 // Sets default values
 AFightingCharacter::AFightingCharacter()
 {
-	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
@@ -21,6 +22,7 @@ AFightingCharacter::AFightingCharacter()
 
 void AFightingCharacter::HandleJumpInput()
 {
+	// Ignore other fighters while airborne
 	Jump();
 }
 
@@ -56,7 +58,6 @@ void AFightingCharacter::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 	HandleMovement();
 	HandleRotation();
-
 }
 
 // Called to bind functionality to input

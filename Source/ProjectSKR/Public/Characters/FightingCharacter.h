@@ -26,7 +26,8 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
-
+	
+	
 	void HandleHorizontalMovement();
 	void HandleMovement();
 	void HandleRotation();
