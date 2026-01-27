@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "ProjectSKR/DebugMacros.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -23,6 +24,7 @@ AFightingCharacter::AFightingCharacter()
 void AFightingCharacter::HandleJumpInput()
 {
 	// Ignore other fighters while airborne
+	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
 	Jump();
 }
 
@@ -56,6 +58,14 @@ void AFightingCharacter::HandleHorizontalMovement()
 void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (GetCharacterMovement() -> IsFalling())
+	{
+		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
+	}
+	else
+	{
+		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
+	}
 	HandleMovement();
 	HandleRotation();
 }
