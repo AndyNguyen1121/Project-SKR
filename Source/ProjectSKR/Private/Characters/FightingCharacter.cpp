@@ -5,12 +5,10 @@
 #include "EnhancedInputSubsystems.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterInputManager.h"
-#include "GameMode/FightingGameMode.h"
 #include "GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "ProjectSKR/DebugMacros.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
