@@ -128,7 +128,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetBlockInput(false);
 	});
 
-	PlayerInput->BindAction(JumpAction, ETriggerEvent::Triggered, FightingCharacter, &AFightingCharacter::HandleJumpInput);
+	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::ServerHandleJumpInput);
 }
 
 void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

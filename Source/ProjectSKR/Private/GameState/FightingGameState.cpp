@@ -15,20 +15,22 @@ void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingGameState, Player2)
 }
 
-APawn* AFightingGameState::GetEnemyPlayer(const APawn* Player)
+ACharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 {
 	if (!Cast<AFightingCharacter>(Player))
 	{
 		DEBUG_ERR("Tried to retrieve enemy but the object calling the function is not a fighting game character.")
 		return nullptr;
 	}
+
+
 	
 	if (Player == Player1)
 	{
-		return Player2;
+		return Cast<ACharacter>(Player2);
 	}
 	else
 	{
-		return Player1;
+		return Cast<ACharacter>(Player1);
 	}
 }

@@ -18,7 +18,14 @@ class PROJECTSKR_API AFightingCharacter : public ACharacter
 public:
 	// Sets default values for this character's properties
 	AFightingCharacter();
+
+	
 	void HandleJumpInput();
+
+	UFUNCTION(Server, Reliable)
+	void ServerHandleJumpInput();
+
+	void ServerHandleJumpInput_Implementation();
 
 protected:
 	// Called when the game starts or when spawned
@@ -31,6 +38,9 @@ protected:
 	void HandleHorizontalMovement();
 	void HandleMovement();
 	void HandleRotation();
+
+
+	float TimeSinceLastJumped;
 
 public:
 	// Called every frame
@@ -47,4 +57,11 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
+
+private:
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	float JumpVerticalForce;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	float JumpForwardForce;
 };

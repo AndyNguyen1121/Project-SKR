@@ -23,5 +23,5 @@ public:
 
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	APawn* GetEnemyPlayer(const APawn* Player);
+	ACharacter* GetEnemyPlayer(const APawn* Player);
 };

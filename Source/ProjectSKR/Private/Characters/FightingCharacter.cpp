@@ -9,6 +9,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "ProjectSKR/DebugMacros.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -21,9 +22,35 @@ AFightingCharacter::AFightingCharacter()
 
 void AFightingCharacter::HandleJumpInput()
 {
-	// Ignore other fighters while airborne
+	if (GetCharacterMovement()->IsFalling())
+		return;
+	
+	if (!HasAuthority())
+	{
+		// This is for responsiveness
+		TimeSinceLastJumped = 0;
+		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
+		FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
+		LaunchVelocity += FVector::UpVector * JumpVerticalForce;
+		LaunchCharacter(LaunchVelocity, true, true);
+		
+		ServerHandleJumpInput();
+		return;
+	}
+
+	// This only executes on the server
+	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	Jump();
+	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
+	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
+	
+	LaunchCharacter(LaunchVelocity, true, true);
+}
+
+
+void AFightingCharacter::ServerHandleJumpInput_Implementation()
+{
+	HandleJumpInput();
 }
 
 // Called when the game starts or when spawned
@@ -60,12 +87,14 @@ void AFightingCharacter::Tick(float DeltaTime)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
 	}
-	else
+	else if (TimeSinceLastJumped > 0.2f)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
 	}
 	HandleMovement();
 	HandleRotation();
+
+	TimeSinceLastJumped += DeltaTime;
 }
 
 // Called to bind functionality to input
@@ -104,7 +133,13 @@ void AFightingCharacter::HandleRotation()
 	{
 		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
-			AActor* Enemy = GameState->GetEnemyPlayer(this);
+			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
+
+			if (Enemy->GetCharacterMovement()->IsFalling() || GetCharacterMovement()->IsFalling())
+			{
+				return;
+			}
+			
 			FVector DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
 			DirToEnemy.Z = 0;
 			DirToEnemy.Normalize();
