@@ -45,10 +45,12 @@ void AFightingGameCamera::Tick(float DeltaTime)
 			return;
 		}
 	}
+	
 	FVector Midpoint = (Player1->GetActorLocation() + Player2->GetActorLocation()) * 0.5f;
 	Midpoint.Z = 0;
 
 	FVector FlatBetween = (Player2->GetActorLocation() - Player1->GetActorLocation());
+	FlatBetween.Z = 0;
 	float FlatBetweenMagnitude = FlatBetween.Size();
 	FlatBetween.Normalize();
 
