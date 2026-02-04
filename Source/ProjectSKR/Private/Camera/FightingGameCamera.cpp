@@ -3,7 +3,7 @@
 
 #include "Camera/FightingGameCamera.h"
 #include "Camera/CameraComponent.h"
-#include "GameState/FightingGameState.h"
+#include "Game/GameState/FightingGameState.h"
 #include "Kismet/KismetMathLibrary.h"
 
 // Sets default values

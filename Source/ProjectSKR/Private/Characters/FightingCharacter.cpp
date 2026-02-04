@@ -5,7 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterInputManager.h"
-#include "GameState/FightingGameState.h"
+#include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"

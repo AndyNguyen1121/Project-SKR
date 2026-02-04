@@ -1,10 +1,10 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "GameMode/FightingGameMode.h"
+#include "Game/GameMode/FightingGameMode.h"
 
 #include "Characters/FightingCharacter.h"
-#include "GameState/FightingGameState.h"
+#include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
