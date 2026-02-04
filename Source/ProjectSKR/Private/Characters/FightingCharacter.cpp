@@ -20,6 +20,42 @@ AFightingCharacter::AFightingCharacter()
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 }
 
+
+
+// Called when the game starts or when spawned
+void AFightingCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(InputMappingContext, 0);
+		}
+	}
+
+	GetWorld()->SpawnActor(Camera);
+}
+
+// Called every frame
+void AFightingCharacter::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	if (GetCharacterMovement() -> IsFalling())
+	{
+		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
+	}
+	else if (TimeSinceLastJumped > 0.2f)
+	{
+		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
+	}
+	HandleMovement();
+	HandleRotation();
+
+	TimeSinceLastJumped += DeltaTime;
+}
+
 void AFightingCharacter::HandleJumpInput()
 {
 	if (GetCharacterMovement()->IsFalling())
@@ -47,27 +83,48 @@ void AFightingCharacter::HandleJumpInput()
 	LaunchCharacter(LaunchVelocity, true, true);
 }
 
+void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump)
+{
+	if (!IsValid(Montage))
+	{
+		DEBUG_ERR("Invalid Montage");
+		return;
+	}
+	
+	Server_PlayAnimMontage(Montage);
+	bIsPerformingAction = IsPerformingAction;
+	bCanMove = CanMove;
+	bCanJump = CanJump;
+
+}
+
+void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump)
+{
+	bIsPerformingAction = IsPerformingAction;
+	bCanMove = CanMove;
+	bCanJump = CanJump;
+}
+
+void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage)
+{
+	if (!IsValid(Montage))
+	{
+		DEBUG_ERR("Tried to multicast invalid anim montage");
+	}
+
+	PlayAnimMontage(Montage);
+}
 
 void AFightingCharacter::ServerHandleJumpInput_Implementation()
 {
 	HandleJumpInput();
 }
 
-// Called when the game starts or when spawned
-void AFightingCharacter::BeginPlay()
+void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
 {
-	Super::BeginPlay();
-
-	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
-	{
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
-		{
-			Subsystem->AddMappingContext(InputMappingContext, 0);
-		}
-	}
-
-	GetWorld()->SpawnActor(Camera);
+	Multicast_PlayAnimMontage(Montage);
 }
+
 
 void AFightingCharacter::HandleHorizontalMovement()
 {
@@ -79,23 +136,7 @@ void AFightingCharacter::HandleHorizontalMovement()
 
 
 
-// Called every frame
-void AFightingCharacter::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-	if (GetCharacterMovement() -> IsFalling())
-	{
-		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	}
-	else if (TimeSinceLastJumped > 0.2f)
-	{
-		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
-	}
-	HandleMovement();
-	HandleRotation();
 
-	TimeSinceLastJumped += DeltaTime;
-}
 
 // Called to bind functionality to input
 void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -114,7 +155,7 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 
 void AFightingCharacter::HandleMovement()
 {
-	if (InputManager->MoveAmount == 0)
+	if (InputManager->MoveAmount == 0 || !bCanMove)
 		return;
 
 	if (InputManager->LocalMovementDirection.Y < 0.0f || InputManager->bIsBlocking)

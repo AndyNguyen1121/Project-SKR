@@ -27,6 +27,7 @@ protected:
 
 	void HandleMovementInput(const FInputActionValue& Value);
 	void HandleBlockInput(const FInputActionValue& Value);
+	void HandleAttackInput(const FInputActionValue& Value);
 
 public:
 	// Called every frame

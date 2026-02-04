@@ -16,16 +16,35 @@ class PROJECTSKR_API AFightingCharacter : public ACharacter
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this character's properties
 	AFightingCharacter();
-
+	virtual void Tick(float DeltaTime) override;
+	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 	void HandleJumpInput();
+	void PlayActionAnimation(
+		UAnimMontage* Montage,
+		bool IsPerformingAction = true,
+		bool CanMove = false,
+		bool CanJump = false);
+
+	UFUNCTION(BlueprintCallable)
+	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump);
 
 	UFUNCTION(Server, Reliable)
 	void ServerHandleJumpInput();
-
 	void ServerHandleJumpInput_Implementation();
+
+	UFUNCTION(Server, Reliable)
+	void Server_PlayAnimMontage(UAnimMontage* Montage);
+	void Server_PlayAnimMontage_Implementation(UAnimMontage* Montage);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_PlayAnimMontage(UAnimMontage* Montage);
+	void Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage);
+	
+
+	UPROPERTY(EditAnywhere)
+	UAnimMontage* TestMontage;
 
 protected:
 	// Called when the game starts or when spawned
@@ -34,20 +53,14 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
 	
-	
 	void HandleHorizontalMovement();
 	void HandleMovement();
 	void HandleRotation();
-
-
+	
 	float TimeSinceLastJumped;
 
 public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	
 
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
@@ -57,6 +70,17 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
+
+	// Flags
+	bool bIsPerformingAction;
+	bool bIsPerformingSpecial;
+	bool bCanMove = true;
+	bool bCanJump = true;
+	bool bHitOpponent;
+	bool bInputWindowActive;
+	bool bIsInvincible;
+	bool bIsBlocking;
+	
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

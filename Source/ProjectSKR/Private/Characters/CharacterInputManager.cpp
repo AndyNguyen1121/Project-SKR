@@ -100,6 +100,11 @@ void UCharacterInputManager::HandleBlockInput(const FInputActionValue& Value)
 	SetBlockInput(true);
 }
 
+void UCharacterInputManager::HandleAttackInput(const FInputActionValue& Value)
+{
+	FightingCharacter->PlayActionAnimation(FightingCharacter->TestMontage);
+}
+
 
 // Called every frame
 void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
@@ -128,6 +133,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetBlockInput(false);
 	});
 
+	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleAttackInput);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::ServerHandleJumpInput);
 }
 
