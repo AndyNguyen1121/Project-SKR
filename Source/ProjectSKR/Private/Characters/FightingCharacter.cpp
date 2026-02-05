@@ -10,6 +10,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "StateMachine/Character/CharacterStateMachineManager.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -18,6 +19,7 @@ AFightingCharacter::AFightingCharacter()
 	PrimaryActorTick.bCanEverTick = true;
 
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
+	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 }
 
 
@@ -125,19 +127,6 @@ void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Mon
 	Multicast_PlayAnimMontage(Montage);
 }
 
-
-void AFightingCharacter::HandleHorizontalMovement()
-{
-	if (InputManager->MoveAmount == 0)
-		return;
-
-	UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
-}
-
-
-
-
-
 // Called to bind functionality to input
 void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
@@ -193,5 +182,10 @@ void AFightingCharacter::HandleRotation()
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
 	return InputManager;
+}
+
+UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
+{
+	return StateMachineManager;
 }
 

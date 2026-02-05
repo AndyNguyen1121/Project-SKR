@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "FightingCharacter.generated.h"
 
+class UCharacterStateMachineManager;
 class AFightingGameCamera;
 class UCharacterInputManager;
 class UInputMappingContext;
@@ -52,8 +53,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
+
+	UPROPERTY(EditAnywhere, Instanced)
+	UCharacterStateMachineManager* StateMachineManager;
 	
-	void HandleHorizontalMovement();
 	void HandleMovement();
 	void HandleRotation();
 	
@@ -67,6 +70,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UCharacterInputManager* GetInputManager();
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterStateMachineManager* GetStateMachineManager();
 
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
