@@ -9,14 +9,12 @@
 #include "Net/UnrealNetwork.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "Structs/BufferedInput.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 
 
-// Sets default values for this component's properties
 UCharacterInputManager::UCharacterInputManager()
 {
-	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
-	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
 
 	SetIsReplicated(true);
@@ -36,9 +34,6 @@ UCharacterInputManager::UCharacterInputManager()
 void UCharacterInputManager::BeginPlay()
 {
 	Super::BeginPlay();
-
-	// ...
-	
 }
 
 void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
@@ -99,11 +94,40 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 void UCharacterInputManager::HandleBlockInput(const FInputActionValue& Value)
 {
 	SetBlockInput(true);
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Block));
 }
 
-void UCharacterInputManager::HandleAttackInput(const FInputActionValue& Value)
+void UCharacterInputManager::HandleLightAttackInput(const FInputActionValue& Value)
 {
-	FightingCharacter->GetStateMachineManager()->SwitchStateWithString(FName("FDA_Zura_NL"));
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Light));
+}
+
+void UCharacterInputManager::HandleHeavyAttackInput(const FInputActionValue& Value)
+{
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Heavy));
+}
+
+void UCharacterInputManager::HandleJumpInput(const FInputActionValue& Value)
+{
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Jump));
+}
+
+void UCharacterInputManager::HandleDashInput(const FInputActionValue& Value)
+{
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Dash));
+}
+
+void UCharacterInputManager::HandleGrabInput(const FInputActionValue& Value)
+{
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Grab));
+}
+
+void UCharacterInputManager::TickInputBuffer()
+{
+	for (FBufferedInput& BufferedInput : InputBuffer)
+	{
+		BufferedInput.FramesElapsed++;
+	}
 }
 
 
@@ -113,7 +137,7 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	// ...
+	TickInputBuffer();
 }
 
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
@@ -127,15 +151,20 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetLocalInputDirection(FVector2D::ZeroVector);
 	});
 	
-	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
+	
 	PlayerInput->BindActionInstanceLambda(BlockAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
 		SetBlockInput(false);
 	});
 
-	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleAttackInput);
+	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
+	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);
+	PlayerInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleHeavyAttackInput);
+	PlayerInput->BindAction(DashAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleDashInput);
+	PlayerInput->BindAction(GrabAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleGrabInput);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::ServerHandleJumpInput);
+	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
 }
 
 void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -145,6 +174,34 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
 	DOREPLIFETIME(UCharacterInputManager, bIsBlocking)
+}
+
+bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
+{
+	int NumInputsToCheck = InputsToSearch.Num();
+
+	if (NumInputsToCheck == 0 || InputBuffer.Num() == 0)
+		return false;
+
+	if (InputBuffer.Num() < NumInputsToCheck)
+		return false;
+
+	TSet<EInputType> RemainingInputs(InputsToSearch);
+
+	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
+	{
+		FBufferedInput BufferedInput = InputBuffer[i];
+		if (BufferedInput.FramesElapsed > FramesToCheck)
+			break;
+
+		RemainingInputs.Remove(BufferedInput.Input);
+
+		// return true if all inputs are there
+		if (RemainingInputs.Num() == 0)
+			return true;
+	}
+
+	return false;
 }
 
 void UCharacterInputManager::SetBlockInput_Implementation(bool IsBlocking)

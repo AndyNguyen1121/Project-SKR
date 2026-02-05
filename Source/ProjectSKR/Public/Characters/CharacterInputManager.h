@@ -7,6 +7,8 @@
 #include "CharacterInputManager.generated.h"
 
 
+struct FBufferedInput;
+enum class EInputType : uint8;
 class AFightingCharacter;
 struct FInputActionValue;
 class UEnhancedPlayerInput;
@@ -27,7 +29,17 @@ protected:
 
 	void HandleMovementInput(const FInputActionValue& Value);
 	void HandleBlockInput(const FInputActionValue& Value);
-	void HandleAttackInput(const FInputActionValue& Value);
+	void HandleLightAttackInput(const FInputActionValue& Value);
+	void HandleHeavyAttackInput(const FInputActionValue& Value);
+	void HandleJumpInput(const FInputActionValue& Value);
+	void HandleDashInput(const FInputActionValue& Value);
+	void HandleGrabInput(const FInputActionValue& Value);
+	
+	void TickInputBuffer();
+
+	// Input Buffer
+	UPROPERTY(VisibleAnywhere)
+	TArray<FBufferedInput> InputBuffer;
 
 public:
 	// Called every frame
@@ -86,4 +98,7 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void SetBlockInput(bool IsBlocking);
+
+	UFUNCTION(BlueprintCallable)
+	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
 };

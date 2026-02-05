@@ -43,28 +43,26 @@ void UCharacterStateMachineManager::BeginPlay()
 bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset)
 {
 	UCharacterInputManager* InputManager = FightingCharacter->GetInputManager();
+	
 	if (FightingCharacter && DataAsset)
 	{
+		// Check if currently doing something
 		if (FightingCharacter->bIsPerformingAction)
 		{
 			return false;
 		}
 
+		// Grounded Criteria
 		const bool bIsGrounded = !FightingCharacter->GetMovementComponent()->IsFalling();
 		if (DataAsset->bRequireGrounded != bIsGrounded)
 		{
 			return false;
 		}
-		
-		if (InputManager)
+
+		// Check inputs
+		if (!InputManager->CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow))
 		{
-			/*for (EInputType InputType : DataAsset->RequiredInputs)
-			{
-				if (!InputManager->CheckInputPressed(InputType))
-				{
-					return false;
-				}
-			}*/
+			return false;
 		}
 		
 	}
@@ -74,6 +72,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		return false;
 	}
 
+	// Check directional input
 	if (DataAsset->bRequireDirectionalInput && (DataAsset->RequiredLocalMovementDirection != InputManager->LocalMovementDirection))
 	{
 		return false;
@@ -101,7 +100,7 @@ void UCharacterStateMachineManager::SwitchToIdle()
 {
 	if (DefaultDataAsset)
 	{
-		SwitchStateWithString(FName(DefaultDataAsset->GetName()));
+		SwitchStateWithString(DefaultDataAsset->GetFName());
 	}
 	else
 	{

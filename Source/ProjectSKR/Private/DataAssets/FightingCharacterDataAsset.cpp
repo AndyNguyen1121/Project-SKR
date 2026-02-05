@@ -5,4 +5,5 @@
 
 UFightingCharacterDataAsset::UFightingCharacterDataAsset()
 {
+	FrameInputWindow = 8;
 }

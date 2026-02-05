@@ -10,6 +10,9 @@
 /**
  * 
  */
+
+enum class EInputType : uint8;
+
 UCLASS()
 class PROJECTSKR_API UFightingCharacterDataAsset : public UCombatStateDataAsset
 {
@@ -18,8 +21,11 @@ protected:
 	UFightingCharacterDataAsset();
 
 public:
-	/*UPROPERTY(EditAnywhere, Category=Inputs)
-	TArray<EInputType> RequiredInputs;*/
+	UPROPERTY(EditAnywhere, Category=Inputs)
+	TArray<EInputType> RequiredInputs;
+
+	UPROPERTY(EditAnywhere, Category=Inputs)
+	int FrameInputWindow;
 
 	UPROPERTY(EditAnywhere, Category=Inputs)
 	bool bRequireDirectionalInput;
