@@ -97,6 +97,18 @@ void UCharacterStateMachineManager::SwitchStateWithString(const FName& StateName
 	DEBUG_ERR("Invalid Argument " + StateName.ToString() + " in SwitchStateWithString")
 }
 
+void UCharacterStateMachineManager::SwitchToIdle()
+{
+	if (DefaultDataAsset)
+	{
+		SwitchStateWithString(FName(DefaultDataAsset->GetName()));
+	}
+	else
+	{
+		DEBUG_ERR("No default data asset")
+	}
+}
+
 void UCharacterStateMachineManager::InitializeStates()
 {
 	for (UCombatStateDataAsset* DataAsset : CombatStateList)

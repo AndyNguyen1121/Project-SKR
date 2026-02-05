@@ -2,17 +2,39 @@
 
 
 #include "StateMachine/Character/CharacterCombatStateTemplate.h"
-
+#include "DataAssets/FightingCharacterDataAsset.h"
+#include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "StateMachine/Character/CharacterStateMachineManager.h"
 
 void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachineManager)
 {
-	DEBUG_LOG("RAHHH")
+	if (CombatStateMachine && StateInformation->AnimMontage)
+	{
+		CombatStateMachine->GetFightingCharacter()->PlayActionAnimation(
+			StateInformation->AnimMontage,
+			CombatInformation->bIsPerformingAction,
+			CombatInformation->bCanMove,
+			CombatInformation->bCanJump);
+	}
 }
 
 void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachineManager)
 {
-
+	if (CombatStateMachine)
+	{
+		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)
+		{
+			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
+			{
+				if (CombatStateMachine->CheckTransitionCriteria(CombatState))
+				{
+					CombatStateMachine->SwitchState(CombatState);
+				}
+			}
+		}
+	}
+	
 }
 
 void UCharacterCombatStateTemplate::ExitState(UStateMachineManager* StateMachineManager)

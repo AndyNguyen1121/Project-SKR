@@ -100,11 +100,12 @@ void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerfo
 
 }
 
-void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump)
+void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle)
 {
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
 	bCanJump = CanJump;
+	StateMachineManager->SwitchToIdle();
 }
 
 void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage)

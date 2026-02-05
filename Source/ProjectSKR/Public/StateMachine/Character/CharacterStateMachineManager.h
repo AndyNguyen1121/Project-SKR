@@ -31,6 +31,8 @@ public:
 	virtual bool CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset);
 
 	void SwitchStateWithString(const FName& StateName);
+
+	void SwitchToIdle();
 private:
 	UPROPERTY()
 	AFightingCharacter* FightingCharacter;

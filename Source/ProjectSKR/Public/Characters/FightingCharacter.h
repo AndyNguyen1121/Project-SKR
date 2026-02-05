@@ -29,7 +29,7 @@ public:
 		bool CanJump = false);
 
 	UFUNCTION(BlueprintCallable)
-	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump);
+	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle);
 
 	UFUNCTION(Server, Reliable)
 	void ServerHandleJumpInput();

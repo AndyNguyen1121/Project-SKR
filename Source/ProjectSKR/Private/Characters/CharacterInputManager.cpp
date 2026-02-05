@@ -9,6 +9,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "StateMachine/Character/CharacterStateMachineManager.h"
 
 
 // Sets default values for this component's properties
@@ -102,7 +103,7 @@ void UCharacterInputManager::HandleBlockInput(const FInputActionValue& Value)
 
 void UCharacterInputManager::HandleAttackInput(const FInputActionValue& Value)
 {
-	FightingCharacter->PlayActionAnimation(FightingCharacter->TestMontage);
+	FightingCharacter->GetStateMachineManager()->SwitchStateWithString(FName("FDA_Zura_NL"));
 }
 
 
