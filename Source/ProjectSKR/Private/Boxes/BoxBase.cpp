@@ -4,6 +4,8 @@
 #include "Boxes/BoxBase.h"
 #include "Components/BoxComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "ProjectSKR/DebugMacros.h"
 
 
 // Sets default values
@@ -27,9 +29,12 @@ void ABoxBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (GetInstigator())
-		if (GetInstigator()->HasAuthority())
-			DrawDebug(FColor::Red);
+	if (GetInstigator() && GetInstigator()->HasAuthority())
+	{
+		FRotator Rotation(GetInstigator()->GetActorRotation());
+		Rotation.Yaw = 0;
+		UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, Rotation);
+	}
 }
 
 void ABoxBase::DrawDebug(const FColor& Color)
@@ -37,6 +42,6 @@ void ABoxBase::DrawDebug(const FColor& Color)
 	if (!GetWorld())
 		return;
 
-	DrawDebugBox(GetWorld(), GetActorLocation(), BoxCollider->GetScaledBoxExtent(), Color);
+	
 }
 
