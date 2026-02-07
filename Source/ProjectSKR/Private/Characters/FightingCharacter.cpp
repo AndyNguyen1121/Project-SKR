@@ -4,6 +4,7 @@
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
 #include "Camera/FightingGameCamera.h"
+#include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
@@ -20,6 +21,7 @@ AFightingCharacter::AFightingCharacter()
 
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
+	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 }
 
 
@@ -183,6 +185,11 @@ void AFightingCharacter::HandleRotation()
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
 	return InputManager;
+}
+
+UCharacterBoxManager* AFightingCharacter::GetBoxManager()
+{
+	return BoxManager;
 }
 
 UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
