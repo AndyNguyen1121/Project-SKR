@@ -55,7 +55,14 @@ struct FBlockBoxInfo : public FBoxInfo
 };
 
 USTRUCT()
-struct FHitBoxSet
+struct FBoxSet
+{
+	GENERATED_BODY()
+	
+};
+
+USTRUCT()
+struct FHitBoxSet : public FBoxSet
 {
 	GENERATED_BODY()
 
@@ -64,16 +71,16 @@ struct FHitBoxSet
 };
 
 USTRUCT()
-struct FHurtBoxSet
+struct FHurtBoxSet : public FBoxSet
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere)
-	TArray<FBoxInfo> IndividualBoxes;
+	TArray<FHurtBoxInfo> IndividualBoxes;
 };
 
 USTRUCT()
-struct FBlockBoxSet
+struct FBlockBoxSet : public FBoxSet
 {
 	GENERATED_BODY()
 
@@ -145,6 +152,8 @@ public:
 		
 		return BoneNames;
 	}
+
+	
 };
 
 

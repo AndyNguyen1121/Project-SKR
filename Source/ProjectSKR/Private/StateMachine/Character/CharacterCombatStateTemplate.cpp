@@ -2,6 +2,8 @@
 
 
 #include "StateMachine/Character/CharacterCombatStateTemplate.h"
+
+#include "Characters/CharacterBoxManager.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -16,6 +18,8 @@ void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachin
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
 			CombatInformation->bCanJump);
+
+		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->InitializeBoxes(CombatInformation);
 	}
 }
 

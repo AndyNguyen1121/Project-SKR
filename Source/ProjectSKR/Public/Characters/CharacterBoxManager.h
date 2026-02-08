@@ -7,6 +7,14 @@
 #include "CharacterBoxManager.generated.h"
 
 
+struct FBlockBoxInfo;
+struct FHurtBoxInfo;
+struct FHitBoxInfo;
+class UFightingCharacterDataAsset;
+struct FBlockBoxSet;
+struct FHitBoxSet;
+struct FHurtBoxSet;
+struct FBoxSet;
 class ABoxBase;
 class AFightingCharacter;
 
@@ -28,13 +36,25 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
+	
+	void InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset);
+
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABoxBase> HitBox;
+	
+	void SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet);
+	void SpawnHitBoxes(const FHitBoxSet HitBoxSet);
+	void SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet);
 
 	UFUNCTION(Server, Reliable)
-	void Server_SpawnBox();
-	void Server_SpawnBox_Implementation();
+	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SpawnHurtBox(const FHurtBoxInfo& HurtBoxInfo);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo);
 
 	bool bSpawned;
 };

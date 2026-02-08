@@ -15,9 +15,8 @@ class PROJECTSKR_API ABoxBase : public AActor
 
 protected:
 	virtual void BeginPlay() override;
-
-	UPROPERTY(EditAnywhere, Instanced)
-	UBoxComponent* BoxCollider;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	
 
 public:
 	ABoxBase();
@@ -29,5 +28,17 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_DrawDebug(const FColor& Color);
 
+	UFUNCTION(Server, Reliable)
+	void SetBoxSize(FVector Size);
+
 	FName BoneName;
+
+	UPROPERTY(EditAnywhere, Instanced)
+	UBoxComponent* BoxCollider;
+
+	UPROPERTY(ReplicatedUsing= OnRep_BoxExtents)
+	FVector BoxExtents;
+
+	UFUNCTION()
+	void OnRep_BoxExtents();
 };

@@ -4,13 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "CombatStateDataAsset.h"
+#include "FightingCharacterDataAsset.h"
 #include "CombatDefaultDataAsset.generated.h"
 
 /**
  * 
  */
 UCLASS()
-class PROJECTSKR_API UCombatDefaultDataAsset : public UCombatStateDataAsset
+class PROJECTSKR_API UCombatDefaultDataAsset : public UFightingCharacterDataAsset
 {
 	GENERATED_BODY()
 

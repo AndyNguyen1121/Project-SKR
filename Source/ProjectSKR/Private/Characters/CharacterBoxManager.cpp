@@ -4,6 +4,8 @@
 #include "Characters/CharacterBoxManager.h"
 #include "Boxes/BoxBase.h"
 #include "Characters/FightingCharacter.h"
+#include "Components/BoxComponent.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -29,12 +31,6 @@ UCharacterBoxManager::UCharacterBoxManager()
 void UCharacterBoxManager::BeginPlay()
 {
 	Super::BeginPlay();
-
-	
-	if (GetOwner()->HasAuthority())
-	{
-		Server_SpawnBox();
-	}
 }
 
 
@@ -47,18 +43,82 @@ void UCharacterBoxManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	
 }
 
-void UCharacterBoxManager::Server_SpawnBox_Implementation()
+void UCharacterBoxManager::InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset)
+{
+	if (BoxDataAsset->HurtBoxSets.Num() > 0)
+	{
+		SpawnHurtBoxes(BoxDataAsset->HurtBoxSets[0]);
+	}
+
+	if (BoxDataAsset->BlockBoxSets.Num() > 0)
+	{
+		SpawnBlockBoxes(BoxDataAsset->BlockBoxSets[0]);
+	}
+
+	if (BoxDataAsset->HitBoxSets.Num() > 0)
+	{
+		SpawnHitBoxes(BoxDataAsset->HitBoxSets[0]);
+	}
+}
+
+void UCharacterBoxManager::SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet)
+{
+	if (GetOwner()->HasAuthority())
+	{
+		for (const FHurtBoxInfo& Info : HurtBoxSet.IndividualBoxes)
+		{
+			Server_SpawnHurtBox_Implementation(Info);
+		}
+	}
+}
+
+void UCharacterBoxManager::SpawnHitBoxes(const FHitBoxSet HitBoxSet)
+{
+}
+
+void UCharacterBoxManager::SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet)
+{
+}
+
+void UCharacterBoxManager::Server_SpawnBlockBox_Implementation(const FBlockBoxInfo& BlockBoxInfo)
 {
 	if (!GetOwner()->HasAuthority())
 		return;
 
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
+	Box->BoneName = BlockBoxInfo.BoneName;
+	Box->SetInstigator(FightingCharacter);
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxInfo.BoneName);
+	Box->BoxCollider->SetBoxExtent(BlockBoxInfo.BoxSize);
+}
+
+void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo)
+{
+	if (!GetOwner()->HasAuthority())
+		return;
+	
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
+	Box->BoneName = HurtBoxInfo.BoneName;
+	Box->SetInstigator(FightingCharacter);
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
+	Box->SetBoxSize(HurtBoxInfo.BoxSize);
+}
+
+void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& HitBoxInfo)
+{
+	if (!GetOwner()->HasAuthority())
+		return;
+
+	
 	FName BoneName("Hand_L");
 	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
 	Box->BoneName = BoneName;
 	Box->SetInstigator(FightingCharacter);
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
 	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BoneName);
-
+	Box->BoxCollider->SetBoxExtent(HitBoxInfo.BoxSize);
 	DEBUG_ERR(GetOwner()->GetName())
 }
 
