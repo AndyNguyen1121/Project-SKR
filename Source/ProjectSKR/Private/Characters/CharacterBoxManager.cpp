@@ -45,9 +45,12 @@ void UCharacterBoxManager::TickComponent(float DeltaTime, ELevelTick TickType,
 
 void UCharacterBoxManager::InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset)
 {
+	Server_DestroyAllBoxes();
+	
 	if (BoxDataAsset->HurtBoxSets.Num() > 0)
 	{
 		SpawnHurtBoxes(BoxDataAsset->HurtBoxSets[0]);
+		
 	}
 
 	if (BoxDataAsset->BlockBoxSets.Num() > 0)
@@ -63,13 +66,11 @@ void UCharacterBoxManager::InitializeBoxes(const UFightingCharacterDataAsset* Bo
 
 void UCharacterBoxManager::SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet)
 {
-	if (GetOwner()->HasAuthority())
+	for (const FHurtBoxInfo& Info : HurtBoxSet.IndividualBoxes)
 	{
-		for (const FHurtBoxInfo& Info : HurtBoxSet.IndividualBoxes)
-		{
-			Server_SpawnHurtBox_Implementation(Info);
-		}
+		Server_SpawnHurtBox(Info);
 	}
+
 }
 
 void UCharacterBoxManager::SpawnHitBoxes(const FHitBoxSet HitBoxSet)
@@ -80,30 +81,67 @@ void UCharacterBoxManager::SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet)
 {
 }
 
+void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
+{
+	for (TWeakObjectPtr<AActor> HitBox : HitBoxes)
+	{
+		if (HitBox.IsValid())
+			HitBox->Destroy();
+	}
+
+	for (TWeakObjectPtr<AActor> HurtBox : HurtBoxes)
+	{
+		if (HurtBox.IsValid())
+			HurtBox->Destroy();
+	}
+
+	for (TWeakObjectPtr<AActor> BlockBox : BlockBoxes)
+	{
+		if (BlockBox.IsValid())
+			BlockBox->Destroy();
+	}
+
+	HitBoxes.Empty();
+	HurtBoxes.Empty();
+	BlockBoxes.Empty();
+
+	
+}
+
 void UCharacterBoxManager::Server_SpawnBlockBox_Implementation(const FBlockBoxInfo& BlockBoxInfo)
 {
 	if (!GetOwner()->HasAuthority())
 		return;
 
-	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
+	// Spawn Object
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
 	Box->BoneName = BlockBoxInfo.BoneName;
 	Box->SetInstigator(FightingCharacter);
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
 	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxInfo.BoneName);
-	Box->BoxCollider->SetBoxExtent(BlockBoxInfo.BoxSize);
+
+	// Set Location and Size
+	Box->SetBoxSize(BlockBoxInfo.BoxSize);
+	Box->SetActorRelativeLocation(BlockBoxInfo.LocalOffset);
+	HurtBoxes.Add(Box);
 }
 
 void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo)
 {
 	if (!GetOwner()->HasAuthority())
 		return;
-	
-	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
+
+	// Spawn Object
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
 	Box->BoneName = HurtBoxInfo.BoneName;
 	Box->SetInstigator(FightingCharacter);
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
 	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
+
+	// Set Location and Size
 	Box->SetBoxSize(HurtBoxInfo.BoxSize);
+	Box->SetActorRelativeLocation(HurtBoxInfo.LocalOffset);
+	HurtBoxes.Add(Box);
 }
 
 void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& HitBoxInfo)
@@ -111,14 +149,16 @@ void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& 
 	if (!GetOwner()->HasAuthority())
 		return;
 
-	
-	FName BoneName("Hand_L");
-	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
-	Box->BoneName = BoneName;
+	// Spawn Object
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
+	Box->BoneName = HitBoxInfo.BoneName;
 	Box->SetInstigator(FightingCharacter);
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
-	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BoneName);
-	Box->BoxCollider->SetBoxExtent(HitBoxInfo.BoxSize);
-	DEBUG_ERR(GetOwner()->GetName())
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HitBoxInfo.BoneName);
+
+	// Set Location and Size
+	Box->SetBoxSize(HitBoxInfo.BoxSize);
+	Box->SetActorRelativeLocation(HitBoxInfo.LocalOffset);
+	HurtBoxes.Add(Box);
 }
 

@@ -37,9 +37,11 @@ void ABoxBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (GetInstigator() && GetInstigator()->HasAuthority())
+	if (GetInstigator())
 	{
-		Server_DrawDebug(FColor::Red);
+		if (GetInstigator()->HasAuthority())
+			Server_DrawDebug(FColor::Red);
+		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
 	}
 }
 
@@ -65,8 +67,6 @@ void ABoxBase::Multicast_DrawDebug_Implementation(const FColor& Color)
 	if (!GetInstigator())
 		return;
 	
-	FRotator Rotation(GetInstigator()->GetActorRotation());
-	Rotation.Yaw = 0;
-	UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, Rotation);
+	UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, GetActorRotation());
 }
 

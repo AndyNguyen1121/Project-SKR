@@ -41,11 +41,14 @@ public:
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	TSubclassOf<ABoxBase> HitBox;
+	TSubclassOf<ABoxBase> HitBoxBP;
 	
 	void SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet);
 	void SpawnHitBoxes(const FHitBoxSet HitBoxSet);
 	void SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet);
+
+	UFUNCTION(Server, Reliable)
+	void Server_DestroyAllBoxes();
 
 	UFUNCTION(Server, Reliable)
 	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo);
@@ -56,5 +59,14 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo);
 
-	bool bSpawned;
+	UPROPERTY()
+	TArray<TWeakObjectPtr<AActor>> HitBoxes;
+
+	UPROPERTY()
+	TArray<TWeakObjectPtr<AActor>> HurtBoxes;
+
+	UPROPERTY()
+	TArray<TWeakObjectPtr<AActor>> BlockBoxes;
+ 
+	
 };

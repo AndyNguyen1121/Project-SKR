@@ -24,6 +24,9 @@ struct FBoxInfo
 	
 	UPROPERTY(EditAnywhere)
 	FVector BoxSize;
+
+	UPROPERTY(EditAnywhere)
+	FVector LocalOffset;
 	
 	UPROPERTY(EditAnywhere, meta=(GetOptions="GetBoneNames", ShowOnlyInnerProperties))
 	FName BoneName;
@@ -105,7 +108,7 @@ public:
 	UPROPERTY(EditAnywhere, Category=Inputs)
 	bool bRequireDirectionalInput;
 	
-	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bRequireDirectionalInput == true") )
+	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bRequireDirectionalInput == true", EditConditionHides))
 	FVector2D RequiredLocalMovementDirection;
 
 	UPROPERTY(EditAnywhere, Category=Criteria)
@@ -134,6 +137,9 @@ public:
 
 	UPROPERTY(EditAnywhere, Category="Boxes|BlockBox")
 	TArray<FBlockBoxSet> BlockBoxSets;
+
+	UPROPERTY(EditAnywhere, Category="For DefaultDataAsset Only", meta=(ToolTip="Only DefaultDataAsset requires this component.", EditCondition = "AnimMontage == nullptr", EditConditionHides))
+	USkeleton* SkeletalMesh;
 	
 	UFUNCTION()
 	TArray<FString> GetBoneNames()
@@ -144,6 +150,17 @@ public:
 		{
 			const FReferenceSkeleton& ReferenceSkeleton = AnimMontage->GetSkeleton()->GetReferenceSkeleton();
 
+			for (int32 i = 0; i < ReferenceSkeleton.GetNum(); ++i)
+			{
+				BoneNames.Add(ReferenceSkeleton.GetBoneName(i).ToString());
+			}
+
+			SkeletalMesh = AnimMontage->GetSkeleton();
+		}
+		else if (SkeletalMesh)
+		{
+			const FReferenceSkeleton& ReferenceSkeleton = SkeletalMesh->GetReferenceSkeleton();
+			
 			for (int32 i = 0; i < ReferenceSkeleton.GetNum(); ++i)
 			{
 				BoneNames.Add(ReferenceSkeleton.GetBoneName(i).ToString());
