@@ -31,17 +31,22 @@ void ABoxBase::Tick(float DeltaTime)
 
 	if (GetInstigator() && GetInstigator()->HasAuthority())
 	{
-		FRotator Rotation(GetInstigator()->GetActorRotation());
-		Rotation.Yaw = 0;
-		UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, Rotation);
+		Server_DrawDebug(FColor::Red);
 	}
 }
 
-void ABoxBase::DrawDebug(const FColor& Color)
+void ABoxBase::Server_DrawDebug_Implementation(const FColor& Color)
 {
-	if (!GetWorld())
-		return;
+	Multicast_DrawDebug(FColor::Red);
+}
 
+void ABoxBase::Multicast_DrawDebug_Implementation(const FColor& Color)
+{
+	if (!GetInstigator())
+		return;
 	
+	FRotator Rotation(GetInstigator()->GetActorRotation());
+	Rotation.Yaw = 0;
+	UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, Rotation);
 }
 

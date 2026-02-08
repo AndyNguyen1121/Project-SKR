@@ -5,13 +5,81 @@
 #include "CoreMinimal.h"
 #include "DataAssets/CombatStateDataAsset.h"
 #include "Engine/DataAsset.h"
+#include "Enums/FightingEnums.h"
 #include "FightingCharacterDataAsset.generated.h"
 
 /**
  * 
  */
 
+enum class EHitBoxType : uint8;
+struct FBoxInfo;
 enum class EInputType : uint8;
+
+
+USTRUCT()
+struct FBoxInfo
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere)
+	FVector BoxSize;
+	
+	UPROPERTY(EditAnywhere, meta=(GetOptions="GetBoneNames", ShowOnlyInnerProperties))
+	FName BoneName;
+};
+
+USTRUCT()
+struct FHitBoxInfo : public FBoxInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	EHitBoxType HitBoxType;
+};
+
+USTRUCT()
+struct FHurtBoxInfo : public FBoxInfo
+{
+	GENERATED_BODY()
+	
+};
+
+USTRUCT()
+struct FBlockBoxInfo : public FBoxInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	EBlockBoxType BlockBoxType;
+};
+
+USTRUCT()
+struct FHitBoxSet
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	TArray<FHitBoxInfo> IndividualBoxes;
+};
+
+USTRUCT()
+struct FHurtBoxSet
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	TArray<FBoxInfo> IndividualBoxes;
+};
+
+USTRUCT()
+struct FBlockBoxSet
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	TArray<FBlockBoxInfo> IndividualBoxes;
+};
 
 UCLASS()
 class PROJECTSKR_API UFightingCharacterDataAsset : public UCombatStateDataAsset
@@ -50,4 +118,33 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	TSubclassOf<UDamageType> DamageType;
+
+	UPROPERTY(EditAnywhere, Category="Boxes|HitBox")
+	TArray<FHitBoxSet> HitBoxSets;
+
+	UPROPERTY(EditAnywhere, Category="Boxes|HurtBox")
+	TArray<FHurtBoxSet> HurtBoxSets;
+
+	UPROPERTY(EditAnywhere, Category="Boxes|BlockBox")
+	TArray<FBlockBoxSet> BlockBoxSets;
+	
+	UFUNCTION()
+	TArray<FString> GetBoneNames()
+	{
+		TArray<FString> BoneNames;
+
+		if (AnimMontage)
+		{
+			const FReferenceSkeleton& ReferenceSkeleton = AnimMontage->GetSkeleton()->GetReferenceSkeleton();
+
+			for (int32 i = 0; i < ReferenceSkeleton.GetNum(); ++i)
+			{
+				BoneNames.Add(ReferenceSkeleton.GetBoneName(i).ToString());
+			}
+		}
+		
+		return BoneNames;
+	}
 };
+
+

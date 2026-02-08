@@ -51,11 +51,13 @@ void UCharacterBoxManager::Server_SpawnBox_Implementation()
 {
 	if (!GetOwner()->HasAuthority())
 		return;
-	
+
+	FName BoneName("Hand_L");
 	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBox));
+	Box->BoneName = BoneName;
 	Box->SetInstigator(FightingCharacter);
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
-	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, FName("Groin"));
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BoneName);
 
 	DEBUG_ERR(GetOwner()->GetName())
 }

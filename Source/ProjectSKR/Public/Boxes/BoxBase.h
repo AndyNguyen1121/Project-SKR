@@ -22,5 +22,12 @@ protected:
 public:
 	ABoxBase();
 	virtual void Tick(float DeltaTime) override;
-	void DrawDebug(const FColor& Color);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_DrawDebug(const FColor& Color);
+
+	UFUNCTION(Server, Reliable)
+	void Server_DrawDebug(const FColor& Color);
+
+	FName BoneName;
 };
