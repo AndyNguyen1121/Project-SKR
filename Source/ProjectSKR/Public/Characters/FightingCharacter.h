@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "FightingCharacter.generated.h"
 
+class UCharacterBoxManager;
 class UCharacterStateMachineManager;
 class AFightingGameCamera;
 class UCharacterInputManager;
@@ -42,7 +43,6 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayAnimMontage(UAnimMontage* Montage);
 	void Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage);
-	
 
 	UPROPERTY(EditAnywhere)
 	UAnimMontage* TestMontage;
@@ -54,6 +54,9 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
 
+	UPROPERTY(VisibleAnywhere)
+	UCharacterBoxManager* BoxManager;
+
 	UPROPERTY(EditAnywhere, Instanced)
 	UCharacterStateMachineManager* StateMachineManager;
 	
@@ -63,13 +66,14 @@ protected:
 	float TimeSinceLastJumped;
 
 public:
-	
-
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UCharacterInputManager* GetInputManager();
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterBoxManager* GetBoxManager();
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UCharacterStateMachineManager* GetStateMachineManager();

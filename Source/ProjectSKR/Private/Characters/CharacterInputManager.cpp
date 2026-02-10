@@ -25,7 +25,7 @@ UCharacterInputManager::UCharacterInputManager()
 	}
 	else
 	{
-		DEBUG_ERR("No fighting character found.")
+		DEBUG_ERR("No fighting character found for InputManager.")
 	}
 }
 
