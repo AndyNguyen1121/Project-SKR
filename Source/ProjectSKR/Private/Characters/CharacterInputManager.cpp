@@ -78,13 +78,13 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 
 	FVector2D CalculatedLocalMovementDirection = FVector2D(NormalizedLocalWorldDirection.X, ClampedVertical);
 	
-	if (CalculatedLocalMovementDirection.X > 0)
+	if (CalculatedLocalMovementDirection.X > 0.5)
 	{
-		CalculatedLocalMovementDirection.X = 1.0f;
+		CalculatedLocalMovementDirection.X = 1.0;
 	}
-	else if (CalculatedLocalMovementDirection.X < 0)
+	else if (CalculatedLocalMovementDirection.X < -0.5)
 	{
-		CalculatedLocalMovementDirection.X = -1.0f;
+		CalculatedLocalMovementDirection.X = -1.0;
 	}
 
 	SetLocalInputDirection(CalculatedLocalMovementDirection);

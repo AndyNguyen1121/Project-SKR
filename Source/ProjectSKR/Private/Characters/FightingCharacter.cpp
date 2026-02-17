@@ -50,7 +50,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
 	}
-	else if (TimeSinceLastJumped > 0.2f)
+	else if (TimeSinceLastJumped > 0.5f)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
 	}
