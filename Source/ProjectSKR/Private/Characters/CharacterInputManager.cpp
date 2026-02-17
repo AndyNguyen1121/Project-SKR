@@ -46,21 +46,21 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 
 	// Get clamped input
 	float ClampedHorizontal = 0.0f;
-	if (RawMovementInput.X > 0)
+	if (RawMovementInput.X > 0.5)
 	{
 		ClampedHorizontal = 1.0f;
 	}
-	else if (RawMovementInput.X < 0)
+	else if (RawMovementInput.X < -0.5)
 	{
 		ClampedHorizontal = -1.0f;
 	}
 	
 	float ClampedVertical = 0.0f;
-	if (RawMovementInput.Y > 0)
+	if (RawMovementInput.Y > 0.5)
 	{
 		ClampedVertical = 1.0f;
 	}
-	else if (RawMovementInput.Y < 0)
+	else if (RawMovementInput.Y < -0.5)
 	{
 		ClampedVertical = -1.0f;
 	}
