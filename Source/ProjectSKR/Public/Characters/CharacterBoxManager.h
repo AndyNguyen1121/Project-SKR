@@ -37,7 +37,7 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 	
-	void InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset);
+	void InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
@@ -54,11 +54,14 @@ private:
 	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo);
 
 	UFUNCTION(Server, Reliable)
-	void Server_SpawnHurtBox(const FHurtBoxInfo& HurtBoxInfo);
+	void Server_SpawnHurtBox(const FHurtBoxInfo& HurtBoxInfo, int BoxIndex);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo);
 
+	UPROPERTY()
+	UFightingCharacterDataAsset* CurrentDataAsset;
+	
 	UPROPERTY()
 	TArray<TWeakObjectPtr<AActor>> HitBoxes;
 

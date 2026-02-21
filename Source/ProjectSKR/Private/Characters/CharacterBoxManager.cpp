@@ -43,7 +43,7 @@ void UCharacterBoxManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	
 }
 
-void UCharacterBoxManager::InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset)
+void UCharacterBoxManager::InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset)
 {
 	Server_DestroyAllBoxes();
 	
@@ -62,13 +62,15 @@ void UCharacterBoxManager::InitializeBoxes(const UFightingCharacterDataAsset* Bo
 	{
 		SpawnHitBoxes(BoxDataAsset->HitBoxSets[0]);
 	}
+
+	CurrentDataAsset = BoxDataAsset;
 }
 
 void UCharacterBoxManager::SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet)
 {
-	for (const FHurtBoxInfo& Info : HurtBoxSet.IndividualBoxes)
+	for (int i = 0; i < HurtBoxSet.IndividualBoxes.Num(); ++i)
 	{
-		Server_SpawnHurtBox(Info);
+		Server_SpawnHurtBox(HurtBoxSet.IndividualBoxes[i], i);
 	}
 
 }
@@ -80,6 +82,7 @@ void UCharacterBoxManager::SpawnHitBoxes(const FHitBoxSet HitBoxSet)
 void UCharacterBoxManager::SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet)
 {
 }
+
 
 void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 {
@@ -104,49 +107,36 @@ void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 	HitBoxes.Empty();
 	HurtBoxes.Empty();
 	BlockBoxes.Empty();
-
-	
 }
 
 void UCharacterBoxManager::Server_SpawnBlockBox_Implementation(const FBlockBoxInfo& BlockBoxInfo)
 {
-	if (!GetOwner()->HasAuthority())
-		return;
-
-	// Spawn Object
-	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
-	Box->BoneName = BlockBoxInfo.BoneName;
-	Box->SetInstigator(FightingCharacter);
-	FAttachmentTransformRules Rules(EAttachmentRule::KeepRelative, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxInfo.BoneName);
-
-	// Set Location and Size
-	Box->SetBoxSize(BlockBoxInfo.BoxSize);
-	Box->AddActorWorldOffset(BlockBoxInfo.LocalOffset);
-	BlockBoxes.Add(Box);
+	
 }
 
-void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo)
+void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo, int BoxIndex)
 {
 
 	if (!GetOwner()->HasAuthority())
     		return;
     
     // Spawn Object
-    ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
-    Box->BoneName = HurtBoxInfo.BoneName;
-    Box->SetInstigator(FightingCharacter);
-    FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-    Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
-
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
+	Box->CurrentDataAsset = CurrentDataAsset;
+	Box->HurtBoxIndex = BoxIndex;
+	Box->SetInstigator(FightingCharacter);
+	
     // Set Location and Size
     Box->SetBoxSize(HurtBoxInfo.BoxSize);
-
 	FVector AdjustedOffset = HurtBoxInfo.LocalOffset;
 	if (AdjustedOffset.IsNearlyZero()) 
 	{
 		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
 	}
+
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
+	
 	Box->SetActorRelativeLocation(AdjustedOffset);
     HurtBoxes.Add(Box);
 	
@@ -154,19 +144,6 @@ void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo
 
 void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& HitBoxInfo)
 {
-	if (!GetOwner()->HasAuthority())
-		return;
-
-	// Spawn Object
-	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
-	Box->BoneName = HitBoxInfo.BoneName;
-	Box->SetInstigator(FightingCharacter);
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, true);
-	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HitBoxInfo.BoneName);
-
-	// Set Location and Sized
-	Box->SetBoxSize(HitBoxInfo.BoxSize);
-	Box->SetActorRelativeLocation(HitBoxInfo.LocalOffset);
-	HitBoxes.Add(Box);
+	
 }
 

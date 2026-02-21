@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
 #include "BoxBase.generated.h"
 
+struct FBoxInfo;
 class UBoxComponent;
 
 UCLASS()
@@ -21,7 +23,7 @@ protected:
 public:
 	ABoxBase();
 	virtual void Tick(float DeltaTime) override;
-
+	
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_DrawDebug(const FColor& Color);
 
@@ -31,14 +33,19 @@ public:
 	UFUNCTION(Server, Reliable)
 	void SetBoxSize(FVector Size);
 
-	FName BoneName;
-
 	UPROPERTY(EditAnywhere, Instanced)
 	UBoxComponent* BoxCollider;
 
 	UPROPERTY(ReplicatedUsing= OnRep_BoxExtents)
 	FVector BoxExtents;
 
+	UPROPERTY()
+	UFightingCharacterDataAsset* CurrentDataAsset;
+	int HurtBoxIndex;
+
+	FVector LastBoneOffset;
+
 	UFUNCTION()
 	void OnRep_BoxExtents();
+	
 };

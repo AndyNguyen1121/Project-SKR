@@ -14,6 +14,9 @@ ABoxBase::ABoxBase()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
+
+	bReplicates = true;
+	SetReplicateMovement(true);
 	
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
@@ -39,20 +42,41 @@ void ABoxBase::Tick(float DeltaTime)
 
 	if (GetInstigator())
 	{
-		if (HasAuthority())
+		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
+		if (!HasAuthority())
 		{
-			SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
-			Server_DrawDebug(FColor::Red);
+			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, GetActorRotation());
+		}
+		else
+		{
+			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Green, GetActorRotation());
 		}
 	}
+
+	if (CurrentDataAsset && LastBoneOffset != CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset)
+	{
+		FVector AdjustedOffset = CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset;
+		if (AdjustedOffset.IsNearlyZero()) 
+		{
+			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+		}
+		SetActorRelativeLocation(FVector::Zero());
+		AddActorWorldOffset(CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset);
+		LastBoneOffset = CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset;
+	}
+
+	if (CurrentDataAsset && BoxExtents != CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].BoxSize)
+	{
+		SetBoxSize(CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].BoxSize);
+	}
 }
+
 
 void ABoxBase::SetBoxSize_Implementation(FVector Size)
 {
 	BoxExtents = Size;
 	OnRep_BoxExtents();
 }
-
 
 void ABoxBase::OnRep_BoxExtents()
 {
