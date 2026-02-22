@@ -129,13 +129,13 @@ public:
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	TSubclassOf<UDamageType> DamageType;
 
-	UPROPERTY(EditAnywhere, Category="Boxes|HitBox")
+	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |HitBox")
 	TArray<FHitBoxSet> HitBoxSets;
 
-	UPROPERTY(EditAnywhere, Category="Boxes|HurtBox")
+	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |HurtBox")
 	TArray<FHurtBoxSet> HurtBoxSets;
 
-	UPROPERTY(EditAnywhere, Category="Boxes|BlockBox")
+	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |BlockBox")
 	TArray<FBlockBoxSet> BlockBoxSets;
 
 	UPROPERTY(EditAnywhere, Category="For DefaultDataAsset Only", meta=(ToolTip="Only DefaultDataAsset requires this component.", EditCondition = "AnimMontage == nullptr", EditConditionHides))

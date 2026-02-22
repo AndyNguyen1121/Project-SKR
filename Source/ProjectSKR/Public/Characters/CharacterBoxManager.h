@@ -7,6 +7,7 @@
 #include "CharacterBoxManager.generated.h"
 
 
+class UCombatDefaultDataAsset;
 struct FBlockBoxInfo;
 struct FHurtBoxInfo;
 struct FHitBoxInfo;
@@ -42,22 +43,31 @@ public:
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABoxBase> HitBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<ABoxBase> HurtBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<ABoxBase> BlockBoxBP;
 	
 	void SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet);
-	void SpawnHitBoxes(const FHitBoxSet HitBoxSet);
-	void SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet);
+	void SpawnHitBoxes(const FHitBoxSet& HitBoxSet);
+	void SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet);
 
 	UFUNCTION(Server, Reliable)
 	void Server_DestroyAllBoxes();
 
 	UFUNCTION(Server, Reliable)
-	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo);
+	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo, int BoxIndex);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SpawnHurtBox(const FHurtBoxInfo& HurtBoxInfo, int BoxIndex);
 
 	UFUNCTION(Server, Reliable)
-	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo);
+	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo, int BoxIndex);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
 
 	UPROPERTY()
 	UFightingCharacterDataAsset* CurrentDataAsset;

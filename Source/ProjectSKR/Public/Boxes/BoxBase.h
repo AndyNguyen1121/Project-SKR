@@ -18,17 +18,12 @@ class PROJECTSKR_API ABoxBase : public AActor
 protected:
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	
+	FColor DebugColor;
+	virtual void DrawDebugBoxes(FColor Color);
 
 public:
 	ABoxBase();
 	virtual void Tick(float DeltaTime) override;
-	
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_DrawDebug(const FColor& Color);
-
-	UFUNCTION(Server, Reliable)
-	void Server_DrawDebug(const FColor& Color);
 
 	UFUNCTION(Server, Reliable)
 	void SetBoxSize(FVector Size);
@@ -41,11 +36,9 @@ public:
 
 	UPROPERTY()
 	UFightingCharacterDataAsset* CurrentDataAsset;
-	int HurtBoxIndex;
 
 	FVector LastBoneOffset;
 
 	UFUNCTION()
 	void OnRep_BoxExtents();
-	
 };

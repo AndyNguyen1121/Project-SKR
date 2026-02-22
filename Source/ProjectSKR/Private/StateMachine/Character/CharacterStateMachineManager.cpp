@@ -141,6 +141,8 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	CurrentState->ExitState(this);
 	CurrentState = CombatStateMap[NextState];
 	CurrentState->EnterState(this);
+
+	CurrentDataAsset = NextState;
 	
 	if (UFightingCharacterDataAsset* CharacterDataAsset = Cast<UFightingCharacterDataAsset>(NextState))
 	{

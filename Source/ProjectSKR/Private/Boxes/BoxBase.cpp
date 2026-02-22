@@ -14,12 +14,12 @@ ABoxBase::ABoxBase()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
-
-	bReplicates = true;
 	SetReplicateMovement(true);
-	
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
+	DebugColor = FColor::Purple;
+
+	BoxCollider->SetCollisionProfileName(FName("OverlapAllDynamic"));
 }
 
 // Called when the game starts or when spawned
@@ -40,35 +40,7 @@ void ABoxBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
-	if (GetInstigator())
-	{
-		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
-		if (!HasAuthority())
-		{
-			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, GetActorRotation());
-		}
-		else
-		{
-			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Green, GetActorRotation());
-		}
-	}
-
-	if (CurrentDataAsset && LastBoneOffset != CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset)
-	{
-		FVector AdjustedOffset = CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset;
-		if (AdjustedOffset.IsNearlyZero()) 
-		{
-			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-		}
-		SetActorRelativeLocation(FVector::Zero());
-		AddActorWorldOffset(CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset);
-		LastBoneOffset = CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].LocalOffset;
-	}
-
-	if (CurrentDataAsset && BoxExtents != CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].BoxSize)
-	{
-		SetBoxSize(CurrentDataAsset->HurtBoxSets[0].IndividualBoxes[HurtBoxIndex].BoxSize);
-	}
+	DrawDebugBoxes(DebugColor);
 }
 
 
@@ -83,16 +55,20 @@ void ABoxBase::OnRep_BoxExtents()
 	BoxCollider->SetBoxExtent(BoxExtents);
 }
 
-void ABoxBase::Server_DrawDebug_Implementation(const FColor& Color)
+void ABoxBase::DrawDebugBoxes(FColor Color)
 {
-	Multicast_DrawDebug(FColor::Red);
+	if (GetInstigator())
+	{
+		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
+		if (!HasAuthority())
+		{
+			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), Color, GetActorRotation());
+		}
+		else
+		{
+			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Green, GetActorRotation());
+		}
+	}
 }
 
-void ABoxBase::Multicast_DrawDebug_Implementation(const FColor& Color)
-{
-	if (!GetInstigator())
-		return;
-	
-	UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Red, GetActorRotation());
-}
 
