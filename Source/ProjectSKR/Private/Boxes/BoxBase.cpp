@@ -18,7 +18,7 @@ ABoxBase::ABoxBase()
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
 	DebugColor = FColor::Purple;
-
+	bAlwaysRelevant = true;
 	BoxCollider->SetCollisionProfileName(FName("OverlapAllDynamic"));
 }
 
@@ -57,6 +57,7 @@ void ABoxBase::OnRep_BoxExtents()
 
 void ABoxBase::DrawDebugBoxes(FColor Color)
 {
+	if (!IsActorTickEnabled() || IsHidden()) return; 
 	if (GetInstigator())
 	{
 		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());

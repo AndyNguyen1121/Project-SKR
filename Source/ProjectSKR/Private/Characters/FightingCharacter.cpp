@@ -39,6 +39,11 @@ void AFightingCharacter::BeginPlay()
 		}
 	}
 
+	if (HasAuthority())
+	{
+		BoxManager->Server_CreateBoxPools();
+	}
+
 	GetWorld()->SpawnActor(Camera);
 }
 

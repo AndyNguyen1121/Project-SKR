@@ -20,7 +20,6 @@ void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachin
 			CombatInformation->bCanJump);
 	}
 	
-	CombatStateMachine->GetFightingCharacter()->GetBoxManager()->InitializeBoxes(CombatInformation);
 }
 
 void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachineManager)

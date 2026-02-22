@@ -10,6 +10,7 @@
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -35,6 +36,8 @@ UCharacterBoxManager::UCharacterBoxManager()
 void UCharacterBoxManager::BeginPlay()
 {
 	Super::BeginPlay();
+
+	
 }
 
 
@@ -47,49 +50,165 @@ void UCharacterBoxManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	
 }
 
-void UCharacterBoxManager::InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset)
+void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset)
 {
 	Server_DestroyAllBoxes();
 	Server_ChangeCurrentDataAsset(BoxDataAsset);
+	
 	if (BoxDataAsset->HurtBoxSets.Num() > 0)
 	{
-		SpawnHurtBoxes(BoxDataAsset->HurtBoxSets[0]);
-		
+		SpawnHurtBoxes(BoxDataAsset->HurtBoxSets[0], BoxDataAsset);
 	}
 
 	if (BoxDataAsset->BlockBoxSets.Num() > 0)
 	{
-		SpawnBlockBoxes(BoxDataAsset->BlockBoxSets[0]);
+		SpawnBlockBoxes(BoxDataAsset->BlockBoxSets[0], BoxDataAsset);
 	}
 
 	if (BoxDataAsset->HitBoxSets.Num() > 0)
 	{
-		SpawnHitBoxes(BoxDataAsset->HitBoxSets[0]);
+		SpawnHitBoxes(BoxDataAsset->HitBoxSets[0], BoxDataAsset);
 	}
+
+	//CONSOLE_LOG("Boxes Made")
 }
 
-void UCharacterBoxManager::SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet)
+
+void UCharacterBoxManager::SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet, UFightingCharacterDataAsset* DataAsset)
 {
 	for (int i = 0; i < HurtBoxSet.IndividualBoxes.Num(); ++i)
 	{
-		Server_SpawnHurtBox(HurtBoxSet.IndividualBoxes[i], i);
+		if (!HurtBoxPool.IsValidIndex(i)) break;
+		AHurtBox* HurtBox = HurtBoxPool[i];
+
+		HurtBox->SetActorHiddenInGame(false);
+		HurtBox->SetActorTickEnabled(true);
+		HurtBox->SetActorEnableCollision(true);
+		
+		HurtBox->CurrentDataAsset = DataAsset;
+		HurtBox->HurtBoxIndex = i;
+		HurtBox->SetInstigator(FightingCharacter);
+	
+		// Set Location and Size
+		HurtBox->SetBoxSize(HurtBoxSet.IndividualBoxes[i].BoxSize);
+
+		FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+		HurtBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxSet.IndividualBoxes[i].BoneName);
+		FVector AdjustedOffset(FVector::Zero());
+		FVector LocalOffset = HurtBoxSet.IndividualBoxes[i].LocalOffset;
+		if (AdjustedOffset.IsNearlyZero()) 
+		{
+			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+		}
+		AdjustedOffset = GetOwner()->GetActorForwardVector() * LocalOffset.X;
+		AdjustedOffset += GetOwner()->GetActorRightVector() * LocalOffset.Y;
+		AdjustedOffset += GetOwner()->GetActorUpVector() * LocalOffset.Z;
+		
+		HurtBox->SetActorRelativeLocation(FVector::Zero());
+		HurtBox->AddActorWorldOffset(AdjustedOffset);
+		
 	}
 
 }
 
-void UCharacterBoxManager::SpawnHitBoxes(const FHitBoxSet& HitBoxSet)
+void UCharacterBoxManager::SpawnHitBoxes(const FHitBoxSet& HitBoxSet, UFightingCharacterDataAsset* DataAsset)
 {
 	for (int i = 0; i < HitBoxSet.IndividualBoxes.Num(); ++i)
 	{
-		Server_SpawnHitBox(HitBoxSet.IndividualBoxes[i], i);
+		if (!HitBoxPool.IsValidIndex(i)) break;
+		AHitBox* HitBox = HitBoxPool[i];
+		
+		HitBox->SetActorHiddenInGame(false);
+		HitBox->SetActorTickEnabled(true);
+		HitBox->SetActorEnableCollision(true);
+		
+		HitBox->CurrentDataAsset = DataAsset;
+		HitBox->HitBoxIndex = i;
+		HitBox->SetInstigator(FightingCharacter);
+    
+		// Set Location and Size
+		HitBox->SetBoxSize(HitBoxSet.IndividualBoxes[i].BoxSize);
+		
+		FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+		HitBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, HitBoxSet.IndividualBoxes[i].BoneName);
+		
+		FVector AdjustedOffset(FVector::Zero());
+		FVector LocalOffset = HitBoxSet.IndividualBoxes[i].LocalOffset;;
+		if (AdjustedOffset.IsNearlyZero()) 
+		{
+			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+		}
+		AdjustedOffset = GetOwner()->GetActorForwardVector() * LocalOffset.X;
+		AdjustedOffset += GetOwner()->GetActorRightVector() * LocalOffset.Y;
+		AdjustedOffset += GetOwner()->GetActorUpVector() * LocalOffset.Z;
+		
+		HitBox->SetActorRelativeLocation(FVector::Zero());
+		HitBox->AddActorWorldOffset(AdjustedOffset);
 	}
+
 }
 
-void UCharacterBoxManager::SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet)
+void UCharacterBoxManager::SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet, UFightingCharacterDataAsset* DataAsset)
 {
 	for (int i = 0; i < BlockBoxSet.IndividualBoxes.Num(); ++i)
 	{
-		Server_SpawnBlockBox(BlockBoxSet.IndividualBoxes[i], i);
+		if (!BlockBoxPool.IsValidIndex(i)) break;
+		ABlockBox* BlockBox = BlockBoxPool[i];
+
+		BlockBox->SetActorHiddenInGame(false);
+		BlockBox->SetActorTickEnabled(true);
+		BlockBox->SetActorEnableCollision(true);
+
+		
+		BlockBox->CurrentDataAsset = DataAsset;
+		BlockBox->BlockBoxIndex = i;
+		BlockBox->SetInstigator(FightingCharacter);
+    
+		// Set Location and Size
+		BlockBox->SetBoxSize(BlockBoxSet.IndividualBoxes[i].BoxSize);
+
+		FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+		BlockBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxSet.IndividualBoxes[i].BoneName);
+
+		FVector AdjustedOffset(FVector::Zero());
+		FVector LocalOffset = BlockBoxSet.IndividualBoxes[i].LocalOffset;
+		if (AdjustedOffset.IsNearlyZero()) 
+		{
+			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+		}
+		AdjustedOffset = GetOwner()->GetActorForwardVector() * LocalOffset.X;
+		AdjustedOffset += GetOwner()->GetActorRightVector() * LocalOffset.Y;
+		AdjustedOffset += GetOwner()->GetActorUpVector() * LocalOffset.Z;
+		
+		BlockBox->SetActorRelativeLocation(FVector::Zero());
+		BlockBox->AddActorWorldOffset(AdjustedOffset);
+
+		
+	}
+}
+
+void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
+{
+	for (int32 i = 0; i < 10; ++i)
+	{
+		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
+		HitBox->SetActorHiddenInGame(true);
+		HitBox->SetActorTickEnabled(false);
+		HitBox->SetActorEnableCollision(false);
+		HitBoxPool.Add(HitBox);
+
+		AHurtBox* HurtBox = GetWorld()->SpawnActor<AHurtBox>(HurtBoxBP);
+		HurtBox->SetActorHiddenInGame(true);
+		HurtBox->SetActorTickEnabled(false);
+		HurtBox->SetActorEnableCollision(false);
+		HurtBoxPool.Add(HurtBox);
+
+		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
+		BlockBox->SetActorHiddenInGame(true);
+		BlockBox->SetActorTickEnabled(false);
+		BlockBox->SetActorEnableCollision(false);
+		BlockBoxPool.Add(BlockBox);
+		
 	}
 }
 
@@ -101,106 +220,34 @@ void UCharacterBoxManager::Server_ChangeCurrentDataAsset_Implementation(UFightin
 
 void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 {
-	for (TWeakObjectPtr<AActor> HitBox : HitBoxes)
+	for (auto& HitBox: HitBoxPool)
 	{
-		if (HitBox.IsValid())
-			HitBox->Destroy();
+		HitBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		HitBox->SetActorHiddenInGame(true);
+		HitBox->SetActorTickEnabled(false);
+		HitBox->SetActorEnableCollision(false);
+		HitBox->CurrentDataAsset = nullptr;
 	}
 
-	for (TWeakObjectPtr<AActor> HurtBox : HurtBoxes)
+	for (auto& HurtBox : HurtBoxPool)
 	{
-		if (HurtBox.IsValid())
-			HurtBox->Destroy();
+		HurtBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		HurtBox->SetActorHiddenInGame(true);
+		HurtBox->SetActorTickEnabled(false);
+		HurtBox->SetActorEnableCollision(false);
+		HurtBox->CurrentDataAsset = nullptr;
 	}
 
-	for (TWeakObjectPtr<AActor> BlockBox : BlockBoxes)
+	for (auto& BlockBox : BlockBoxPool)
 	{
-		if (BlockBox.IsValid())
-			BlockBox->Destroy();
+		BlockBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+		BlockBox->SetActorHiddenInGame(true);
+		BlockBox->SetActorTickEnabled(false);
+		BlockBox->SetActorEnableCollision(false);
+		BlockBox->CurrentDataAsset = nullptr;
 	}
 
-	HitBoxes.Empty();
-	HurtBoxes.Empty();
-	BlockBoxes.Empty();
+	//CONSOLE_LOG("Boxes Destroyed")
 }
 
-void UCharacterBoxManager::Server_SpawnBlockBox_Implementation(const FBlockBoxInfo& BlockBoxInfo, int BoxIndex)
-{
-	if (!GetOwner()->HasAuthority())
-		return;
-    
-	// Spawn Object
-	ABlockBox* BlockBox = Cast<ABlockBox>(GetWorld()->SpawnActor(BlockBoxBP));
-	BlockBox->CurrentDataAsset = CurrentDataAsset;
-	BlockBox->BlockBoxIndex = BoxIndex;
-	BlockBox->SetInstigator(FightingCharacter);
-	
-	// Set Location and Size
-	BlockBox->SetBoxSize(BlockBoxInfo.BoxSize);
-	FVector AdjustedOffset = BlockBoxInfo.LocalOffset;
-	if (AdjustedOffset.IsNearlyZero()) 
-	{
-		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-	}
-
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	BlockBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxInfo.BoneName);
-	
-	BlockBox->SetActorRelativeLocation(AdjustedOffset);
-	BlockBoxes.Add(BlockBox);
-}
-
-void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo, int BoxIndex)
-{
-
-	if (!GetOwner()->HasAuthority())
-    		return;
-    
-    // Spawn Object
-	AHurtBox* HurtBox = Cast<AHurtBox>(GetWorld()->SpawnActor(HurtBoxBP));
-	HurtBox->CurrentDataAsset = CurrentDataAsset;
-	HurtBox->HurtBoxIndex = BoxIndex;
-	HurtBox->SetInstigator(FightingCharacter);
-	
-    // Set Location and Size
-    HurtBox->SetBoxSize(HurtBoxInfo.BoxSize);
-	FVector AdjustedOffset = HurtBoxInfo.LocalOffset;
-	if (AdjustedOffset.IsNearlyZero()) 
-	{
-		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-	}
-
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	HurtBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
-	
-	HurtBox->SetActorRelativeLocation(AdjustedOffset);
-    HurtBoxes.Add(HurtBox);
-	
-}
-
-void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& HitBoxInfo, int BoxIndex)
-{
-	if (!GetOwner()->HasAuthority())
-		return;
-    
-	// Spawn Object
-	AHitBox* HitBox = Cast<AHitBox>(GetWorld()->SpawnActor(HitBoxBP));
-	HitBox->CurrentDataAsset = CurrentDataAsset;
-	HitBox->HitBoxIndex = BoxIndex;
-	HitBox->SetInstigator(FightingCharacter);
-	
-	// Set Location and Size
-	HitBox->SetBoxSize(HitBoxInfo.BoxSize);
-	FVector AdjustedOffset = HitBoxInfo.LocalOffset;
-	if (AdjustedOffset.IsNearlyZero()) 
-	{
-		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-	}
-
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	HitBox->AttachToComponent(FightingCharacter->GetMesh(), Rules, HitBoxInfo.BoneName);
-	
-	HitBox->SetActorRelativeLocation(AdjustedOffset);
-	HitBoxes.Add(HitBox);
-}
 
