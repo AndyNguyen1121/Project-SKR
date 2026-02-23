@@ -117,39 +117,31 @@ void UCharacterBoxManager::Server_SpawnBlockBox_Implementation(const FBlockBoxIn
 	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
 	Box->BoneName = BlockBoxInfo.BoneName;
 	Box->SetInstigator(FightingCharacter);
-	FAttachmentTransformRules Rules(EAttachmentRule::KeepRelative, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
 	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BlockBoxInfo.BoneName);
 
 	// Set Location and Size
 	Box->SetBoxSize(BlockBoxInfo.BoxSize);
-	Box->AddActorWorldOffset(BlockBoxInfo.LocalOffset);
-	BlockBoxes.Add(Box);
+	Box->SetActorRelativeLocation(BlockBoxInfo.LocalOffset);
+	HurtBoxes.Add(Box);
 }
 
 void UCharacterBoxManager::Server_SpawnHurtBox_Implementation(const FHurtBoxInfo& HurtBoxInfo)
 {
-
 	if (!GetOwner()->HasAuthority())
-    		return;
-    
-    // Spawn Object
-    ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
-    Box->BoneName = HurtBoxInfo.BoneName;
-    Box->SetInstigator(FightingCharacter);
-    FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-    Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
+		return;
 
-    // Set Location and Size
-    Box->SetBoxSize(HurtBoxInfo.BoxSize);
+	// Spawn Object
+	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
+	Box->BoneName = HurtBoxInfo.BoneName;
+	Box->SetInstigator(FightingCharacter);
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
+	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HurtBoxInfo.BoneName);
 
-	FVector AdjustedOffset = HurtBoxInfo.LocalOffset;
-	if (AdjustedOffset.IsNearlyZero()) 
-	{
-		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-	}
-	Box->SetActorRelativeLocation(AdjustedOffset);
-    HurtBoxes.Add(Box);
-	
+	// Set Location and Size
+	Box->SetBoxSize(HurtBoxInfo.BoxSize);
+	Box->SetActorRelativeLocation(HurtBoxInfo.LocalOffset);
+	HurtBoxes.Add(Box);
 }
 
 void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& HitBoxInfo)
@@ -161,12 +153,12 @@ void UCharacterBoxManager::Server_SpawnHitBox_Implementation(const FHitBoxInfo& 
 	ABoxBase* Box = Cast<ABoxBase>(GetWorld()->SpawnActor(HitBoxBP));
 	Box->BoneName = HitBoxInfo.BoneName;
 	Box->SetInstigator(FightingCharacter);
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, true);
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, true);
 	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, HitBoxInfo.BoneName);
 
-	// Set Location and Sized
+	// Set Location and Size
 	Box->SetBoxSize(HitBoxInfo.BoxSize);
 	Box->SetActorRelativeLocation(HitBoxInfo.LocalOffset);
-	HitBoxes.Add(Box);
+	HurtBoxes.Add(Box);
 }
 
