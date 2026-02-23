@@ -39,9 +39,11 @@ void ABoxBase::Tick(float DeltaTime)
 
 	if (GetInstigator())
 	{
-		if (GetInstigator()->HasAuthority())
+		if (HasAuthority())
+		{
+			SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
 			Server_DrawDebug(FColor::Red);
-		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
+		}
 	}
 }
 
