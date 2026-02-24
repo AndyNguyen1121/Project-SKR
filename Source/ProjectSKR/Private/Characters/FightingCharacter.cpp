@@ -10,6 +10,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 
@@ -67,29 +68,10 @@ void AFightingCharacter::Tick(float DeltaTime)
 
 void AFightingCharacter::HandleJumpInput()
 {
-	if (GetCharacterMovement()->IsFalling())
+	if (GetCharacterMovement()->IsFalling() || !bCanJump || HasAuthority())
 		return;
 	
-	if (!HasAuthority())
-	{
-		// This is for responsiveness
-		TimeSinceLastJumped = 0;
-		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-		FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
-		LaunchVelocity += FVector::UpVector * JumpVerticalForce;
-		LaunchCharacter(LaunchVelocity, true, true);
-		
-		ServerHandleJumpInput();
-		return;
-	}
-
-	// This only executes on the server
-	TimeSinceLastJumped = 0;
-	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
-	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
-	
-	LaunchCharacter(LaunchVelocity, true, true);
+	ServerHandleJumpInput();
 }
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump)
@@ -103,7 +85,7 @@ void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerfo
 	Server_PlayAnimMontage(Montage);
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
-	bCanJump = CanJump;
+	Server_SetJumpBool(CanJump);
 
 }
 
@@ -111,7 +93,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 {
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
-	bCanJump = CanJump;
+	Server_SetJumpBool(CanJump);
 	StateMachineManager->SwitchToIdle();
 }
 
@@ -127,7 +109,11 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 
 void AFightingCharacter::ServerHandleJumpInput_Implementation()
 {
-	HandleJumpInput();
+	TimeSinceLastJumped = 0;
+	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
+	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
+	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
+	LaunchCharacter(LaunchVelocity, true, true);
 }
 
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
@@ -147,6 +133,13 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 			InputManager->SetupInputs(EnhancedInputComponent);
 		}
 	}
+}
+
+void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AFightingCharacter, bCanJump)
 }
 
 
@@ -200,5 +193,10 @@ UCharacterBoxManager* AFightingCharacter::GetBoxManager()
 UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 {
 	return StateMachineManager;
+}
+
+void AFightingCharacter::Server_SetJumpBool_Implementation(bool CanJump)
+{
+	bCanJump = CanJump;
 }
 

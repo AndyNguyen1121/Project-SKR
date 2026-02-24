@@ -21,6 +21,7 @@ public:
 	AFightingCharacter();
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	void HandleJumpInput();
 	void PlayActionAnimation(
@@ -82,15 +83,25 @@ public:
 	TSubclassOf<AFightingGameCamera> Camera;
 
 	// Flags
+	UPROPERTY(VisibleAnywhere)
 	bool bIsPerformingAction;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsPerformingSpecial;
+	UPROPERTY(VisibleAnywhere)
 	bool bCanMove = true;
+	UPROPERTY(VisibleAnywhere, Replicated)
 	bool bCanJump = true;
+	UPROPERTY(VisibleAnywhere)
 	bool bHitOpponent;
+	UPROPERTY(VisibleAnywhere)
 	bool bInputWindowActive;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsInvincible;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsBlocking;
-	
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetJumpBool(bool CanJump);
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
