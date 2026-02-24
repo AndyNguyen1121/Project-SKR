@@ -90,7 +90,7 @@ public:
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	TSubclassOf<UDamageType> DamageType;
 
-	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |HitBox")
+	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ]")
 	TArray<FBoxSet> BoxSets;
 	
 	UPROPERTY(EditAnywhere, Category="For DefaultDataAsset Only", meta=(ToolTip="Only DefaultDataAsset requires this component.", EditCondition = "AnimMontage == nullptr", EditConditionHides))
