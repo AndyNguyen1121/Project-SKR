@@ -16,32 +16,6 @@ ABlockBox::ABlockBox()
 void ABlockBox::DrawDebugBoxes(FColor Color)
 {
 	Super::DrawDebugBoxes(Color);
-
-	// If edited in Unreal's editor, update the box's size and position 
-#if WITH_EDITOR
-	if (CurrentDataAsset && LastBoneOffset != CurrentDataAsset->BlockBoxSets[0].IndividualBoxes[BlockBoxIndex].LocalOffset)
-	{
-		FVector AdjustedOffset(FVector::Zero());
-		FVector LocalOffset = CurrentDataAsset->BlockBoxSets[0].IndividualBoxes[BlockBoxIndex].LocalOffset;
-		if (AdjustedOffset.IsNearlyZero()) 
-		{
-			AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-		}
-		APawn* InstigatorPawn = GetInstigator();
-		AdjustedOffset = InstigatorPawn->GetActorForwardVector() * LocalOffset.X;
-		AdjustedOffset += InstigatorPawn->GetActorRightVector() * LocalOffset.Y;
-		AdjustedOffset += InstigatorPawn->GetActorUpVector() * LocalOffset.Z;
-		
-		SetActorRelativeLocation(FVector::Zero());
-		AddActorWorldOffset(AdjustedOffset);
-		LastBoneOffset = LocalOffset;
-	}
-
-	if (CurrentDataAsset && BoxExtents != CurrentDataAsset->BlockBoxSets[0].IndividualBoxes[BlockBoxIndex].BoxSize)
-	{
-		SetBoxSize(CurrentDataAsset->BlockBoxSets[0].IndividualBoxes[BlockBoxIndex].BoxSize);
-	}
-#endif
 }
 
 // Called when the game starts or when spawned

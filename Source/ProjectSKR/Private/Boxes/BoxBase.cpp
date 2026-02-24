@@ -70,6 +70,35 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), FColor::Green, GetActorRotation());
 		}
 	}
+
+	if (CurrentDataAsset)
+	{
+		FBoxInfo& CurrentBoxInfo = CurrentDataAsset->BoxSets[0].BoxInfos[IndexInInfo];
+		if (LastBoneOffset != CurrentBoxInfo.LocalOffset)
+		{
+			FVector AdjustedOffset(FVector::Zero());
+			FVector LocalOffset = CurrentBoxInfo.LocalOffset;
+			if (AdjustedOffset.IsNearlyZero()) 
+			{
+				AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+			}
+			APawn* InstigatorPawn = GetInstigator();
+			AdjustedOffset = InstigatorPawn->GetActorForwardVector() * LocalOffset.X;
+			AdjustedOffset += InstigatorPawn->GetActorRightVector() * LocalOffset.Y;
+			AdjustedOffset += InstigatorPawn->GetActorUpVector() * LocalOffset.Z;
+		
+			SetActorRelativeLocation(FVector::Zero());
+			AddActorWorldOffset(AdjustedOffset);
+			LastBoneOffset = LocalOffset;
+		}
+		
+		if (BoxExtents != CurrentBoxInfo.BoxSize)
+		{
+			SetBoxSize(CurrentBoxInfo.BoxSize);
+		}
+	}
+
+	
 }
 
 

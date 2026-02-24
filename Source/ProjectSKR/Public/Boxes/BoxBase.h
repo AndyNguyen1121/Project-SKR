@@ -39,6 +39,8 @@ public:
 
 	FVector LastBoneOffset;
 
+	int32 IndexInInfo;
+
 	UFUNCTION()
 	void OnRep_BoxExtents();
 };

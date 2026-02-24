@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
 #include "CharacterBoxManager.generated.h"
 
 
@@ -63,11 +64,11 @@ private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABlockBox> BlockBoxBP;
 	
-	void SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet, UFightingCharacterDataAsset* DataAsset);
+	/*void SpawnHurtBoxes(const FBoxInfo& HurtBoxSet, UFightingCharacterDataAsset* DataAsset, int index);
 	void SpawnHitBoxes(const FHitBoxSet& HitBoxSet, UFightingCharacterDataAsset* DataAsset);
-	void SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet, UFightingCharacterDataAsset* DataAsset);
+	void SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet, UFightingCharacterDataAsset* DataAsset);*/
 
-
+	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInPool);
 
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);

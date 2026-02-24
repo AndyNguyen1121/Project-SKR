@@ -15,16 +15,26 @@
 enum class EHitBoxType : uint8;
 struct FBoxInfo;
 enum class EInputType : uint8;
+enum class EBoxType : uint8;
 
 
 USTRUCT()
 struct FBoxInfo
 {
 	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	EBoxType BoxType;
+
+	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
+	EHitBoxType HitBoxType;
+
+	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Block", EditConditionHides))
+	EBlockBoxType BlockBoxType;
 	
 	UPROPERTY(EditAnywhere)
 	FVector BoxSize;
-
+	
 	UPROPERTY(EditAnywhere)
 	FVector LocalOffset;
 	
@@ -33,63 +43,14 @@ struct FBoxInfo
 };
 
 USTRUCT()
-struct FHitBoxInfo : public FBoxInfo
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere)
-	EHitBoxType HitBoxType;
-};
-
-USTRUCT()
-struct FHurtBoxInfo : public FBoxInfo
-{
-	GENERATED_BODY()
-	
-};
-
-USTRUCT()
-struct FBlockBoxInfo : public FBoxInfo
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere)
-	EBlockBoxType BlockBoxType;
-};
-
-USTRUCT()
 struct FBoxSet
 {
 	GENERATED_BODY()
 	
-};
-
-USTRUCT()
-struct FHitBoxSet : public FBoxSet
-{
-	GENERATED_BODY()
-
 	UPROPERTY(EditAnywhere)
-	TArray<FHitBoxInfo> IndividualBoxes;
+	TArray<FBoxInfo> BoxInfos;
 };
 
-USTRUCT()
-struct FHurtBoxSet : public FBoxSet
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere)
-	TArray<FHurtBoxInfo> IndividualBoxes;
-};
-
-USTRUCT()
-struct FBlockBoxSet : public FBoxSet
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere)
-	TArray<FBlockBoxInfo> IndividualBoxes;
-};
 
 UCLASS()
 class PROJECTSKR_API UFightingCharacterDataAsset : public UCombatStateDataAsset
@@ -130,14 +91,8 @@ public:
 	TSubclassOf<UDamageType> DamageType;
 
 	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |HitBox")
-	TArray<FHitBoxSet> HitBoxSets;
-
-	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |HurtBox")
-	TArray<FHurtBoxSet> HurtBoxSets;
-
-	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ] |BlockBox")
-	TArray<FBlockBoxSet> BlockBoxSets;
-
+	TArray<FBoxSet> BoxSets;
+	
 	UPROPERTY(EditAnywhere, Category="For DefaultDataAsset Only", meta=(ToolTip="Only DefaultDataAsset requires this component.", EditCondition = "AnimMontage == nullptr", EditConditionHides))
 	USkeleton* SkeletalMesh;
 	
