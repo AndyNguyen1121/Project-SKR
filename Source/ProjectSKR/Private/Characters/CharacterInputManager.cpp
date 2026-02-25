@@ -36,11 +36,18 @@ void UCharacterInputManager::BeginPlay()
 	Super::BeginPlay();
 }
 
-void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
+void UCharacterInputManager::HandleMovementInput()
 {
-	if (!IsValid(GetWorld()) || !IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)))
+	if (!IsValid(GetWorld()) ||
+		!IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)) ||
+		!FightingCharacter->IsLocallyControlled())
 		return;
-	SetRawInput(Value.Get<FVector2D>());
+
+	FVector2D Input(FVector2D::ZeroVector);
+	Input.X = LeftInputValue + RightInputValue;
+	Input.Y = UpInputValue + DownInputValue;
+	SetRawInput(Input);
+	
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
 
@@ -69,7 +76,7 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 
 	// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
-	WorldDirection += Camera->GetActorUpVector() * RawMovementInput.Y;
+	WorldDirection += FVector::UpVector * RawMovementInput.Y;
 	WorldDirection.Z = 0;
 	WorldDirection.Normalize();
 
@@ -138,24 +145,63 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	TickInputBuffer();
+	HandleMovementInput();
 }
 
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 {
-	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleMovementInput);
-	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		SetRawInput(FVector2D::ZeroVector);
-		SetMoveAmount(0);
-		SetLocalInputDirection(FVector2D::ZeroVector);
-	});
-	
-	
 	PlayerInput->BindActionInstanceLambda(BlockAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
 		SetBlockInput(false);
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveLeftAction, ETriggerEvent::Triggered,
+	[this](const FInputActionInstance& Instance)
+	{
+		LeftInputValue = Instance.GetValue().Get<float>();
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveLeftAction, ETriggerEvent::Completed,
+	[this](const FInputActionInstance& Instance)
+	{
+		LeftInputValue = 0;
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveRightAction, ETriggerEvent::Triggered,
+	[this](const FInputActionInstance& Instance)
+	{
+		RightInputValue = Instance.GetValue().Get<float>();
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveRightAction, ETriggerEvent::Completed,
+	[this](const FInputActionInstance& Instance)
+	{
+		RightInputValue = 0;
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveUpAction, ETriggerEvent::Triggered,
+	[this](const FInputActionInstance& Instance)
+	{
+		UpInputValue = Instance.GetValue().Get<float>();
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveUpAction, ETriggerEvent::Completed,
+	[this](const FInputActionInstance& Instance)
+	{
+		UpInputValue = 0;
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveDownAction, ETriggerEvent::Triggered,
+	[this](const FInputActionInstance& Instance)
+	{
+		DownInputValue = Instance.GetValue().Get<float>();
+	});
+
+	PlayerInput->BindActionInstanceLambda(MoveDownAction, ETriggerEvent::Completed,
+	[this](const FInputActionInstance& Instance)
+	{
+		DownInputValue = 0;
 	});
 
 	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
