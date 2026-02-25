@@ -15,6 +15,7 @@ public:
 	// Sets default values for this actor's properties
 	ABlockBox();
 	int BlockBoxIndex;
+	void InitializeBox(const FBoxInfo& BoxInfo) override;
 
 protected:
 	// Called when the game starts or when spawned

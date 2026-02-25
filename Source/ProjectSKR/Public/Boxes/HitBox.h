@@ -15,11 +15,19 @@ public:
 	// Sets default values for this actor's properties
 	AHitBox();
 	int HitBoxIndex;
+	void InitializeBox(const FBoxInfo& BoxInfo) override;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	void DrawDebugBoxes(FColor Color) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+
+	UPROPERTY(VisibleAnywhere, Replicated)
+	float Damage;
+	UPROPERTY(VisibleAnywhere, Replicated)
+	EHitBoxType HitBoxType;
 
 public:
 	// Called every frame

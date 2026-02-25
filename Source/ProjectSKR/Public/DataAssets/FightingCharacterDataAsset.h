@@ -18,7 +18,7 @@ enum class EInputType : uint8;
 enum class EBoxType : uint8;
 
 
-USTRUCT()
+USTRUCT(BlueprintType)
 struct FBoxInfo
 {
 	GENERATED_BODY()
@@ -31,6 +31,9 @@ struct FBoxInfo
 
 	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Block", EditConditionHides))
 	EBlockBoxType BlockBoxType;
+
+	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
+	float Damage;
 	
 	UPROPERTY(EditAnywhere)
 	FVector BoxSize;

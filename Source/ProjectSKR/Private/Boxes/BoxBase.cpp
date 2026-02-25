@@ -50,6 +50,10 @@ void ABoxBase::SetBoxSize_Implementation(FVector Size)
 	OnRep_BoxExtents();
 }
 
+void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo)
+{
+}
+
 void ABoxBase::OnRep_BoxExtents()
 {
 	BoxCollider->SetBoxExtent(BoxExtents);

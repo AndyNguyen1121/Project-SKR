@@ -14,7 +14,6 @@ class PROJECTSKR_API AHurtBox : public ABoxBase
 public:
 	// Sets default values for this actor's properties
 	AHurtBox();
-
 	int HurtBoxIndex;
 
 protected:

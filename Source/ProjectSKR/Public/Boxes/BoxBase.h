@@ -41,6 +41,9 @@ public:
 
 	int32 IndexInInfo;
 
+	UFUNCTION(BlueprintCallable)
+	virtual void InitializeBox(const FBoxInfo& BoxInfo);
+
 	UFUNCTION()
 	void OnRep_BoxExtents();
 };

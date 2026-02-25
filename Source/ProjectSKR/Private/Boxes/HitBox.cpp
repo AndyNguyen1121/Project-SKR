@@ -3,6 +3,9 @@
 
 #include "Boxes/HitBox.h"
 
+#include "Components/BoxComponent.h"
+#include "Net/UnrealNetwork.h"
+
 
 // Sets default values
 AHitBox::AHitBox()
@@ -13,16 +16,30 @@ AHitBox::AHitBox()
 	DebugColor = FColor::Red;
 }
 
+void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
+{
+	this->Damage = BoxInfo.Damage;
+	this->HitBoxType = BoxInfo.HitBoxType;
+}
+
 // Called when the game starts or when spawned
 void AHitBox::BeginPlay()
 {
 	Super::BeginPlay();
+	//BoxCollider->OnComponentBeginOverlap.AddDynamic()
 	
 }
 
 void AHitBox::DrawDebugBoxes(FColor Color)
 {
 	Super::DrawDebugBoxes(Color);
+}
+
+void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AHitBox, Damage);
+	DOREPLIFETIME(AHitBox, HitBoxType)
 }
 
 // Called every frame

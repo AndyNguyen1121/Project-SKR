@@ -111,7 +111,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 
 	if (!Box)
 		return;
-
+	Box->InitializeBox(BoxInfo);
 	Box->IndexInInfo = IndexInInfo;
 	Box->SetActorHiddenInGame(false);
 	Box->SetActorTickEnabled(true);

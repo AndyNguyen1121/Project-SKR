@@ -18,6 +18,11 @@ void ABlockBox::DrawDebugBoxes(FColor Color)
 	Super::DrawDebugBoxes(Color);
 }
 
+void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo)
+{
+	Super::InitializeBox(BoxInfo);
+}
+
 // Called when the game starts or when spawned
 void ABlockBox::BeginPlay()
 {
