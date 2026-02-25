@@ -17,15 +17,21 @@ public:
 	int HitBoxIndex;
 	void InitializeBox(const FBoxInfo& BoxInfo) override;
 
+	void EnableHitBoxDamage();
+	void DisableHitBoxDamage();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	void DrawDebugBoxes(FColor Color) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-
+	UPROPERTY(VisibleAnywhere)
+	bool bHitBoxCanDamage;
+	
 	UPROPERTY(VisibleAnywhere, Replicated)
 	float Damage;
+	
 	UPROPERTY(VisibleAnywhere, Replicated)
 	EHitBoxType HitBoxType;
 

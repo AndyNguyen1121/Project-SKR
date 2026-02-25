@@ -66,14 +66,6 @@ void AFightingCharacter::Tick(float DeltaTime)
 	TimeSinceLastJumped += DeltaTime;
 }
 
-void AFightingCharacter::HandleJumpInput()
-{
-	if (GetCharacterMovement()->IsFalling() || !bCanJump || HasAuthority())
-		return;
-	
-	ServerHandleJumpInput();
-}
-
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump)
 {
 	if (!IsValid(Montage))
@@ -107,13 +99,16 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	PlayAnimMontage(Montage);
 }
 
-void AFightingCharacter::ServerHandleJumpInput_Implementation()
+void AFightingCharacter::Server_HandleJumpInput_Implementation()
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
 	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
+
+	if (HasAuthority())
+		DEBUG_ERR("Server")
 }
 
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)

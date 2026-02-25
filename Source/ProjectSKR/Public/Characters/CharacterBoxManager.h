@@ -41,6 +41,8 @@ public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
+	
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(Server, Reliable)
 	void Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
@@ -53,6 +55,9 @@ public:
 
 	UPROPERTY()
 	UFightingCharacterDataAsset* CurrentDataAsset;
+	
+	UFUNCTION()
+	void SetAllHitBoxDamageActive(bool SetActive);
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
@@ -63,25 +68,15 @@ private:
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABlockBox> BlockBoxBP;
-	
-	/*void SpawnHurtBoxes(const FBoxInfo& HurtBoxSet, UFightingCharacterDataAsset* DataAsset, int index);
-	void SpawnHitBoxes(const FHitBoxSet& HitBoxSet, UFightingCharacterDataAsset* DataAsset);
-	void SpawnBlockBoxes(const FBlockBoxSet& BlockBoxSet, UFightingCharacterDataAsset* DataAsset);*/
 
 	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInPool);
 
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
 	
-	UPROPERTY()
-	TArray<AHitBox*> ActiveHitBoxes;
-
-	UPROPERTY()
-	TArray<AHurtBox*> ActiveHurtBoxes;
-
-	UPROPERTY()
-	TArray<ABlockBox*> ActiveBlockBoxes;
-
+	UPROPERTY(Replicated, VisibleAnywhere)
+	TArray<AHitBox*> AttachedHitBoxes;
+	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;
 
@@ -91,6 +86,7 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	TArray<ABlockBox*> BlockBoxPool;
 
+	
 	
  
 	

@@ -137,6 +137,23 @@ void UCharacterInputManager::TickInputBuffer()
 	}
 }
 
+void UCharacterInputManager::BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
+                                                   float* Value)
+{
+	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
+		return;
+
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value](const FInputActionValue& InputValue)
+	{
+		*Value = InputValue.Get<float>();
+	});
+
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
+	{
+		*Value = 0;
+	});
+}
+
 
 // Called every frame
 void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
@@ -156,60 +173,17 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetBlockInput(false);
 	});
 
-	PlayerInput->BindActionInstanceLambda(MoveLeftAction, ETriggerEvent::Triggered,
-	[this](const FInputActionInstance& Instance)
-	{
-		LeftInputValue = Instance.GetValue().Get<float>();
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveLeftAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		LeftInputValue = 0;
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveRightAction, ETriggerEvent::Triggered,
-	[this](const FInputActionInstance& Instance)
-	{
-		RightInputValue = Instance.GetValue().Get<float>();
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveRightAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		RightInputValue = 0;
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveUpAction, ETriggerEvent::Triggered,
-	[this](const FInputActionInstance& Instance)
-	{
-		UpInputValue = Instance.GetValue().Get<float>();
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveUpAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		UpInputValue = 0;
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveDownAction, ETriggerEvent::Triggered,
-	[this](const FInputActionInstance& Instance)
-	{
-		DownInputValue = Instance.GetValue().Get<float>();
-	});
-
-	PlayerInput->BindActionInstanceLambda(MoveDownAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		DownInputValue = 0;
-	});
+	BindMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue);
+	BindMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue);
+	BindMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue);
+	BindMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue);
 
 	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
 	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);
 	PlayerInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleHeavyAttackInput);
 	PlayerInput->BindAction(DashAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleDashInput);
 	PlayerInput->BindAction(GrabAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleGrabInput);
-	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::HandleJumpInput);
+	//PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::PerformJump);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
 }
 

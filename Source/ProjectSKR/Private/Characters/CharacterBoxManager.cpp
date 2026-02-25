@@ -50,6 +50,13 @@ void UCharacterBoxManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	
 }
 
+void UCharacterBoxManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(UCharacterBoxManager, AttachedHitBoxes);
+}
+
 void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset)
 {
 	if (!BoxDataAsset)
@@ -97,6 +104,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	{
 		if (!HitBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = HitBoxPool[IndexInInfo];
+		AttachedHitBoxes.Add(HitBoxPool[IndexInInfo]);
 	}
 	else if (BoxInfo.BoxType == EBoxType::EBT_Hurt)
 	{
@@ -140,6 +148,24 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	Box->AddActorWorldOffset(AdjustedOffset);
 }
 
+void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
+{
+	if (AttachedHitBoxes.IsEmpty())
+		return;
+	
+	for (AHitBox* HitBox : AttachedHitBoxes)
+	{
+		if (SetActive)
+		{
+			HitBox->EnableHitBoxDamage();
+		}
+		else
+		{
+			HitBox->DisableHitBoxDamage();
+		}
+	}
+}
+
 void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 {
 	for (int32 i = 0; i < 10; ++i)
@@ -181,6 +207,7 @@ void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 		HitBox->SetActorEnableCollision(false);
 		HitBox->CurrentDataAsset = nullptr;
 	}
+	AttachedHitBoxes.Empty();
 
 	for (auto& HurtBox : HurtBoxPool)
 	{

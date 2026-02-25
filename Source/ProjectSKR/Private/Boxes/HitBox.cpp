@@ -5,6 +5,7 @@
 
 #include "Components/BoxComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "ProjectSKR/DebugMacros.h"
 
 
 // Sets default values
@@ -13,13 +14,25 @@ AHitBox::AHitBox()
 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
 
-	DebugColor = FColor::Red;
+	DebugColor = FColor::Green;
 }
 
 void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
 {
 	this->Damage = BoxInfo.Damage;
 	this->HitBoxType = BoxInfo.HitBoxType;
+}
+
+
+
+void AHitBox::EnableHitBoxDamage()
+{
+	bHitBoxCanDamage = true;
+}
+
+void AHitBox::DisableHitBoxDamage()
+{
+	bHitBoxCanDamage = false;
 }
 
 // Called when the game starts or when spawned
@@ -46,5 +59,14 @@ void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 void AHitBox::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (bHitBoxCanDamage)
+	{
+		DebugColor = FColor::Red;
+	}
+	else
+	{
+		DebugColor = FColor::Yellow;
+	}
 }
 

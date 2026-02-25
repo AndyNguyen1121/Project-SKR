@@ -42,5 +42,6 @@ void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachi
 
 void UCharacterCombatStateTemplate::ExitState(UStateMachineManager* StateMachineManager)
 {
-
+	if (CombatStateMachine)
+		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->SetAllHitBoxDamageActive(false);
 }

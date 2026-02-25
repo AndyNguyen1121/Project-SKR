@@ -149,7 +149,11 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	if (UFightingCharacterDataAsset* CharacterDataAsset = Cast<UFightingCharacterDataAsset>(NextState))
 	{
 		FightingCharacter->GetBoxManager()->CurrentDataAsset = CharacterDataAsset;
-		FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
+
+		if (!FightingCharacter->HasAuthority())
+		{
+			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
+		}
 		CONSOLE_ERR(TEXT("State Name: %s"), *CharacterDataAsset->GetFName().ToString());
 	}
 	
