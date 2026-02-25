@@ -135,7 +135,7 @@ AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 
 bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState) 
 {
-	if (!NextState || !CombatStateList.Contains(NextState) || !FightingCharacter->IsLocallyControlled())
+	if (!NextState || !CombatStateList.Contains(NextState) || FightingCharacter->HasAuthority())
 	{
 		return false;
 	}

@@ -11,13 +11,14 @@
 
 void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachineManager)
 {
-	if (CombatStateMachine && StateInformation->AnimMontage)
+	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
-		CombatStateMachine->GetFightingCharacter()->PlayActionAnimation(
+		FightingCharacter->PlayActionAnimation(
 			StateInformation->AnimMontage,
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
 			CombatInformation->bCanJump);
+
 	}
 	
 }

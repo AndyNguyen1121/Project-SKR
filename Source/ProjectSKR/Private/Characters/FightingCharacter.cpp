@@ -106,9 +106,6 @@ void AFightingCharacter::Server_HandleJumpInput_Implementation()
 	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
-
-	if (HasAuthority())
-		DEBUG_ERR("Server")
 }
 
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
