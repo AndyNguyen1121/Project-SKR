@@ -19,9 +19,6 @@ class PROJECTSKR_API UCombatStateDataAsset : public UDataAsset
 	GENERATED_BODY()
 public:
 	UCombatStateDataAsset();
-	
-	UPROPERTY(EditAnywhere,  Category=AttackAttributes)
-	float Damage;
 
 	UPROPERTY(EditAnywhere)
 	TArray<UCombatStateDataAsset*> TransitionStates;

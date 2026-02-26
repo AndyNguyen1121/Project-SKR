@@ -4,9 +4,14 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
 #include "CharacterBoxManager.generated.h"
 
 
+class ABlockBox;
+class AHurtBox;
+class AHitBox;
+class UCombatDefaultDataAsset;
 struct FBlockBoxInfo;
 struct FHurtBoxInfo;
 struct FHitBoxInfo;
@@ -37,36 +42,54 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 	
-	void InitializeBoxes(const UFightingCharacterDataAsset* BoxDataAsset);
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-private:
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	TSubclassOf<ABoxBase> HitBoxBP;
+	UFUNCTION(Server, Reliable)
+	void Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
 	
-	void SpawnHurtBoxes(const FHurtBoxSet& HurtBoxSet);
-	void SpawnHitBoxes(const FHitBoxSet HitBoxSet);
-	void SpawnBlockBoxes(const FBlockBoxSet BlockBoxSet);
+	UFUNCTION(Server, Reliable)
+	void Server_CreateBoxPools();
 
 	UFUNCTION(Server, Reliable)
 	void Server_DestroyAllBoxes();
 
-	UFUNCTION(Server, Reliable)
-	void Server_SpawnHitBox(const FHitBoxInfo& HitBoxInfo);
-
-	UFUNCTION(Server, Reliable)
-	void Server_SpawnHurtBox(const FHurtBoxInfo& HurtBoxInfo);
-
-	UFUNCTION(Server, Reliable)
-	void Server_SpawnBlockBox(const FBlockBoxInfo& BlockBoxInfo);
-
 	UPROPERTY()
-	TArray<TWeakObjectPtr<AActor>> HitBoxes;
+	UFightingCharacterDataAsset* CurrentDataAsset;
+	
+	UFUNCTION()
+	void SetAllHitBoxDamageActive(bool SetActive);
 
-	UPROPERTY()
-	TArray<TWeakObjectPtr<AActor>> HurtBoxes;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	TArray<AHitBox*> AttachedHitBoxes;
 
-	UPROPERTY()
-	TArray<TWeakObjectPtr<AActor>> BlockBoxes;
+private:
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<AHitBox> HitBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<AHurtBox> HurtBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<ABlockBox> BlockBoxBP;
+
+	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInPool);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
+	
+	
+	
+	UPROPERTY(VisibleAnywhere)
+	TArray<AHitBox*> HitBoxPool;
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<AHurtBox*> HurtBoxPool;
+
+	UPROPERTY(VisibleAnywhere)
+	TArray<ABlockBox*> BlockBoxPool;
+
+	
+	
  
 	
 };

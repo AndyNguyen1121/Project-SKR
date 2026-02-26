@@ -11,16 +11,16 @@
 
 void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachineManager)
 {
-	if (CombatStateMachine && StateInformation->AnimMontage)
+	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
-		CombatStateMachine->GetFightingCharacter()->PlayActionAnimation(
+		FightingCharacter->PlayActionAnimation(
 			StateInformation->AnimMontage,
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
 			CombatInformation->bCanJump);
+
 	}
 	
-	CombatStateMachine->GetFightingCharacter()->GetBoxManager()->InitializeBoxes(CombatInformation);
 }
 
 void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachineManager)
@@ -43,5 +43,6 @@ void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachi
 
 void UCharacterCombatStateTemplate::ExitState(UStateMachineManager* StateMachineManager)
 {
-
+	if (CombatStateMachine)
+		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->SetAllHitBoxDamageActive(false);
 }

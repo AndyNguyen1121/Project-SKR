@@ -1,0 +1,76 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Boxes/HitBox.h"
+
+#include "Components/BoxComponent.h"
+#include "Net/UnrealNetwork.h"
+#include "ProjectSKR/DebugMacros.h"
+
+
+// Sets default values
+AHitBox::AHitBox()
+{
+	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+	PrimaryActorTick.bCanEverTick = true;
+
+	DebugColor = FColor::Green;
+}
+
+void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
+{
+	this->Damage = BoxInfo.Damage;
+	this->HitBoxType = BoxInfo.HitBoxType;
+}
+
+
+
+void AHitBox::EnableHitBoxDamage()
+{
+	bHitBoxCanDamage = true;
+	if (!HasAuthority())
+	{
+		Server_ChangeDebugColor(FColor::Red);
+	}
+}
+
+void AHitBox::DisableHitBoxDamage()
+{
+	bHitBoxCanDamage = false;
+	if (!HasAuthority())
+	{
+		Server_ChangeDebugColor(FColor::Yellow);
+	}
+}
+
+// Called when the game starts or when spawned
+void AHitBox::BeginPlay()
+{
+	Super::BeginPlay();
+	//BoxCollider->OnComponentBeginOverlap.AddDynamic()
+	
+}
+
+void AHitBox::DrawDebugBoxes(FColor Color)
+{
+	Super::DrawDebugBoxes(Color);
+}
+
+void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AHitBox, Damage);
+	DOREPLIFETIME(AHitBox, HitBoxType)
+}
+
+// Called every frame
+void AHitBox::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
+void AHitBox::Server_ChangeDebugColor_Implementation(const FColor& Color)
+{
+	DebugColor = Color;
+}
+

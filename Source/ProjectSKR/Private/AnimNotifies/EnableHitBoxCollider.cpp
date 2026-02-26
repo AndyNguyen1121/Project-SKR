@@ -1,0 +1,77 @@
+﻿// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "AnimNotifies/EnableHitBoxCollider.h"
+
+#include "Boxes/HitBox.h"
+#include "Characters/CharacterBoxManager.h"
+#include "Characters/FightingCharacter.h"
+#include "ProjectSKR/DebugMacros.h"
+
+void UEnableHitBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+                                        float TotalDuration, const FAnimNotifyEventReference& EventReference)
+{
+	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
+
+#if WITH_EDITOR
+	if (GIsEditor && !GWorld->HasBegunPlay())
+	{
+		return; // skip during animation preview
+	}
+#endif
+
+	if (!IsValid(MeshComp) || !IsValid(MeshComp->GetOwner()))
+		return;
+
+	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
+	{
+		FightingCharacter = Character;
+		BoxManager = FightingCharacter->GetBoxManager();
+		
+		if (FightingCharacter->GetBoxManager() && FightingCharacter->IsLocallyControlled())
+		{
+			BoxManager->SetAllHitBoxDamageActive(true);
+
+			for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+			{
+				HitBox->Server_ChangeDebugColor(FColor::Red);
+			}
+		}
+		
+	}
+	
+}
+
+void UEnableHitBoxCollider::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+	float FrameDeltaTime, const FAnimNotifyEventReference& EventReference)
+{
+	Super::NotifyTick(MeshComp, Animation, FrameDeltaTime, EventReference);
+}
+
+void UEnableHitBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+	const FAnimNotifyEventReference& EventReference)
+{
+	Super::NotifyEnd(MeshComp, Animation, EventReference);
+
+#if WITH_EDITOR
+	if (GIsEditor && !GWorld->HasBegunPlay())
+	{
+		return; // skip during animation preview
+	}
+#endif
+
+	if (!IsValid(MeshComp) || !FightingCharacter || !FightingCharacter->IsLocallyControlled())
+		return;
+
+	if (!BoxManager)
+		return;
+
+	BoxManager->SetAllHitBoxDamageActive(false);
+	for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+	{
+		HitBox->Server_ChangeDebugColor(FColor::Yellow);
+		
+	}
+
+	
+}
