@@ -61,11 +61,12 @@ void ABoxBase::OnRep_BoxExtents()
 
 void ABoxBase::DrawDebugBoxes(FColor Color)
 {
-	if (!IsActorTickEnabled() || IsHidden()) return; 
+	if (!IsActorTickEnabled() || IsHidden()) return;
+	
 	if (GetInstigator())
 	{
 		SetActorRotation(GetInstigator()->GetActorForwardVector().Rotation());
-		if (!HasAuthority())
+		if (!HasAuthority() || GetNetMode() == NM_ListenServer)
 		{
 			UKismetSystemLibrary::DrawDebugBox(GetWorld(), BoxCollider->GetComponentLocation(), BoxCollider->GetScaledBoxExtent(), Color, GetActorRotation());
 		}

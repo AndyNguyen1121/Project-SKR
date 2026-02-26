@@ -95,8 +95,9 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	{
 		DEBUG_ERR("Tried to multicast invalid anim montage");
 	}
-
+	StopAnimMontage();
 	PlayAnimMontage(Montage);
+	
 }
 
 void AFightingCharacter::Server_HandleJumpInput_Implementation()

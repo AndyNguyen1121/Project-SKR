@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AdvancedFriendsGameInstance.h"
 #include "Engine/GameInstance.h"
 #include "FightingGameInstance.generated.h"
 
@@ -10,7 +11,7 @@
  * 
  */
 UCLASS()
-class PROJECTSKR_API UFightingGameInstance : public UGameInstance
+class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
 {
 	GENERATED_BODY()
 	

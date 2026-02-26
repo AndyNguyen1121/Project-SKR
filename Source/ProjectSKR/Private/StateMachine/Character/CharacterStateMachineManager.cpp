@@ -79,7 +79,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		return false;
 	}
 	
-	
+	DEBUG_LOG("Transitioning")
 	return true;
 }
 
@@ -135,7 +135,7 @@ AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 
 bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState) 
 {
-	if (!NextState || !CombatStateList.Contains(NextState) || FightingCharacter->HasAuthority())
+	if (!NextState || !CombatStateList.Contains(NextState) || !FightingCharacter->IsLocallyControlled())
 	{
 		return false;
 	}
@@ -150,7 +150,7 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	{
 		FightingCharacter->GetBoxManager()->CurrentDataAsset = CharacterDataAsset;
 
-		if (!FightingCharacter->HasAuthority())
+		if (FightingCharacter->IsLocallyControlled())
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
 		}
