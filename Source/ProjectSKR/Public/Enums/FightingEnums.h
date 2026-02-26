@@ -4,6 +4,13 @@
 #include "FightingEnums.generated.h"
 
 UENUM(BlueprintType)
+enum class EBoxType : uint8
+{
+	EBT_Hit UMETA(DisplayName = "HitBox"),
+	EBT_Hurt UMETA(DisplayName = "HurtBox"),
+	EBT_Block UMETA(DisplayName = "BlockBox"),
+};
+UENUM(BlueprintType)
 enum class EHitBoxType : uint8
 {
 	EHBT_High UMETA(DisplayName = "High"),

@@ -27,15 +27,15 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	void HandleMovementInput(const FInputActionValue& Value);
+	void HandleMovementInput();
 	void HandleBlockInput(const FInputActionValue& Value);
 	void HandleLightAttackInput(const FInputActionValue& Value);
 	void HandleHeavyAttackInput(const FInputActionValue& Value);
 	void HandleJumpInput(const FInputActionValue& Value);
 	void HandleDashInput(const FInputActionValue& Value);
 	void HandleGrabInput(const FInputActionValue& Value);
-	
 	void TickInputBuffer();
+	void BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value);
 
 	// Input Buffer
 	UPROPERTY(VisibleAnywhere)
@@ -62,7 +62,13 @@ public:
 	UPROPERTY(EditAnywhere)
 	UInputAction* GrabAction;
 	UPROPERTY(EditAnywhere)
-	UInputAction* MovementAction;
+	UInputAction* MoveRightAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* MoveLeftAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* MoveUpAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* MoveDownAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* JumpAction;
 	UPROPERTY(EditAnywhere)
@@ -83,6 +89,15 @@ public:
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
+
+	UPROPERTY(VisibleAnywhere)
+	float LeftInputValue;
+	UPROPERTY(VisibleAnywhere)
+	float RightInputValue;
+	UPROPERTY(VisibleAnywhere)
+	float UpInputValue;
+	UPROPERTY(VisibleAnywhere)
+	float DownInputValue;
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	float MoveAmount;

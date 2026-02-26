@@ -6,6 +6,7 @@
 #include "Components/ActorComponent.h"
 #include "StateMachineManager.generated.h"
 
+class UFightingCharacterDataAsset;
 class UCombatDefaultDataAsset;
 class UCombatStateDataAsset;
 class UAnimMontage;
@@ -28,6 +29,9 @@ public:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UCombatBaseState* CurrentState;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
+	UCombatStateDataAsset* CurrentDataAsset;
 
 
 public:	

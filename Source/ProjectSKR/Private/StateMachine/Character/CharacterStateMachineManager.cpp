@@ -8,6 +8,7 @@
 #include "DataAssets/CombatStateDataAsset.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "GameFramework/PawnMovementComponent.h"
+#include "Characters/CharacterBoxManager.h"
 #include "StateMachine/Character/CharacterCombatBaseState.h"
 
 
@@ -78,7 +79,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		return false;
 	}
 	
-	
+	DEBUG_LOG("Transitioning")
 	return true;
 }
 
@@ -134,19 +135,27 @@ AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 
 bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState) 
 {
-	if (!NextState || !CombatStateList.Contains(NextState))
+	if (!NextState || !CombatStateList.Contains(NextState) || !FightingCharacter->IsLocallyControlled())
 	{
 		return false;
 	}
 	CurrentState->ExitState(this);
 	CurrentState = CombatStateMap[NextState];
 	CurrentState->EnterState(this);
+
+	CurrentDataAsset = NextState;
+	
 	
 	if (UFightingCharacterDataAsset* CharacterDataAsset = Cast<UFightingCharacterDataAsset>(NextState))
 	{
-		// CHANGE DAMAGE VALUES AND STUFF
+		FightingCharacter->GetBoxManager()->CurrentDataAsset = CharacterDataAsset;
 
+		if (FightingCharacter->IsLocallyControlled())
+		{
+			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
+		}
+		CONSOLE_ERR(TEXT("State Name: %s"), *CharacterDataAsset->GetFName().ToString());
 	}
-
+	
 	return true;
 }

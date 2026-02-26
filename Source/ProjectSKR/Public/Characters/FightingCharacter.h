@@ -21,8 +21,8 @@ public:
 	AFightingCharacter();
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
-	
-	void HandleJumpInput();
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
 	void PlayActionAnimation(
 		UAnimMontage* Montage,
 		bool IsPerformingAction = true,
@@ -33,16 +33,13 @@ public:
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle);
 
 	UFUNCTION(Server, Reliable)
-	void ServerHandleJumpInput();
-	void ServerHandleJumpInput_Implementation();
+	void Server_HandleJumpInput();
 
 	UFUNCTION(Server, Reliable)
 	void Server_PlayAnimMontage(UAnimMontage* Montage);
-	void Server_PlayAnimMontage_Implementation(UAnimMontage* Montage);
 	
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayAnimMontage(UAnimMontage* Montage);
-	void Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage);
 
 	UPROPERTY(EditAnywhere)
 	UAnimMontage* TestMontage;
@@ -82,15 +79,25 @@ public:
 	TSubclassOf<AFightingGameCamera> Camera;
 
 	// Flags
+	UPROPERTY(VisibleAnywhere)
 	bool bIsPerformingAction;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsPerformingSpecial;
+	UPROPERTY(VisibleAnywhere)
 	bool bCanMove = true;
+	UPROPERTY(VisibleAnywhere, Replicated)
 	bool bCanJump = true;
+	UPROPERTY(VisibleAnywhere)
 	bool bHitOpponent;
+	UPROPERTY(VisibleAnywhere)
 	bool bInputWindowActive;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsInvincible;
+	UPROPERTY(VisibleAnywhere)
 	bool bIsBlocking;
-	
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetJumpBool(bool CanJump);
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

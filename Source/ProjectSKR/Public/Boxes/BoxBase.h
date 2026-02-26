@@ -4,8 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
 #include "BoxBase.generated.h"
 
+struct FBoxInfo;
 class UBoxComponent;
 
 UCLASS()
@@ -16,28 +18,31 @@ class PROJECTSKR_API ABoxBase : public AActor
 protected:
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	
+	FColor DebugColor;
+	virtual void DrawDebugBoxes(FColor Color);
 
 public:
 	ABoxBase();
 	virtual void Tick(float DeltaTime) override;
 
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_DrawDebug(const FColor& Color);
-
-	UFUNCTION(Server, Reliable)
-	void Server_DrawDebug(const FColor& Color);
-
 	UFUNCTION(Server, Reliable)
 	void SetBoxSize(FVector Size);
-
-	FName BoneName;
 
 	UPROPERTY(EditAnywhere, Instanced)
 	UBoxComponent* BoxCollider;
 
 	UPROPERTY(ReplicatedUsing= OnRep_BoxExtents)
 	FVector BoxExtents;
+
+	UPROPERTY()
+	UFightingCharacterDataAsset* CurrentDataAsset;
+
+	FVector LastBoneOffset;
+
+	int32 IndexInInfo;
+
+	UFUNCTION(BlueprintCallable)
+	virtual void InitializeBox(const FBoxInfo& BoxInfo);
 
 	UFUNCTION()
 	void OnRep_BoxExtents();

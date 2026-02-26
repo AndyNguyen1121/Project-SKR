@@ -36,11 +36,18 @@ void UCharacterInputManager::BeginPlay()
 	Super::BeginPlay();
 }
 
-void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
+void UCharacterInputManager::HandleMovementInput()
 {
-	if (!IsValid(GetWorld()) || !IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)))
+	if (!IsValid(GetWorld()) ||
+		!IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)) ||
+		!FightingCharacter->IsLocallyControlled())
 		return;
-	SetRawInput(Value.Get<FVector2D>());
+
+	FVector2D Input(FVector2D::ZeroVector);
+	Input.X = LeftInputValue + RightInputValue;
+	Input.Y = UpInputValue + DownInputValue;
+	SetRawInput(Input);
+	
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
 
@@ -69,7 +76,7 @@ void UCharacterInputManager::HandleMovementInput(const FInputActionValue& Value)
 
 	// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
-	WorldDirection += Camera->GetActorUpVector() * RawMovementInput.Y;
+	WorldDirection += FVector::UpVector * RawMovementInput.Y;
 	WorldDirection.Z = 0;
 	WorldDirection.Normalize();
 
@@ -130,6 +137,23 @@ void UCharacterInputManager::TickInputBuffer()
 	}
 }
 
+void UCharacterInputManager::BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
+                                                   float* Value)
+{
+	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
+		return;
+
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value](const FInputActionValue& InputValue)
+	{
+		*Value = InputValue.Get<float>();
+	});
+
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
+	{
+		*Value = 0;
+	});
+}
+
 
 // Called every frame
 void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
@@ -138,32 +162,28 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
 	TickInputBuffer();
+	HandleMovementInput();
 }
 
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 {
-	PlayerInput->BindAction(MovementAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleMovementInput);
-	PlayerInput->BindActionInstanceLambda(MovementAction, ETriggerEvent::Completed,
-	[this](const FInputActionInstance& Instance)
-	{
-		SetRawInput(FVector2D::ZeroVector);
-		SetMoveAmount(0);
-		SetLocalInputDirection(FVector2D::ZeroVector);
-	});
-	
-	
 	PlayerInput->BindActionInstanceLambda(BlockAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
 		SetBlockInput(false);
 	});
 
+	BindMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue);
+	BindMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue);
+	BindMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue);
+	BindMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue);
+
 	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
 	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);
 	PlayerInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleHeavyAttackInput);
 	PlayerInput->BindAction(DashAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleDashInput);
 	PlayerInput->BindAction(GrabAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleGrabInput);
-	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::ServerHandleJumpInput);
+	//PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::PerformJump);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
 }
 
