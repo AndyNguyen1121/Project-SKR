@@ -28,11 +28,19 @@ void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
 void AHitBox::EnableHitBoxDamage()
 {
 	bHitBoxCanDamage = true;
+	if (!HasAuthority())
+	{
+		Server_ChangeDebugColor(FColor::Red);
+	}
 }
 
 void AHitBox::DisableHitBoxDamage()
 {
 	bHitBoxCanDamage = false;
+	if (!HasAuthority())
+	{
+		Server_ChangeDebugColor(FColor::Yellow);
+	}
 }
 
 // Called when the game starts or when spawned
@@ -59,14 +67,10 @@ void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 void AHitBox::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+}
 
-	if (bHitBoxCanDamage)
-	{
-		DebugColor = FColor::Red;
-	}
-	else
-	{
-		DebugColor = FColor::Yellow;
-	}
+void AHitBox::Server_ChangeDebugColor_Implementation(const FColor& Color)
+{
+	DebugColor = Color;
 }
 

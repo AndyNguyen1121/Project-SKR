@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/EnableHitBoxCollider.h"
 
+#include "Boxes/HitBox.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -12,19 +13,33 @@ void UEnableHitBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimS
 {
 	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
 
+#if WITH_EDITOR
+	if (GIsEditor && !GWorld->HasBegunPlay())
+	{
+		return; // skip during animation preview
+	}
+#endif
+
 	if (!IsValid(MeshComp) || !IsValid(MeshComp->GetOwner()))
 		return;
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
 		FightingCharacter = Character;
-
-		if (FightingCharacter->GetBoxManager())
+		BoxManager = FightingCharacter->GetBoxManager();
+		
+		if (FightingCharacter->GetBoxManager() && FightingCharacter->IsLocallyControlled())
 		{
-			FightingCharacter->GetBoxManager()->SetAllHitBoxDamageActive(true);
+			BoxManager->SetAllHitBoxDamageActive(true);
+
+			for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+			{
+				HitBox->Server_ChangeDebugColor(FColor::Red);
+			}
 		}
 		
 	}
+	
 }
 
 void UEnableHitBoxCollider::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
@@ -38,8 +53,25 @@ void UEnableHitBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSeq
 {
 	Super::NotifyEnd(MeshComp, Animation, EventReference);
 
+#if WITH_EDITOR
+	if (GIsEditor && !GWorld->HasBegunPlay())
+	{
+		return; // skip during animation preview
+	}
+#endif
+
+	if (!IsValid(MeshComp) || !FightingCharacter || !FightingCharacter->IsLocallyControlled())
+		return;
+
 	if (!BoxManager)
 		return;
 
 	BoxManager->SetAllHitBoxDamageActive(false);
+	for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+	{
+		HitBox->Server_ChangeDebugColor(FColor::Yellow);
+		
+	}
+
+	
 }

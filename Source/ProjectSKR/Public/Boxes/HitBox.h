@@ -38,4 +38,7 @@ protected:
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeDebugColor(const FColor& Color);
 };

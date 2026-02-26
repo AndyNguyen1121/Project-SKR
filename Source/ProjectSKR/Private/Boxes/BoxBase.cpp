@@ -33,6 +33,7 @@ void ABoxBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(ABoxBase, BoxExtents);
+	DOREPLIFETIME(ABoxBase, DebugColor);
 }
 
 // Called every frame

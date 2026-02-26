@@ -18,6 +18,8 @@ class PROJECTSKR_API ABoxBase : public AActor
 protected:
 	virtual void BeginPlay() override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	UPROPERTY(Replicated)
 	FColor DebugColor;
 	virtual void DrawDebugBoxes(FColor Color);
 

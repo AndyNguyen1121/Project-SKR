@@ -59,6 +59,9 @@ public:
 	UFUNCTION()
 	void SetAllHitBoxDamageActive(bool SetActive);
 
+	UPROPERTY(Replicated, VisibleAnywhere)
+	TArray<AHitBox*> AttachedHitBoxes;
+
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<AHitBox> HitBoxBP;
@@ -74,8 +77,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
 	
-	UPROPERTY(Replicated, VisibleAnywhere)
-	TArray<AHitBox*> AttachedHitBoxes;
+	
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;

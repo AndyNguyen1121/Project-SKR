@@ -119,6 +119,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 
 	if (!Box)
 		return;
+	Box->SetOwner(GetOwner());
 	Box->InitializeBox(BoxInfo);
 	Box->IndexInInfo = IndexInInfo;
 	Box->SetActorHiddenInGame(false);
