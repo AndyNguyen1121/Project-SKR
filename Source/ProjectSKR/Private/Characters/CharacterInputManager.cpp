@@ -74,7 +74,7 @@ void UCharacterInputManager::HandleMovementInput()
 	float CalculatedMoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 	
 
-	// Get local direction
+	/*// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
 	WorldDirection += FVector::UpVector * RawMovementInput.Y;
 	WorldDirection.Z = 0;
@@ -94,7 +94,7 @@ void UCharacterInputManager::HandleMovementInput()
 		CalculatedLocalMovementDirection.X = -1.0;
 	}
 
-	SetLocalInputDirection(CalculatedLocalMovementDirection);
+	SetLocalInputDirection(CalculatedLocalMovementDirection);*/
 	SetMoveAmount(CalculatedMoveAmount);
 }
 
@@ -138,14 +138,15 @@ void UCharacterInputManager::TickInputBuffer()
 }
 
 void UCharacterInputManager::BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
-                                                   float* Value)
+                                                   float* Value, EInputType AxisType)
 {
 	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
 		return;
 
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value, this, AxisType](const FInputActionValue& InputValue)
 	{
 		*Value = InputValue.Get<float>();
+		this->InputBuffer.Add(FBufferedInput(AxisType));
 	});
 
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
@@ -173,10 +174,10 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 		SetBlockInput(false);
 	});
 
-	BindMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue);
-	BindMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue);
-	BindMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue);
-	BindMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue);
+	BindMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue, EInputType::EIT_Left);
+	BindMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue, EInputType::EIT_Right);
+	BindMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue, EInputType::EIT_Up);
+	BindMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue, EInputType::EIT_Down);
 
 	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
 	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);

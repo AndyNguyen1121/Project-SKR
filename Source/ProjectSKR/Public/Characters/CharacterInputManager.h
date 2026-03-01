@@ -35,7 +35,7 @@ protected:
 	void HandleDashInput(const FInputActionValue& Value);
 	void HandleGrabInput(const FInputActionValue& Value);
 	void TickInputBuffer();
-	void BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value);
+	void BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
 
 	// Input Buffer
 	UPROPERTY(VisibleAnywhere)
