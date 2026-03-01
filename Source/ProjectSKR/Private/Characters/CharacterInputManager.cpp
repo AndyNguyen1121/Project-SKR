@@ -258,19 +258,31 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	if (InputBuffer.Num() < NumInputsToCheck)
 		return false;
 
-	TSet<EInputType> RemainingInputs(InputsToSearch);
-
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		FBufferedInput BufferedInput = InputBuffer[i];
-		if (BufferedInput.FramesElapsed > FramesToCheck)
+		if (InputBuffer[i].FramesElapsed > FramesToCheck || i - NumInputsToCheck < 0)
 			break;
 
-		RemainingInputs.Remove(BufferedInput.Input);
+		TSet<EInputType> InputsToCheck;
 
-		// return true if all inputs are there
-		if (RemainingInputs.Num() == 0)
+		for (int j = 0; j < NumInputsToCheck; ++j)
+		{
+			InputsToCheck.Add(InputBuffer[i - j].Input);
+		}
+
+		bool bAllFound = true;
+		for (EInputType Input : InputsToSearch)
+		{
+			if (!InputsToCheck.Contains(Input))
+			{
+				bAllFound = false;
+				break;
+			}
+		}
+
+		if (bAllFound)
 			return true;
+		
 	}
 
 	return false;
