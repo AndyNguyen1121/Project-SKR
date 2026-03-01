@@ -19,7 +19,6 @@ UPROPERTY(BlueprintReadOnly)
 AFightingCharacter::AFightingCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
-
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
