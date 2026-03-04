@@ -68,13 +68,7 @@ public:
 
 	UPROPERTY(EditAnywhere, Category=Inputs)
 	int FrameInputWindow;
-
-	UPROPERTY(EditAnywhere, Category=Inputs)
-	bool bRequireDirectionalInput;
 	
-	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bRequireDirectionalInput == true", EditConditionHides))
-	FVector2D RequiredLocalMovementDirection;
-
 	UPROPERTY(EditAnywhere, Category=Criteria)
 	bool bRequireGrounded = true;
 

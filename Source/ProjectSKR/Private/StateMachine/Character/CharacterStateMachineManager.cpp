@@ -72,12 +72,6 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		
 		return false;
 	}
-
-	// Check directional input
-	if (DataAsset->bRequireDirectionalInput && (DataAsset->RequiredLocalMovementDirection != InputManager->LocalMovementDirection))
-	{
-		return false;
-	}
 	
 	DEBUG_LOG("Transitioning")
 	return true;

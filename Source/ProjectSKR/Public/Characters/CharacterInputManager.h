@@ -35,16 +35,26 @@ protected:
 	void HandleDashInput(const FInputActionValue& Value);
 	void HandleGrabInput(const FInputActionValue& Value);
 	void TickInputBuffer();
-	void BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value);
+	void BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
+	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
 
 	// Input Buffer
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, Replicated)
 	TArray<FBufferedInput> InputBuffer;
+
+	APlayerController* CachedPC;
+	APlayerCameraManager* CachedCamera;
+	APawn* CachedPawn;
+
+	float FixedUpdateInterval = 1.0f / 60.0f; 
+	float FixedUpdateAccumulator = 0.0f;
+	void FixedUpdate();
 
 public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
+	
 
 	void SetupInputs(UEnhancedInputComponent* PlayerInput);
 	

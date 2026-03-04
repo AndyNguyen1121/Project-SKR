@@ -10,5 +10,4 @@ UZuraCombatDataAsset::UZuraCombatDataAsset()
 	bCanRotate = false;
 	bIsPerformingAction = false;
 	bRequireGrounded = true;
-	bRequireDirectionalInput = false;
 }

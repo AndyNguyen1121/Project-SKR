@@ -10,5 +10,9 @@ enum class EInputType : uint8
 	EIT_Dash UMETA(DisplayName = "Dash"),
 	EIT_Jump UMETA(DisplayName = "Jump"),
 	EIT_Sidestep UMETA(DisplayName = "Sidestep"),
-	EIT_Grab UMETA(DisplayName = "Grab")
+	EIT_Grab UMETA(DisplayName = "Grab"),
+	EIT_Up UMETA(DisplayName = "Up"),
+	EIT_Down UMETA(DisplayName = "Down"),
+	EIT_Forward UMETA(DisplayName = "Forward"),
+	EIT_Back UMETA(DisplayName = "Back")
 };

@@ -16,7 +16,6 @@
 UCharacterInputManager::UCharacterInputManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-
 	SetIsReplicated(true);
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
@@ -34,6 +33,9 @@ UCharacterInputManager::UCharacterInputManager()
 void UCharacterInputManager::BeginPlay()
 {
 	Super::BeginPlay();
+	CachedPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	CachedCamera =  UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
+	CachedPawn = CachedPC->GetPawn();
 }
 
 void UCharacterInputManager::HandleMovementInput()
@@ -137,15 +139,52 @@ void UCharacterInputManager::TickInputBuffer()
 	}
 }
 
-void UCharacterInputManager::BindMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
-                                                   float* Value)
+void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
+                                                   float* Value, EInputType AxisType)
 {
 	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
 		return;
 
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value, this, AxisType](const FInputActionValue& InputValue)
 	{
 		*Value = InputValue.Get<float>();
+		this->InputBuffer.Add(FBufferedInput(AxisType));
+	});
+
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
+	{
+		*Value = 0;
+	});
+}
+
+void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction,
+												   float* Value, FString Direction)
+{
+	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
+		return;
+	
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [this, Direction, Value](const FInputActionValue& InputValue)
+	{
+		*Value = InputValue.Get<float>();
+		
+		if (!CachedPawn || !CachedCamera)
+			return;
+		
+		FVector DotA = FVector::ZeroVector;
+		FVector DotB = CachedPawn->GetActorForwardVector();
+		
+		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
+		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);
+		if (DotProduct > 0)
+		{
+			this->InputBuffer.Add(FBufferedInput(EInputType::EIT_Forward));
+		}
+		else if (DotProduct < 0)
+		{
+			this->InputBuffer.Add(FBufferedInput(EInputType::EIT_Back));
+		}
+
+		
 	});
 
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
@@ -155,14 +194,25 @@ void UCharacterInputManager::BindMovementAxisInput(UEnhancedInputComponent* Inpu
 }
 
 
+void UCharacterInputManager::FixedUpdate()
+{
+	TickInputBuffer();
+}
+
 // Called every frame
 void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
                                            FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-
-	TickInputBuffer();
 	HandleMovementInput();
+	
+	while (FixedUpdateAccumulator >= FixedUpdateInterval)
+	{
+		FixedUpdate();
+		FixedUpdateAccumulator -= FixedUpdateInterval;
+	}
+	FixedUpdateAccumulator += DeltaTime;
+	
 }
 
 void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
@@ -172,11 +222,12 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	{
 		SetBlockInput(false);
 	});
-
-	BindMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue);
-	BindMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue);
-	BindMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue);
-	BindMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue);
+	
+	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
+	BindHorizontalMovementAxisInput(PlayerInput, MoveLeftAction, &LeftInputValue, FString("Left"));
+	BindHorizontalMovementAxisInput(PlayerInput, MoveRightAction, &RightInputValue, FString("Right"));
+	BindVerticalMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue, EInputType::EIT_Up);
+	BindVerticalMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue, EInputType::EIT_Down);
 
 	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
 	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);
@@ -194,6 +245,7 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
 	DOREPLIFETIME(UCharacterInputManager, bIsBlocking)
+	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
 bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
@@ -206,19 +258,31 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	if (InputBuffer.Num() < NumInputsToCheck)
 		return false;
 
-	TSet<EInputType> RemainingInputs(InputsToSearch);
-
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		FBufferedInput BufferedInput = InputBuffer[i];
-		if (BufferedInput.FramesElapsed > FramesToCheck)
+		if (InputBuffer[i].FramesElapsed > FramesToCheck || i - NumInputsToCheck < 0)
 			break;
 
-		RemainingInputs.Remove(BufferedInput.Input);
+		TSet<EInputType> InputsToCheck;
 
-		// return true if all inputs are there
-		if (RemainingInputs.Num() == 0)
+		for (int j = 0; j < NumInputsToCheck; ++j)
+		{
+			InputsToCheck.Add(InputBuffer[i - j].Input);
+		}
+
+		bool bAllFound = true;
+		for (EInputType Input : InputsToSearch)
+		{
+			if (!InputsToCheck.Contains(Input))
+			{
+				bAllFound = false;
+				break;
+			}
+		}
+
+		if (bAllFound)
 			return true;
+		
 	}
 
 	return false;
