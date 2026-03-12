@@ -94,6 +94,10 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	{
 		DEBUG_ERR("Tried to multicast invalid anim montage");
 	}
+	if (IsValid(GetMesh()))
+	{
+		GetMesh()->GetAnimInstance()->RootMotionMode = ERootMotionMode::Type::NoRootMotionExtraction;
+	}
 	StopAnimMontage();
 	PlayAnimMontage(Montage);
 	

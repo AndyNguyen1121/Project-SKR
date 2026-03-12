@@ -63,8 +63,7 @@ public:
 
 	AFightingCharacter* FightingCharacter;
 
-	UFUNCTION()
-	void ClearBufferOnLanded(const FHitResult& Hit);
+	void CleanupExpiredInputs(int MaxFrames);
 	
 	// Input Actions
 	UPROPERTY(EditAnywhere)

@@ -21,7 +21,7 @@ UCharacterInputManager::UCharacterInputManager()
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacter = Character;
-		Character->LandedDelegate.AddDynamic(this, &UCharacterInputManager::ClearBufferOnLanded);
+		//Character->LandedDelegate.AddDynamic(this, &UCharacterInputManager::ClearBufferOnLanded);
 	}
 	else
 	{
@@ -211,6 +211,7 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		FixedUpdate();
 		FixedUpdateAccumulator -= FixedUpdateInterval;
+		CleanupExpiredInputs(300);
 	}
 	FixedUpdateAccumulator += DeltaTime;
 	
@@ -249,9 +250,15 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
-void UCharacterInputManager::ClearBufferOnLanded(const FHitResult& Hit)
+void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 {
-	InputBuffer.Empty();
+	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
+	{
+		if (InputBuffer[i].FramesElapsed > MaxFrames)
+		{
+			InputBuffer.RemoveAt(i);
+		}
+	}
 }
 
 bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
