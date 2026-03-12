@@ -25,6 +25,9 @@ void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachin
 
 void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachineManager)
 {
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
 	if (CombatStateMachine)
 	{
 		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)

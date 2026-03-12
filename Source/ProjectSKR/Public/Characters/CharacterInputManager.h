@@ -7,6 +7,7 @@
 #include "CharacterInputManager.generated.h"
 
 
+class FLandedSignature;
 struct FBufferedInput;
 enum class EInputType : uint8;
 class AFightingCharacter;
@@ -61,6 +62,9 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	AFightingCharacter* FightingCharacter;
+
+	UFUNCTION()
+	void ClearBufferOnLanded(const FHitResult& Hit);
 	
 	// Input Actions
 	UPROPERTY(EditAnywhere)

@@ -21,6 +21,7 @@ UCharacterInputManager::UCharacterInputManager()
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacter = Character;
+		Character->LandedDelegate.AddDynamic(this, &UCharacterInputManager::ClearBufferOnLanded);
 	}
 	else
 	{
@@ -187,7 +188,7 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 		
 	});
 
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [this, Value, Direction](const FInputActionValue& InputValue)
 	{
 		*Value = 0;
 	});
@@ -248,6 +249,11 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
+void UCharacterInputManager::ClearBufferOnLanded(const FHitResult& Hit)
+{
+	InputBuffer.Empty();
+}
+
 bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
 {
 	int NumInputsToCheck = InputsToSearch.Num();
@@ -260,28 +266,70 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		if (InputBuffer[i].FramesElapsed > FramesToCheck || i - NumInputsToCheck < 0)
-			break;
-
+		if (i - NumInputsToCheck < 0)
+		{
+			return false;
+		}
+		
 		TSet<EInputType> InputsToCheck;
+		TArray<FBufferedInput> DirectionalInputsToCheck;
 
 		for (int j = 0; j < NumInputsToCheck; ++j)
 		{
-			InputsToCheck.Add(InputBuffer[i - j].Input);
+			
+
+			if (InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward)
+			{
+				DirectionalInputsToCheck.Add(InputBuffer[i - j]);
+			}
+			else
+			{
+				InputsToCheck.Add(InputBuffer[i - j].Input);
+			}
+
+			if (InputBuffer[i - j].FramesElapsed > FramesToCheck)
+				return false;
 		}
 
 		bool bAllFound = true;
 		for (EInputType Input : InputsToSearch)
 		{
-			if (!InputsToCheck.Contains(Input))
+			if (Input == EInputType::EIT_Back || Input == EInputType::EIT_Forward)
+			{
+				bool foundDirectionalInput = false;
+				int32 indexToCheck = -1;
+				for (int32 directionalIndex = 0; directionalIndex < DirectionalInputsToCheck.Num(); ++directionalIndex)
+				{
+					if (DirectionalInputsToCheck[directionalIndex].Input == Input)
+					{
+						foundDirectionalInput = true;
+						indexToCheck = directionalIndex;
+					}
+				}
+
+				// HOLYLYYYY FUCK
+				if (!foundDirectionalInput
+					|| DirectionalInputsToCheck[indexToCheck].FramesElapsed > FramesToCheck
+					|| FightingCharacter->GetInputManager()->LocalMovementDirection.IsNearlyZero())
+				{
+					bAllFound = false;
+					break;
+				}
+			}
+			else if (!InputsToCheck.Contains(Input))
 			{
 				bAllFound = false;
 				break;
 			}
+			
 		}
 
 		if (bAllFound)
+		{
+			InputBuffer.RemoveAt(i - NumInputsToCheck + 1, NumInputsToCheck);
 			return true;
+		}
+			
 		
 	}
 
