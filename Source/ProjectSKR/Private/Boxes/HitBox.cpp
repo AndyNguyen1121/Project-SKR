@@ -17,6 +17,13 @@ AHitBox::AHitBox()
 	DebugColor = FColor::Green;
 }
 
+
+// Called every frame
+void AHitBox::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+}
+
 void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
@@ -82,11 +89,6 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	DEBUG_LOG(OtherActor->GetName());
 }
 
-// Called every frame
-void AHitBox::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-}
 
 void AHitBox::Server_ChangeDebugColor_Implementation(const FColor& Color)
 {

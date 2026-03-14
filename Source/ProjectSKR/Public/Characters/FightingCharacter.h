@@ -96,8 +96,42 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	bool bIsBlocking;
 
+	UPROPERTY(Replicated, VisibleAnywhere)
+	float AttackMoveElapsedTime;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	float AttackMoveDuration;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveDesiredDistance;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveDistanceTravelled;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveStartingLocation;
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveElapsedTime(float NewElapsedTime);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveDuration(float NewDuration);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveDesiredDistance(const FVector& NewDistance);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveDistanceTravelled(const FVector& NewDistanceTravelled);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveStartingLocation(const FVector& NewLocation);
+
+	UFUNCTION(Client, Reliable)
+	void Client_AddActorOffset(const FVector& Delta);
+
+	
+
 	UFUNCTION(Server, Reliable)
 	void Server_SetJumpBool(bool CanJump);
+
+	UFUNCTION(Server, Reliable)
+	void Server_AddActorWorldOffset(FVector Offset);
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

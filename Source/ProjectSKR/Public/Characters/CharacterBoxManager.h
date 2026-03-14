@@ -52,9 +52,6 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_CreateBoxPools();
 
-	UFUNCTION(Server, Reliable)
-	void Server_DestroyAllBoxes();
-
 	UFUNCTION()
 	void DisableAllBoxes();
 

@@ -25,10 +25,9 @@ void UEnableHitBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimS
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		FightingCharacter = Character;
-		BoxManager = FightingCharacter->GetBoxManager();
+		UCharacterBoxManager* BoxManager = Character->GetBoxManager();
 		
-		if (FightingCharacter->GetBoxManager() && FightingCharacter->IsLocallyControlled())
+		if (Character->GetBoxManager() && Character->IsLocallyControlled())
 		{
 			BoxManager->SetAllHitBoxDamageActive(true);
 
@@ -60,18 +59,27 @@ void UEnableHitBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSeq
 	}
 #endif
 
-	if (!IsValid(MeshComp) || !FightingCharacter || !FightingCharacter->IsLocallyControlled())
+	if (!IsValid(MeshComp))
 		return;
 
-	if (!BoxManager)
-		return;
-
-	BoxManager->SetAllHitBoxDamageActive(false);
-	for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		HitBox->Server_ChangeDebugColor(FColor::Yellow);
+		if (!Character->IsLocallyControlled())
+			return;
+
+		UCharacterBoxManager* BoxManager = Character->GetBoxManager();
 		
+		if (!BoxManager)
+			return;
+
+		BoxManager->SetAllHitBoxDamageActive(false);
+		for (AHitBox* HitBox : BoxManager->AttachedHitBoxes)
+		{
+			HitBox->Server_ChangeDebugColor(FColor::Yellow);
+		}
 	}
+
+	
 
 	
 }

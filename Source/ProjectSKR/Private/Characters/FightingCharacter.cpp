@@ -136,6 +136,12 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AFightingCharacter, bCanJump)
+	DOREPLIFETIME(AFightingCharacter, AttackMoveElapsedTime)
+	DOREPLIFETIME(AFightingCharacter, AttackMoveDuration)
+	DOREPLIFETIME(AFightingCharacter, AttackMoveDesiredDistance)
+	DOREPLIFETIME(AFightingCharacter, AttackMoveDistanceTravelled)
+	DOREPLIFETIME(AFightingCharacter, AttackMoveStartingLocation)
+	
 }
 
 
@@ -189,6 +195,42 @@ UCharacterBoxManager* AFightingCharacter::GetBoxManager()
 UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 {
 	return StateMachineManager;
+}
+
+void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)
+{
+	FHitResult Hit;
+	GetCharacterMovement()->SafeMoveUpdatedComponent(Delta, GetActorRotation(), true, Hit);
+}
+
+void AFightingCharacter::Server_SetAttackMoveElapsedTime_Implementation(float NewElapsedTime)
+{
+	AttackMoveElapsedTime = NewElapsedTime;
+}
+
+void AFightingCharacter::Server_SetAttackMoveDuration_Implementation(float NewDuration)
+{
+	AttackMoveDuration = NewDuration;
+}
+
+void AFightingCharacter::Server_SetAttackMoveDesiredDistance_Implementation(const FVector& NewDistance)
+{
+	AttackMoveDesiredDistance = NewDistance;
+}
+
+void AFightingCharacter::Server_SetAttackMoveDistanceTravelled_Implementation(const FVector& NewDistanceTravelled)
+{
+	AttackMoveDistanceTravelled = NewDistanceTravelled;
+}
+
+void AFightingCharacter::Server_SetAttackMoveStartingLocation_Implementation(const FVector& NewLocation)
+{
+	AttackMoveStartingLocation = NewLocation;
+}
+
+void AFightingCharacter::Server_AddActorWorldOffset_Implementation(FVector Offset)
+{
+	AddActorWorldOffset(Offset, true);
 }
 
 void AFightingCharacter::Server_SetJumpBool_Implementation(bool CanJump)

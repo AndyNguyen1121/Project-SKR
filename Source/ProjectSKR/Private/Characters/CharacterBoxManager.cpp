@@ -20,8 +20,6 @@ UCharacterBoxManager::UCharacterBoxManager()
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
-
-	
 }
 
 
@@ -212,40 +210,6 @@ void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 void UCharacterBoxManager::Server_ChangeCurrentDataAsset_Implementation(UFightingCharacterDataAsset* DataAsset)
 {
 	CurrentDataAsset = DataAsset;
-}
-
-
-void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
-{
-	for (auto& HitBox: HitBoxPool)
-	{
-		HitBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-		HitBox->SetActorHiddenInGame(true);
-		HitBox->SetActorTickEnabled(false);
-		HitBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		HitBox->CurrentDataAsset = nullptr;
-	}
-	AttachedHitBoxes.Empty();
-
-	for (auto& HurtBox : HurtBoxPool)
-	{
-		HurtBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-		HurtBox->SetActorHiddenInGame(true);
-		HurtBox->SetActorTickEnabled(false);
-		HurtBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		HurtBox->CurrentDataAsset = nullptr;
-	}
-
-	for (auto& BlockBox : BlockBoxPool)
-	{
-		BlockBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-		BlockBox->SetActorHiddenInGame(true);
-		BlockBox->SetActorTickEnabled(false);
-		BlockBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		BlockBox->CurrentDataAsset = nullptr;
-	}
-	
-	//CONSOLE_LOG("Boxes Destroyed")
 }
 
 
