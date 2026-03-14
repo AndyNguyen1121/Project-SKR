@@ -15,11 +15,17 @@ AHurtBox::AHurtBox()
 	DebugColor = FColor::Green;
 }
 
+void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+{
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
+	SetActorEnableCollision(true);
+}
+
 // Called when the game starts or when spawned
 void AHurtBox::BeginPlay()
 {
 	Super::BeginPlay();
-	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
 }
 
 void AHurtBox::DrawDebugBoxes(FColor Color)

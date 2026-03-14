@@ -6,6 +6,8 @@
 #include "BoxBase.h"
 #include "HurtBox.generated.h"
 
+class AFightingCharacter;
+
 UCLASS()
 class PROJECTSKR_API AHurtBox : public ABoxBase
 {
@@ -15,6 +17,7 @@ public:
 	// Sets default values for this actor's properties
 	AHurtBox();
 	int HurtBoxIndex;
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
 
 protected:
 	// Called when the game starts or when spawned

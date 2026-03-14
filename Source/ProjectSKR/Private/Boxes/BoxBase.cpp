@@ -4,6 +4,7 @@
 #include "Boxes/BoxBase.h"
 #include "Components/BoxComponent.h"
 #include "DrawDebugHelpers.h"
+#include "Characters/FightingCharacter.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -52,8 +53,32 @@ void ABoxBase::SetBoxSize_Implementation(FVector Size)
 	OnRep_BoxExtents();
 }
 
-void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo)
+void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
+	this->InfoIndex = IndexInInfo;
+	SetActorHiddenInGame(false);
+	SetActorTickEnabled(true);
+	SetActorEnableCollision(true);
+	
+	CurrentDataAsset = DataAsset;
+	// Set Location and Size
+	SetBoxSize(BoxInfo.BoxSize);
+
+	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
+
+	FVector AdjustedOffset(FVector::Zero());
+	FVector LocalOffset = BoxInfo.LocalOffset;
+	if (AdjustedOffset.IsNearlyZero()) 
+	{
+		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
+	}
+	AdjustedOffset = GetOwner()->GetActorForwardVector() * LocalOffset.X;
+	AdjustedOffset += GetOwner()->GetActorRightVector() * LocalOffset.Y;
+	AdjustedOffset += GetOwner()->GetActorUpVector() * LocalOffset.Z;
+	
+	SetActorRelativeLocation(FVector::Zero());
+	AddActorWorldOffset(AdjustedOffset);
 }
 
 void ABoxBase::OnRep_BoxExtents()
@@ -63,10 +88,14 @@ void ABoxBase::OnRep_BoxExtents()
 
 void ABoxBase::DisableActor()
 {
+	if (!BoxCollider)
+		return;
+	
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	SetActorEnableCollision(false);
 	SetActorHiddenInGame(true);
 	SetActorTickEnabled(false);
-	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	CurrentDataAsset = nullptr;
 }
 
@@ -89,7 +118,7 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 
 	if (CurrentDataAsset)
 	{
-		FBoxInfo& CurrentBoxInfo = CurrentDataAsset->BoxSets[0].BoxInfos[IndexInInfo];
+		FBoxInfo& CurrentBoxInfo = CurrentDataAsset->BoxSets[0].BoxInfos[InfoIndex];
 		if (LastBoneOffset != CurrentBoxInfo.LocalOffset)
 		{
 			FVector AdjustedOffset(FVector::Zero());

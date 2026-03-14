@@ -119,36 +119,28 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	if (!Box)
 		return;
 	
-	Box->InitializeBox(BoxInfo);
-	Box->IndexInInfo = IndexInInfo;
-	Box->SetActorHiddenInGame(false);
-	Box->SetActorTickEnabled(true);
-	Box->SetActorEnableCollision(true);
+	Box->InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	Multicast_InitializeBox(Box, BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
 	
-	Box->CurrentDataAsset = DataAsset;
-	Box->SetInstigator(FightingCharacter);
-
-	// Set Location and Size
-	Box->SetBoxSize(BoxInfo.BoxSize);
-
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	Box->AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
-
-	FVector AdjustedOffset(FVector::Zero());
-	FVector LocalOffset = BoxInfo.LocalOffset;
-	if (AdjustedOffset.IsNearlyZero()) 
-	{
-		AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
-	}
-	AdjustedOffset = GetOwner()->GetActorForwardVector() * LocalOffset.X;
-	AdjustedOffset += GetOwner()->GetActorRightVector() * LocalOffset.Y;
-	AdjustedOffset += GetOwner()->GetActorUpVector() * LocalOffset.Z;
-	
-	Box->SetActorRelativeLocation(FVector::Zero());
-	Box->AddActorWorldOffset(AdjustedOffset);
 }
 
-void UCharacterBoxManager::Client_DisableBoxCollision_Implementation()
+void UCharacterBoxManager::Multicast_DisableBox_Implementation(ABoxBase* Box)
+{
+	if (!Box)
+		return;
+	
+	Box->DisableActor();
+}
+
+void UCharacterBoxManager::Multicast_InitializeBox_Implementation(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+{
+	if (!Box)
+		return;
+	
+	Box->InitializeBox(BoxInfo, Character, IndexInInfo, DataAsset);
+}
+
+void UCharacterBoxManager::Multicast_DisableBoxCollision_Implementation()
 {
 	DisableAllBoxes();
 }
@@ -158,17 +150,20 @@ void UCharacterBoxManager::DisableAllBoxes()
 	for (auto& HitBox: HitBoxPool)
 	{
 		HitBox->DisableActor();
+		Multicast_DisableBox(HitBox);
 	}
 	AttachedHitBoxes.Empty();
 
 	for (auto& HurtBox : HurtBoxPool)
 	{
 		HurtBox->DisableActor();
+		Multicast_DisableBox(HurtBox);
 	}
 
 	for (auto& BlockBox : BlockBoxPool)
 	{
 		BlockBox->DisableActor();
+		Multicast_DisableBox(BlockBox);
 	}
 }
 
@@ -195,23 +190,23 @@ void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 	for (int32 i = 0; i < 10; ++i)
 	{
 		AHurtBox* HurtBox = GetWorld()->SpawnActor<AHurtBox>(HurtBoxBP);
-		HurtBox->SetOwner(GetOwner());
-		HurtBox->SetActorHiddenInGame(true);
-		HurtBox->SetActorTickEnabled(false);
+		HurtBox->SetOwner(FightingCharacter);
+		HurtBox->SetInstigator(FightingCharacter);
 		HurtBoxPool.Add(HurtBox);
 		
 		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
-		HitBox->SetOwner(GetOwner());
-		HitBox->SetActorHiddenInGame(true);
-		HitBox->SetActorTickEnabled(false);
+		HitBox->SetOwner(FightingCharacter);
+		HitBox->SetInstigator(FightingCharacter);
 		HitBoxPool.Add(HitBox);
 		
 		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
-		BlockBox->SetOwner(GetOwner());
-		BlockBox->SetActorHiddenInGame(true);
-		BlockBox->SetActorTickEnabled(false);
+		BlockBox->SetOwner(FightingCharacter);
+		BlockBox->SetInstigator(FightingCharacter);
 		BlockBoxPool.Add(BlockBox);
 	}
+
+	DisableAllBoxes();
+	Multicast_DisableBoxCollision();
 }
 
 void UCharacterBoxManager::Server_ChangeCurrentDataAsset_Implementation(UFightingCharacterDataAsset* DataAsset)

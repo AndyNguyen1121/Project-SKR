@@ -15,7 +15,7 @@ public:
 	// Sets default values for this actor's properties
 	AHitBox();
 	int HitBoxIndex;
-	void InitializeBox(const FBoxInfo& BoxInfo) override;
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
 
 	void EnableHitBoxDamage();
 	void DisableHitBoxDamage();

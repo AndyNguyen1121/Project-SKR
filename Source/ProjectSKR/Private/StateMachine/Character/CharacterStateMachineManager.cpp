@@ -147,7 +147,6 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
 		}
-		CONSOLE_ERR(TEXT("State Name: %s"), *CharacterDataAsset->GetFName().ToString());
 	}
 	
 	return true;

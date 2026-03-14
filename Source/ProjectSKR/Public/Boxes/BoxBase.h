@@ -7,6 +7,7 @@
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "BoxBase.generated.h"
 
+class AFightingCharacter;
 struct FBoxInfo;
 class UBoxComponent;
 
@@ -41,10 +42,10 @@ public:
 
 	FVector LastBoneOffset;
 
-	int32 IndexInInfo;
+	int32 InfoIndex;
 
 	UFUNCTION(BlueprintCallable)
-	virtual void InitializeBox(const FBoxInfo& BoxInfo);
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
 
 	UFUNCTION()
 	void OnRep_BoxExtents();

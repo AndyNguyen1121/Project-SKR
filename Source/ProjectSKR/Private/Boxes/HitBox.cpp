@@ -17,11 +17,13 @@ AHitBox::AHitBox()
 	DebugColor = FColor::Green;
 }
 
-void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
+void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
 	this->Damage = BoxInfo.Damage;
 	this->HitBoxType = BoxInfo.HitBoxType;
-	
+	BoxCollider->SetCollisionProfileName(FName("HitBox"));
+	DEBUG_LOG("ads")
 }
 
 
@@ -52,7 +54,6 @@ void AHitBox::BeginPlay()
 	Super::BeginPlay();
 	BoxCollider->OnComponentBeginOverlap.AddDynamic(this, &AHitBox::OnBoxOverlap);
 	SetActorEnableCollision(false);
-	BoxCollider->SetCollisionProfileName(FName("HitBox"));
 }
 
 void AHitBox::DrawDebugBoxes(FColor Color)
@@ -72,9 +73,11 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 {
 	if (GetInstigator() && !GetInstigator()->IsLocallyControlled())
 		return;
-	
-	if (GetOwner() == OtherActor->GetOwner())
+
+	if (GetInstigator() == OtherActor->GetInstigator())
+	{
 		return;
+	}
 
 	DEBUG_LOG(OtherActor->GetName());
 }

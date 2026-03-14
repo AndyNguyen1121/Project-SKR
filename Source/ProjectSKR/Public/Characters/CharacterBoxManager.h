@@ -35,6 +35,8 @@ public:
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
+
+	UPROPERTY()
 	AFightingCharacter* FightingCharacter;
 
 public:
@@ -45,7 +47,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(Server, Reliable)
-	void Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
+	void  Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
 	
 	UFUNCTION(Server, Reliable)
 	void Server_CreateBoxPools();
@@ -80,8 +82,14 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
 
-	UFUNCTION(Client, Reliable)
-	void Client_DisableBoxCollision();
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_DisableBoxCollision();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_InitializeBox(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_DisableBox(ABoxBase* Box);
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;

@@ -18,16 +18,17 @@ void ABlockBox::DrawDebugBoxes(FColor Color)
 	Super::DrawDebugBoxes(Color);
 }
 
-void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo)
+void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	Super::InitializeBox(BoxInfo);
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	BoxCollider->SetCollisionProfileName(FName("BlockBox"));
+	SetActorEnableCollision(true);
 }
 
 // Called when the game starts or when spawned
 void ABlockBox::BeginPlay()
 {
 	Super::BeginPlay();
-	BoxCollider->SetCollisionProfileName(FName("BlockBox"));
 }
 
 // Called every frame
