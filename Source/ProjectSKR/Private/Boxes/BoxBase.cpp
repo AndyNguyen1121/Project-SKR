@@ -26,6 +26,7 @@ ABoxBase::ABoxBase()
 void ABoxBase::BeginPlay()
 {
 	Super::BeginPlay();
+	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 void ABoxBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -58,6 +59,15 @@ void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo)
 void ABoxBase::OnRep_BoxExtents()
 {
 	BoxCollider->SetBoxExtent(BoxExtents);
+}
+
+void ABoxBase::DisableActor()
+{
+	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+	SetActorHiddenInGame(true);
+	SetActorTickEnabled(false);
+	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	CurrentDataAsset = nullptr;
 }
 
 void ABoxBase::DrawDebugBoxes(FColor Color)

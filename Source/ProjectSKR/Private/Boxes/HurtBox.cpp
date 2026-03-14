@@ -2,7 +2,7 @@
 
 
 #include "Boxes/HurtBox.h"
-
+#include "Components/BoxComponent.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -19,7 +19,7 @@ AHurtBox::AHurtBox()
 void AHurtBox::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
 }
 
 void AHurtBox::DrawDebugBoxes(FColor Color)

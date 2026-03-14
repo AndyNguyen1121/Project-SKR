@@ -143,7 +143,6 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	if (UFightingCharacterDataAsset* CharacterDataAsset = Cast<UFightingCharacterDataAsset>(NextState))
 	{
 		FightingCharacter->GetBoxManager()->CurrentDataAsset = CharacterDataAsset;
-
 		if (FightingCharacter->IsLocallyControlled())
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);

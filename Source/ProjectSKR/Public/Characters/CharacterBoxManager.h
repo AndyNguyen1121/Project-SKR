@@ -53,6 +53,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_DestroyAllBoxes();
 
+	UFUNCTION()
+	void DisableAllBoxes();
+
 	UPROPERTY()
 	UFightingCharacterDataAsset* CurrentDataAsset;
 	
@@ -76,8 +79,9 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
-	
-	
+
+	UFUNCTION(Client, Reliable)
+	void Client_DisableBoxCollision();
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;

@@ -21,6 +21,7 @@ void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
 {
 	this->Damage = BoxInfo.Damage;
 	this->HitBoxType = BoxInfo.HitBoxType;
+	
 }
 
 
@@ -28,6 +29,7 @@ void AHitBox::InitializeBox(const FBoxInfo& BoxInfo)
 void AHitBox::EnableHitBoxDamage()
 {
 	bHitBoxCanDamage = true;
+	SetActorEnableCollision(true);
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Red);
@@ -37,6 +39,7 @@ void AHitBox::EnableHitBoxDamage()
 void AHitBox::DisableHitBoxDamage()
 {
 	bHitBoxCanDamage = false;
+	SetActorEnableCollision(false);
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Yellow);
@@ -47,8 +50,9 @@ void AHitBox::DisableHitBoxDamage()
 void AHitBox::BeginPlay()
 {
 	Super::BeginPlay();
-	//BoxCollider->OnComponentBeginOverlap.AddDynamic()
-	
+	BoxCollider->OnComponentBeginOverlap.AddDynamic(this, &AHitBox::OnBoxOverlap);
+	SetActorEnableCollision(false);
+	BoxCollider->SetCollisionProfileName(FName("HitBox"));
 }
 
 void AHitBox::DrawDebugBoxes(FColor Color)
@@ -61,6 +65,18 @@ void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AHitBox, Damage);
 	DOREPLIFETIME(AHitBox, HitBoxType)
+}
+
+void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
+	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (GetInstigator() && !GetInstigator()->IsLocallyControlled())
+		return;
+	
+	if (GetOwner() == OtherActor->GetOwner())
+		return;
+
+	DEBUG_LOG(OtherActor->GetName());
 }
 
 // Called every frame

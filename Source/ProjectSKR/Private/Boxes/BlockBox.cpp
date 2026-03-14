@@ -2,7 +2,7 @@
 
 
 #include "Boxes/BlockBox.h"
-
+#include "Components/BoxComponent.h"
 
 // Sets default values
 ABlockBox::ABlockBox()
@@ -27,7 +27,7 @@ void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo)
 void ABlockBox::BeginPlay()
 {
 	Super::BeginPlay();
-	
+	BoxCollider->SetCollisionProfileName(FName("BlockBox"));
 }
 
 // Called every frame

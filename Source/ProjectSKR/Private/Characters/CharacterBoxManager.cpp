@@ -61,8 +61,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 {
 	if (!BoxDataAsset)
 		return;
-	
-	Server_DestroyAllBoxes();
+	DisableAllBoxes();
 	Server_ChangeCurrentDataAsset(BoxDataAsset);
 	
 	int32 CurrentHitBoxIndex = 0;
@@ -119,7 +118,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 
 	if (!Box)
 		return;
-	Box->SetOwner(GetOwner());
+	
 	Box->InitializeBox(BoxInfo);
 	Box->IndexInInfo = IndexInInfo;
 	Box->SetActorHiddenInGame(false);
@@ -149,6 +148,30 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	Box->AddActorWorldOffset(AdjustedOffset);
 }
 
+void UCharacterBoxManager::Client_DisableBoxCollision_Implementation()
+{
+	DisableAllBoxes();
+}
+
+void UCharacterBoxManager::DisableAllBoxes()
+{
+	for (auto& HitBox: HitBoxPool)
+	{
+		HitBox->DisableActor();
+	}
+	AttachedHitBoxes.Empty();
+
+	for (auto& HurtBox : HurtBoxPool)
+	{
+		HurtBox->DisableActor();
+	}
+
+	for (auto& BlockBox : BlockBoxPool)
+	{
+		BlockBox->DisableActor();
+	}
+}
+
 void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
 {
 	if (AttachedHitBoxes.IsEmpty())
@@ -171,24 +194,23 @@ void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 {
 	for (int32 i = 0; i < 10; ++i)
 	{
-		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
-		HitBox->SetActorHiddenInGame(true);
-		HitBox->SetActorTickEnabled(false);
-		HitBox->SetActorEnableCollision(false);
-		HitBoxPool.Add(HitBox);
-
 		AHurtBox* HurtBox = GetWorld()->SpawnActor<AHurtBox>(HurtBoxBP);
+		HurtBox->SetOwner(GetOwner());
 		HurtBox->SetActorHiddenInGame(true);
 		HurtBox->SetActorTickEnabled(false);
-		HurtBox->SetActorEnableCollision(false);
 		HurtBoxPool.Add(HurtBox);
-
+		
+		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
+		HitBox->SetOwner(GetOwner());
+		HitBox->SetActorHiddenInGame(true);
+		HitBox->SetActorTickEnabled(false);
+		HitBoxPool.Add(HitBox);
+		
 		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
+		BlockBox->SetOwner(GetOwner());
 		BlockBox->SetActorHiddenInGame(true);
 		BlockBox->SetActorTickEnabled(false);
-		BlockBox->SetActorEnableCollision(false);
 		BlockBoxPool.Add(BlockBox);
-		
 	}
 }
 
@@ -205,7 +227,7 @@ void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 		HitBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		HitBox->SetActorHiddenInGame(true);
 		HitBox->SetActorTickEnabled(false);
-		HitBox->SetActorEnableCollision(false);
+		HitBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		HitBox->CurrentDataAsset = nullptr;
 	}
 	AttachedHitBoxes.Empty();
@@ -215,7 +237,7 @@ void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 		HurtBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		HurtBox->SetActorHiddenInGame(true);
 		HurtBox->SetActorTickEnabled(false);
-		HurtBox->SetActorEnableCollision(false);
+		HurtBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		HurtBox->CurrentDataAsset = nullptr;
 	}
 
@@ -224,10 +246,10 @@ void UCharacterBoxManager::Server_DestroyAllBoxes_Implementation()
 		BlockBox->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 		BlockBox->SetActorHiddenInGame(true);
 		BlockBox->SetActorTickEnabled(false);
-		BlockBox->SetActorEnableCollision(false);
+		BlockBox->BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		BlockBox->CurrentDataAsset = nullptr;
 	}
-
+	
 	//CONSOLE_LOG("Boxes Destroyed")
 }
 

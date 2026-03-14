@@ -48,4 +48,7 @@ public:
 
 	UFUNCTION()
 	void OnRep_BoxExtents();
+
+	UFUNCTION()
+	void DisableActor();
 };
