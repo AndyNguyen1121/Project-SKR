@@ -288,15 +288,9 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 
 		for (int j = 0; j < NumInputsToCheck; ++j)
 		{
-			if (InputBuffer[i - j].Input == EInputType::EIT_Right || InputBuffer[i - j].Input == EInputType::EIT_Left)
-			{
-				DirectionalInputsToCheck.Add(InputBuffer[i - j]);
-			}
-			else
-			{
-				InputsToCheck.Add(InputBuffer[i - j].Input);
-			}
-
+			
+			InputsToCheck.Add(InputBuffer[i - j].Input);
+			
 			if (InputBuffer[i - j].FramesElapsed > FramesToCheck)
 				return false;
 		}
@@ -304,61 +298,11 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		bool bAllFound = true;
 		for (EInputType Input : InputsToSearch)
 		{
-			if (Input == EInputType::EIT_Back || Input == EInputType::EIT_Forward)
-			{
-				bool foundDirectionalInput = false;
-				int32 indexToCheck = -1;
-				
-				for (int32 directionalIndex = 0; directionalIndex < DirectionalInputsToCheck.Num(); ++directionalIndex)
-				{
-					EInputType InputToCheck;
-
-					FVector CameraRight = CachedCamera->GetActorRightVector();
-
-					if (DirectionalInputsToCheck[directionalIndex].Input == EInputType::EIT_Right)
-					{
-						InputToCheck = EInputType::EIT_Forward;
-					}
-					else
-					{
-						InputToCheck = EInputType::EIT_Back;
-					}
-					
-					
-					CONSOLE_ERR(TEXT("Vector: %f"), FVector::DotProduct(CameraRight, FightingCharacter->DirToEnemy));
-
-					/*if (DirectionalInputsToCheck[directionalIndex].Input == EInputType::EIT_Right)
-					{
-						InputToCheck = FVector::DotProduct(CameraRight, FightingCharacter->DirToEnemy) > 0 ? EInputType::EIT_Forward : EInputType::EIT_Back ;
-					}
-					else
-					{
-						InputToCheck = FVector::DotProduct(-CameraRight, FightingCharacter->DirToEnemy) < 0 ? EInputType::EIT_Back : EInputType::EIT_Forward;
-					}*/
-					
-					if (InputToCheck == Input)
-					{
-						foundDirectionalInput = true;
-						indexToCheck = directionalIndex;
-						break;
-					}
-				}
-
-				// HOLYLYYYY FUCK
-				if (!foundDirectionalInput
-					|| DirectionalInputsToCheck[indexToCheck].FramesElapsed > FramesToCheck
-					|| FightingCharacter->GetInputManager()->LocalMovementDirection.IsNearlyZero())
-				{
-					bAllFound = false;
-					break;
-				}
-			}
-			else if (!InputsToCheck.Contains(Input))
+			if (!InputsToCheck.Contains(Input))
 			{
 				bAllFound = false;
 				break;
 			}
-			
 		}
 
 		if (bAllFound)
@@ -366,8 +310,6 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 			InputBuffer.RemoveAt(i - NumInputsToCheck + 1, NumInputsToCheck);
 			return true;
 		}
-			
-		
 	}
 
 	return false;
