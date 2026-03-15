@@ -97,8 +97,8 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D RawMovementInput;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
-	FVector2D MovementDirection;
+	/*UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	FVector2D MovementDirection;*/
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;

@@ -33,7 +33,7 @@ public:
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle);
 
 	UFUNCTION(Server, Reliable)
-	void Server_HandleJumpInput();
+	void Server_HandleJumpInput(int Direction);
 
 	UFUNCTION(Server, Reliable)
 	void Server_PlayAnimMontage(UAnimMontage* Montage);
@@ -107,6 +107,9 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	FVector AttackMoveStartingLocation;
 
+	UPROPERTY()
+	FVector DirToEnemy;
+
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveElapsedTime(float NewElapsedTime);
 
@@ -125,13 +128,14 @@ public:
 	UFUNCTION(Client, Reliable)
 	void Client_AddActorOffset(const FVector& Delta);
 
-	
-
 	UFUNCTION(Server, Reliable)
 	void Server_SetJumpBool(bool CanJump);
 
 	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
+
+	UFUNCTION()
+	void UpdateDirToEnemy();
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

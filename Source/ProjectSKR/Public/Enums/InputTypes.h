@@ -13,6 +13,8 @@ enum class EInputType : uint8
 	EIT_Grab UMETA(DisplayName = "Grab"),
 	EIT_Up UMETA(DisplayName = "Up"),
 	EIT_Down UMETA(DisplayName = "Down"),
+	EIT_Right UMETA(DisplayName = "Right"),
+	EIT_Left UMETA(DisplayName = "Left"),
 	EIT_Forward UMETA(DisplayName = "Forward"),
 	EIT_Back UMETA(DisplayName = "Back")
 };

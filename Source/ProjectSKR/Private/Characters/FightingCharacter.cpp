@@ -61,7 +61,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 	}
 	HandleMovement();
 	HandleRotation();
-
+	UpdateDirToEnemy();
 	TimeSinceLastJumped += DeltaTime;
 }
 
@@ -103,11 +103,11 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	
 }
 
-void AFightingCharacter::Server_HandleJumpInput_Implementation()
+void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(InputManager->LocalMovementDirection.X) * JumpForwardForce;
+	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(Direction) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
 }
@@ -172,11 +172,6 @@ void AFightingCharacter::HandleRotation()
 			{
 				return;
 			}
-			
-			FVector DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
-			DirToEnemy.Z = 0;
-			DirToEnemy.Normalize();
-
 			SetActorRotation(DirToEnemy.Rotation());
 		}
 	}
@@ -195,6 +190,20 @@ UCharacterBoxManager* AFightingCharacter::GetBoxManager()
 UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 {
 	return StateMachineManager;
+}
+
+void AFightingCharacter::UpdateDirToEnemy()
+{
+	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
+	{
+		if (IsValid(GameState->GetEnemyPlayer(this)))
+		{
+			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
+			DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
+			DirToEnemy.Z = 0;
+			DirToEnemy.Normalize();
+		}
+	}
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

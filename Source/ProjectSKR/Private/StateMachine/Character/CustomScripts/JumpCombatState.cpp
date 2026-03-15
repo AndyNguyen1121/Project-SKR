@@ -1,5 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 #include "StateMachine/Character/CustomScripts/JumpCombatState.h"
+
+#include "Characters/CharacterInputManager.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
 
@@ -16,7 +18,7 @@ void UJumpCombatState::EnterState(UStateMachineManager* StateMachineManager)
 
 		if (FightingCharacter->IsLocallyControlled())
 		{
-			FightingCharacter->Server_HandleJumpInput();
+			FightingCharacter->Server_HandleJumpInput(FightingCharacter->GetInputManager()->LocalMovementDirection.X);
 		}
 	}
 }

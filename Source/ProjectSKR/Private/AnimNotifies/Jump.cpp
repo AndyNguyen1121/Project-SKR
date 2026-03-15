@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/Jump.h"
 
+#include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
 
 void UJump::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
@@ -16,6 +17,6 @@ void UJump::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animatio
 	if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
 		if (FightingCharacter->IsLocallyControlled())
-			FightingCharacter->Server_HandleJumpInput();
+			FightingCharacter->Server_HandleJumpInput(FightingCharacter->GetInputManager()->LocalMovementDirection.X);
 	}
 }

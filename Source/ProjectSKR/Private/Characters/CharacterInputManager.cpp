@@ -16,6 +16,7 @@
 UCharacterInputManager::UCharacterInputManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
+	
 	SetIsReplicated(true);
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
@@ -37,6 +38,7 @@ void UCharacterInputManager::BeginPlay()
 	CachedPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	CachedCamera =  UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	CachedPawn = CachedPC->GetPawn();
+	AddTickPrerequisiteActor(FightingCharacter);
 }
 
 void UCharacterInputManager::HandleMovementInput()
@@ -168,11 +170,11 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	{
 		*Value = InputValue.Get<float>();
 		
-		if (!CachedPawn || !CachedCamera)
+		if (!CachedPawn || !CachedCamera || !FightingCharacter)
 			return;
 		
 		FVector DotA = FVector::ZeroVector;
-		FVector DotB = CachedPawn->GetActorForwardVector();
+		FVector DotB = FightingCharacter->DirToEnemy;
 		
 		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
 		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);
@@ -263,6 +265,9 @@ void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 
 bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
 {
+	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled())
+		return false;
+	
 	int NumInputsToCheck = InputsToSearch.Num();
 
 	if (NumInputsToCheck == 0 || InputBuffer.Num() == 0)
@@ -283,9 +288,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 
 		for (int j = 0; j < NumInputsToCheck; ++j)
 		{
-			
-
-			if (InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward)
+			if (InputBuffer[i - j].Input == EInputType::EIT_Right || InputBuffer[i - j].Input == EInputType::EIT_Left)
 			{
 				DirectionalInputsToCheck.Add(InputBuffer[i - j]);
 			}
@@ -305,12 +308,39 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 			{
 				bool foundDirectionalInput = false;
 				int32 indexToCheck = -1;
+				
 				for (int32 directionalIndex = 0; directionalIndex < DirectionalInputsToCheck.Num(); ++directionalIndex)
 				{
-					if (DirectionalInputsToCheck[directionalIndex].Input == Input)
+					EInputType InputToCheck;
+
+					FVector CameraRight = CachedCamera->GetActorRightVector();
+
+					if (DirectionalInputsToCheck[directionalIndex].Input == EInputType::EIT_Right)
+					{
+						InputToCheck = EInputType::EIT_Forward;
+					}
+					else
+					{
+						InputToCheck = EInputType::EIT_Back;
+					}
+					
+					
+					CONSOLE_ERR(TEXT("Vector: %f"), FVector::DotProduct(CameraRight, FightingCharacter->DirToEnemy));
+
+					/*if (DirectionalInputsToCheck[directionalIndex].Input == EInputType::EIT_Right)
+					{
+						InputToCheck = FVector::DotProduct(CameraRight, FightingCharacter->DirToEnemy) > 0 ? EInputType::EIT_Forward : EInputType::EIT_Back ;
+					}
+					else
+					{
+						InputToCheck = FVector::DotProduct(-CameraRight, FightingCharacter->DirToEnemy) < 0 ? EInputType::EIT_Back : EInputType::EIT_Forward;
+					}*/
+					
+					if (InputToCheck == Input)
 					{
 						foundDirectionalInput = true;
 						indexToCheck = directionalIndex;
+						break;
 					}
 				}
 

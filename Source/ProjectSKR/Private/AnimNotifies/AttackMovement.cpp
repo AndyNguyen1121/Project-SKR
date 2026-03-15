@@ -5,7 +5,7 @@
 #include "Characters/FightingCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
-#include "Materials/MaterialExpressionOperator.h"
+#include "Misc/Easing.h"
 #include "ProjectSKR/DebugMacros.h"
 
 void UAttackMovement::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation, float TotalDuration,
@@ -39,7 +39,7 @@ void UAttackMovement::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenc
 			Character->Server_SetAttackMoveDesiredDistance(DesiredDistance);
 			Character->Server_SetAttackMoveDistanceTravelled(FVector::Zero());
 
-			DEBUG_ERR("Resetting")
+			//DEBUG_ERR("Resetting")
 		}
 	}
 	
@@ -54,8 +54,8 @@ void UAttackMovement::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequence
 	{
 		if (Character->HasAuthority())
 		{
-			
-			float Alpha = FMath::Clamp(Character->AttackMoveElapsedTime / Character->AttackMoveDuration,0.f,1.f);
+			float Alpha = FEasing::ApplyEasing(Easing, Character->AttackMoveElapsedTime / Character->AttackMoveDuration);
+			//float Alpha = FMath::Clamp(Character->AttackMoveElapsedTime / Character->AttackMoveDuration,0.f,1.f);
 			FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), Character->AttackMoveDesiredDistance, Alpha);
 			MoveDistance -= Character->AttackMoveDistanceTravelled;
 			Character->AttackMoveDistanceTravelled += MoveDistance;

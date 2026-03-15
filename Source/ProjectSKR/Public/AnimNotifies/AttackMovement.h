@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Animation/AnimNotifies/AnimNotifyState.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "AttackMovement.generated.h"
 
 class AFightingCharacter;
@@ -24,6 +25,9 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	float MoveZ;
+
+	UPROPERTY(EditAnywhere)
+	TEnumAsByte<EEasingFunc::Type> Easing;
 
 private:
 	AFightingCharacter* FightingCharacter;
