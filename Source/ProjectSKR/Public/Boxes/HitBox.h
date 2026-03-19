@@ -14,10 +14,19 @@ class PROJECTSKR_API AHitBox : public ABoxBase
 public:
 	// Sets default values for this actor's properties
 	AHitBox();
+
+	// Called every frame
+	virtual void Tick(float DeltaTime) override;
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeDebugColor(const FColor& Color);
+	
 	int HitBoxIndex;
+	
 	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
 
 	void EnableHitBoxDamage();
+	
 	void DisableHitBoxDamage();
 
 protected:
@@ -38,10 +47,7 @@ protected:
 	UFUNCTION()
 	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
-public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
+private:
 	UFUNCTION(Server, Reliable)
-	void Server_ChangeDebugColor(const FColor& Color);
+	void Server_ApplyPointDamage(AActor* OtherActor);
 };

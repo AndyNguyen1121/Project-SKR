@@ -27,10 +27,10 @@ public:
 		UAnimMontage* Montage,
 		bool IsPerformingAction = true,
 		bool CanMove = false,
-		bool CanJump = false);
+		bool CanJump = false, bool CanRotate = false);
 
 	UFUNCTION(BlueprintCallable)
-	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle);
+	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
 
 	UFUNCTION(Server, Reliable)
 	void Server_HandleJumpInput(int Direction);
@@ -44,25 +44,6 @@ public:
 	UPROPERTY(EditAnywhere)
 	UAnimMontage* TestMontage;
 
-protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-	UPROPERTY(VisibleAnywhere)
-	UCharacterInputManager* InputManager;
-
-	UPROPERTY(VisibleAnywhere)
-	UCharacterBoxManager* BoxManager;
-
-	UPROPERTY(EditAnywhere, Instanced)
-	UCharacterStateMachineManager* StateMachineManager;
-	
-	void HandleMovement();
-	void HandleRotation();
-	
-	float TimeSinceLastJumped;
-
-public:
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
 
@@ -87,6 +68,8 @@ public:
 	bool bCanMove = true;
 	UPROPERTY(VisibleAnywhere, Replicated)
 	bool bCanJump = true;
+	UPROPERTY(VisibleAnywhere, Replicated)
+	bool bCanRotate;
 	UPROPERTY(VisibleAnywhere)
 	bool bHitOpponent;
 	UPROPERTY(VisibleAnywhere)
@@ -95,6 +78,7 @@ public:
 	bool bIsInvincible;
 	UPROPERTY(VisibleAnywhere)
 	bool bIsBlocking;
+	
 
 	UPROPERTY(Replicated, VisibleAnywhere)
 	float AttackMoveElapsedTime;
@@ -132,15 +116,65 @@ public:
 	void Server_SetJumpBool(bool CanJump);
 
 	UFUNCTION(Server, Reliable)
+	void Server_SetCanRotate(bool CanRotate);
+
+	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
 
 	UFUNCTION()
 	void UpdateDirToEnemy();
 
+	UFUNCTION()
+	void DamageFighter(
+		AActor* DamagedActor,
+		float Damage,
+		AController* InstigatedBy,
+		FVector HitLocation,
+		UPrimitiveComponent* FHitComponent,
+		FName BoneName,
+		FVector ShotFromDirection,
+		const UDamageType* DamageType,
+		AActor* DamageCauser);
+
+protected:
+	// Called when the game starts or when spawned
+	virtual void BeginPlay() override;
+
+	UPROPERTY(VisibleAnywhere)
+	UCharacterInputManager* InputManager;
+
+	UPROPERTY(VisibleAnywhere)
+	UCharacterBoxManager* BoxManager;
+
+	UPROPERTY(EditAnywhere, Instanced)
+	UCharacterStateMachineManager* StateMachineManager;
+	
+	void HandleMovement();
+	void HandleRotation();
+	
+	float TimeSinceLastJumped;
+	
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	float JumpVerticalForce;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	float JumpForwardForce;
+
+	void HandleStunDuration();
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	int32 StunDuration;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	int32 MaxStunFrames;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	int32 RecoveryAnimFrames;
+
+	float FixedUpdateInterval = 1.0f / 60.0f;
+	
+	float FixedUpdateAccumulator = 0.0f;
+
+	void FixedUpdate();
 };

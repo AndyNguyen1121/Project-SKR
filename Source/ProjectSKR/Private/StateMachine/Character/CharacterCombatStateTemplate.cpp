@@ -17,7 +17,8 @@ void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachin
 			StateInformation->AnimMontage,
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
-			CombatInformation->bCanJump);
+			CombatInformation->bCanJump,
+			CombatInformation->bCanRotate);
 
 	}
 	

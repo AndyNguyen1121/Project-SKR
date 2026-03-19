@@ -52,4 +52,7 @@ public:
 
 	UFUNCTION()
 	void DisableActor();
+
+	UPROPERTY()
+	AFightingCharacter* FightingCharacterOwner;
 };

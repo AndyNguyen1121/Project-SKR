@@ -5,6 +5,7 @@
 #include "Components/BoxComponent.h"
 #include "DrawDebugHelpers.h"
 #include "Characters/FightingCharacter.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "Kismet/KismetSystemLibrary.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -44,6 +45,11 @@ void ABoxBase::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	DrawDebugBoxes(DebugColor);
+
+	if (FightingCharacterOwner)
+	{
+		BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
+	}
 }
 
 
@@ -56,9 +62,12 @@ void ABoxBase::SetBoxSize_Implementation(FVector Size)
 void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	this->InfoIndex = IndexInInfo;
+	FightingCharacterOwner = FightingCharacter;
 	SetActorHiddenInGame(false);
 	SetActorTickEnabled(true);
 	SetActorEnableCollision(true);
+	SetOwner(FightingCharacter);
+	SetInstigator(FightingCharacter);
 	
 	CurrentDataAsset = DataAsset;
 	// Set Location and Size

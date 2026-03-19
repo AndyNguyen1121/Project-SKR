@@ -183,23 +183,54 @@ void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
 	}
 }
 
+TArray<AActor*> UCharacterBoxManager::RetrieveBoxActors(const EBoxType BoxType)
+{
+	TArray<AActor*> BoxActors;
+
+	switch (BoxType)
+	{
+	case EBoxType::EBT_Hit:
+		{
+			for (AHitBox* Box : HitBoxPool)
+			{
+				BoxActors.Add(Box);
+			}
+			break;
+		}
+
+	case EBoxType::EBT_Block:
+		{
+			for (ABlockBox* Box : BlockBoxPool)
+			{
+				BoxActors.Add(Box);
+			}
+			break;
+		}
+
+	case EBoxType::EBT_Hurt:
+		{
+			for (AHurtBox* Box : HurtBoxPool)
+			{
+				BoxActors.Add(Box);
+			}
+			break;
+		}
+	}
+
+	return BoxActors;
+}
+
 void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 {
 	for (int32 i = 0; i < 10; ++i)
 	{
 		AHurtBox* HurtBox = GetWorld()->SpawnActor<AHurtBox>(HurtBoxBP);
-		HurtBox->SetOwner(FightingCharacter);
-		HurtBox->SetInstigator(FightingCharacter);
 		HurtBoxPool.Add(HurtBox);
 		
 		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
-		HitBox->SetOwner(FightingCharacter);
-		HitBox->SetInstigator(FightingCharacter);
 		HitBoxPool.Add(HitBox);
 		
 		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
-		BlockBox->SetOwner(FightingCharacter);
-		BlockBox->SetInstigator(FightingCharacter);
 		BlockBoxPool.Add(BlockBox);
 	}
 

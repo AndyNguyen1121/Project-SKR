@@ -64,6 +64,9 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	TArray<AHitBox*> AttachedHitBoxes;
 
+	UFUNCTION()
+	TArray<AActor*> RetrieveBoxActors(const EBoxType BoxType);
+
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<AHitBox> HitBoxBP;

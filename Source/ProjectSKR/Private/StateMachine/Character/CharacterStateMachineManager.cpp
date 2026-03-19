@@ -73,7 +73,6 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		return false;
 	}
 	
-	DEBUG_LOG("Transitioning")
 	return true;
 }
 
@@ -103,6 +102,16 @@ void UCharacterStateMachineManager::SwitchToIdle()
 	}
 }
 
+void UCharacterStateMachineManager::Multicast_SwitchState_Implementation(UCombatStateDataAsset* NextState)
+{
+	SwitchState(NextState);
+}
+
+void UCharacterStateMachineManager::Multicast_SwitchStateWithString_Implementation(const FName& StateName)
+{
+	SwitchStateWithString(StateName);
+}
+
 void UCharacterStateMachineManager::InitializeStates()
 {
 	for (UCombatStateDataAsset* DataAsset : CombatStateList)
@@ -117,7 +126,7 @@ void UCharacterStateMachineManager::InitializeStates()
 		else
 		{
 			FString ClassName = DataAsset->GetName();
-			DEBUG_LOG(ClassName + " is not a combat state.")
+			DEBUG_ERR(ClassName + " is not a combat state.")
 		}
 	}
 }

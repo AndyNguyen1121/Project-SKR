@@ -33,6 +33,13 @@ public:
 	void SwitchStateWithString(const FName& StateName);
 
 	void SwitchToIdle();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_SwitchState(UCombatStateDataAsset* NextState);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_SwitchStateWithString(const FName& StateName);
+	
 private:
 	UPROPERTY()
 	AFightingCharacter* FightingCharacter;

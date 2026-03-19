@@ -87,6 +87,21 @@ public:
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	TSubclassOf<UDamageType> DamageType;
 
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float Damage;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int ComboAddition;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int ComboStarter;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int StunDuration;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int BlockStunDuration;
+
 	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ]")
 	TArray<FBoxSet> BoxSets;
 	

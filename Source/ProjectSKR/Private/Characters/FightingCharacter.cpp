@@ -22,6 +22,10 @@ AFightingCharacter::AFightingCharacter()
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
+	SetCanBeDamaged(true);
+
+	bHitOpponent = false;
+	RecoveryAnimFrames = 15;
 }
 
 
@@ -45,6 +49,7 @@ void AFightingCharacter::BeginPlay()
 	}
 
 	GetWorld()->SpawnActor(Camera);
+	OnTakePointDamage.AddDynamic(this, &AFightingCharacter::DamageFighter);
 }
 
 // Called every frame
@@ -63,9 +68,21 @@ void AFightingCharacter::Tick(float DeltaTime)
 	HandleRotation();
 	UpdateDirToEnemy();
 	TimeSinceLastJumped += DeltaTime;
+
+	while (FixedUpdateAccumulator >= FixedUpdateInterval)
+	{
+		FixedUpdate();
+		FixedUpdateAccumulator -= FixedUpdateInterval;
+	}
+	FixedUpdateAccumulator += DeltaTime;
 }
 
-void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump)
+void AFightingCharacter::FixedUpdate()
+{
+	HandleStunDuration();
+}
+
+void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
 	if (!IsValid(Montage))
 	{
@@ -77,15 +94,20 @@ void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerfo
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
 	Server_SetJumpBool(CanJump);
-
+	Server_SetCanRotate(CanRotate);
 }
 
-void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle)
+void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate)
 {
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
 	Server_SetJumpBool(CanJump);
-	StateMachineManager->SwitchToIdle();
+
+	if (SwitchToIdle)
+		StateMachineManager->SwitchToIdle();
+
+	Server_SetCanRotate(CanRotate);
+	bHitOpponent = false;
 }
 
 void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage)
@@ -141,7 +163,7 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, AttackMoveDesiredDistance)
 	DOREPLIFETIME(AFightingCharacter, AttackMoveDistanceTravelled)
 	DOREPLIFETIME(AFightingCharacter, AttackMoveStartingLocation)
-	
+	DOREPLIFETIME(AFightingCharacter, bCanRotate)
 }
 
 
@@ -162,6 +184,9 @@ void AFightingCharacter::HandleMovement()
 
 void AFightingCharacter::HandleRotation()
 {
+	if (!bCanRotate)
+		return;
+	
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
 	{
 		if (IsValid(GameState->GetEnemyPlayer(this)))
@@ -176,6 +201,24 @@ void AFightingCharacter::HandleRotation()
 		}
 	}
 }
+
+void AFightingCharacter::HandleStunDuration()
+{
+	if (!IsLocallyControlled())
+		return;
+	
+	if (StunDuration > 0)
+	{
+		--StunDuration;
+
+		if (RecoveryAnimFrames == StunDuration)
+		{
+			//recover
+		}
+	}
+}
+
+
 
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
@@ -192,6 +235,11 @@ UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 	return StateMachineManager;
 }
 
+void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
+{
+	bCanRotate = CanRotate;
+}
+
 void AFightingCharacter::UpdateDirToEnemy()
 {
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
@@ -204,6 +252,14 @@ void AFightingCharacter::UpdateDirToEnemy()
 			DirToEnemy.Normalize();
 		}
 	}
+}
+
+void AFightingCharacter::DamageFighter(AActor* DamagedActor, float Damage,
+	AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName,
+	FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
+{
+	DEBUG_ERR("YESS")
+	StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

@@ -63,8 +63,6 @@ void UAttackMovement::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequence
 			FHitResult Hit;
 			Character->GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, Character->GetActorRotation(), true, Hit);
 			Character->Client_AddActorOffset(MoveDistance);
-
-			DEBUG_LOG(FString::SanitizeFloat(Alpha))
 		}
 	}
 }

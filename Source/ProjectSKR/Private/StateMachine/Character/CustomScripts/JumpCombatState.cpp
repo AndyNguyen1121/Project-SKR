@@ -14,7 +14,8 @@ void UJumpCombatState::EnterState(UStateMachineManager* StateMachineManager)
 			StateInformation->AnimMontage,
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
-			CombatInformation->bCanJump);
+			CombatInformation->bCanJump,
+			CombatInformation->bCanRotate);
 
 		if (FightingCharacter->IsLocallyControlled())
 		{
