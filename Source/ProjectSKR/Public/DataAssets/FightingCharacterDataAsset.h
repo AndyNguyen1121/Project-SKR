@@ -17,6 +17,30 @@ struct FBoxInfo;
 enum class EInputType : uint8;
 enum class EBoxType : uint8;
 
+USTRUCT()
+struct FAttackAttributes
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	TSubclassOf<UDamageType> DamageType;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float Damage;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int ComboAddition;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int ComboStarter;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int StunDuration;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	int BlockStunDuration;
+};
+
 
 USTRUCT(BlueprintType)
 struct FBoxInfo
@@ -34,6 +58,9 @@ struct FBoxInfo
 
 	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
 	float Damage;
+	
+	UPROPERTY(EditAnywhere, Category=AttackInfo, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
+	FAttackAttributes AttackAttributes;
 	
 	UPROPERTY(EditAnywhere)
 	FVector BoxSize;
@@ -53,7 +80,6 @@ struct FBoxSet
 	UPROPERTY(EditAnywhere)
 	TArray<FBoxInfo> BoxInfos;
 };
-
 
 UCLASS()
 class PROJECTSKR_API UFightingCharacterDataAsset : public UCombatStateDataAsset
@@ -83,24 +109,6 @@ public:
 
 	UPROPERTY(EditAnywhere, Category=SetFlags)
 	bool bCanJump = false;
-	
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	TSubclassOf<UDamageType> DamageType;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float Damage;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int ComboAddition;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int ComboStarter;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int StunDuration;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int BlockStunDuration;
 
 	UPROPERTY(EditAnywhere, Category="Boxes [DON'T ADD OR REMOVE AT RUNTIME! ]")
 	TArray<FBoxSet> BoxSets;

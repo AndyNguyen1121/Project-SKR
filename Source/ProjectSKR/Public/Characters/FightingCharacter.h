@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "FightingCharacter.generated.h"
 
+struct FAttackAttributes;
 class UCharacterBoxManager;
 class UCharacterStateMachineManager;
 class AFightingGameCamera;
@@ -125,16 +126,10 @@ public:
 	void UpdateDirToEnemy();
 
 	UFUNCTION()
-	void DamageFighter(
-		AActor* DamagedActor,
-		float Damage,
-		AController* InstigatedBy,
-		FVector HitLocation,
-		UPrimitiveComponent* FHitComponent,
-		FName BoneName,
-		FVector ShotFromDirection,
-		const UDamageType* DamageType,
-		AActor* DamageCauser);
+	void ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor);
 
 protected:
 	// Called when the game starts or when spawned
@@ -153,6 +148,18 @@ protected:
 	void HandleRotation();
 	
 	float TimeSinceLastJumped;
+
+	UFUNCTION()
+	void DamageFighter(
+		AActor* DamagedActor,
+		float Damage,
+		AController* InstigatedBy,
+		FVector HitLocation,
+		UPrimitiveComponent* FHitComponent,
+		FName BoneName,
+		FVector ShotFromDirection,
+		const UDamageType* DamageType,
+		AActor* DamageCauser);
 	
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

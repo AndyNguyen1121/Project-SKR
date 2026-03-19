@@ -47,7 +47,7 @@ protected:
 	UFUNCTION()
 	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
-private:
 	UFUNCTION(Server, Reliable)
-	void Server_ApplyPointDamage(AActor* OtherActor);
+	void Server_DealDamage(AActor* OtherActor);
+	
 };

@@ -204,7 +204,7 @@ void AFightingCharacter::HandleRotation()
 
 void AFightingCharacter::HandleStunDuration()
 {
-	if (!IsLocallyControlled())
+	if (!HasAuthority())
 		return;
 	
 	if (StunDuration > 0)
@@ -213,8 +213,9 @@ void AFightingCharacter::HandleStunDuration()
 
 		if (RecoveryAnimFrames == StunDuration)
 		{
-			//recover
+			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
 		}
+		
 	}
 }
 
@@ -254,9 +255,33 @@ void AFightingCharacter::UpdateDirToEnemy()
 	}
 }
 
+void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor)
+{
+	Server_ProcessDamage(AttackAttributes, EnemyActor);
+}
+
+void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
+{
+	FVector HitDirection = GetActorLocation() - EnemyActor->GetActorLocation();
+	HitDirection.Z = 0;
+	HitDirection.Normalize();
+	FHitResult Hit;
+	UGameplayStatics::ApplyPointDamage(
+		this,
+		10,
+		HitDirection,
+		Hit,
+		GetOwner()->GetInstigatorController(),
+		EnemyActor->GetOwner(),
+		AttackAttributes.DamageType->StaticClass());
+
+	StunDuration = AttackAttributes.StunDuration;
+}
+
+
 void AFightingCharacter::DamageFighter(AActor* DamagedActor, float Damage,
-	AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName,
-	FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
+                                       AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName,
+                                       FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
 {
 	DEBUG_ERR("YESS")
 	StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));

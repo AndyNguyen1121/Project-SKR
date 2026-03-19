@@ -61,7 +61,7 @@ void ABoxBase::SetBoxSize_Implementation(FVector Size)
 
 void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	this->InfoIndex = IndexInInfo;
+	CurrentBoxInfo = BoxInfo;
 	FightingCharacterOwner = FightingCharacter;
 	SetActorHiddenInGame(false);
 	SetActorTickEnabled(true);
@@ -127,7 +127,6 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 
 	if (CurrentDataAsset)
 	{
-		FBoxInfo& CurrentBoxInfo = CurrentDataAsset->BoxSets[0].BoxInfos[InfoIndex];
 		if (LastBoneOffset != CurrentBoxInfo.LocalOffset)
 		{
 			FVector AdjustedOffset(FVector::Zero());

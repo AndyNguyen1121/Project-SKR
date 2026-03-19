@@ -42,7 +42,7 @@ public:
 
 	FVector LastBoneOffset;
 
-	int32 InfoIndex;
+	FBoxInfo CurrentBoxInfo;
 
 	UFUNCTION(BlueprintCallable)
 	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);

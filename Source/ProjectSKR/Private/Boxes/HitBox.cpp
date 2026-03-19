@@ -34,15 +34,13 @@ void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fightin
 	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
 	this->Damage = BoxInfo.Damage;
 	this->HitBoxType = BoxInfo.HitBoxType;
-	BoxCollider->SetCollisionProfileName(FName("HitBox"));
+	BoxCollider->SetCollisionProfileName(FName("NoCollision"));
 }
-
-
 
 void AHitBox::EnableHitBoxDamage()
 {
 	bHitBoxCanDamage = true;
-	SetActorEnableCollision(true);
+	BoxCollider->SetCollisionProfileName(FName("HitBox"));
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Red);
@@ -52,7 +50,7 @@ void AHitBox::EnableHitBoxDamage()
 void AHitBox::DisableHitBoxDamage()
 {
 	bHitBoxCanDamage = false;
-	SetActorEnableCollision(false);
+	BoxCollider->SetCollisionProfileName(FName("NoCollision"));
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Yellow);
@@ -82,12 +80,12 @@ void AHitBox::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if ((GetInstigator() && !GetInstigator()->IsLocallyControlled())
-		|| (GetInstigator() == OtherActor->GetInstigator())
+	if ((GetInstigator() == OtherActor->GetInstigator())
 		|| !IsValid(FightingCharacterOwner)
-		|| FightingCharacterOwner->bHitOpponent)
+		|| FightingCharacterOwner->bHitOpponent
+		|| (GetInstigator() && !GetInstigator()->IsLocallyControlled()))
 		return;
-
+	
 	FightingCharacterOwner->bHitOpponent = true;
 	BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 
@@ -96,7 +94,7 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	ActorsToIgnore.Append(FightingCharacterOwner->GetBoxManager()->RetrieveBoxActors(EBoxType::EBT_Hurt));
 	ActorsToIgnore.Append(FightingCharacterOwner->GetBoxManager()->RetrieveBoxActors(EBoxType::EBT_Block));
 	FHitResult Hit;
-	
+
 	if (UKismetSystemLibrary::LineTraceSingle(
 		this,
 		GetActorLocation(),
@@ -108,28 +106,19 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 		Hit,
 		true))
 	{
-		DEBUG_ERR(Hit.GetActor()->GetName())
+		// play vfx
 	}
 
-	Server_ApplyPointDamage(OtherActor);
-	DEBUG_LOG(OtherActor->GetOwner()->GetName());
+	Server_DealDamage(OtherActor);
+
 }
 
-void AHitBox::Server_ApplyPointDamage_Implementation(AActor* OtherActor)
+void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
 {
-	FVector HitDirection = OtherActor->GetActorLocation() - GetActorLocation();
-	HitDirection.Z = 0;
-	HitDirection.Normalize();
-	
-	FHitResult Hit;
-	UGameplayStatics::ApplyPointDamage(
-		OtherActor->GetOwner(),
-		10,
-		HitDirection,
-		Hit,
-		GetOwner()->GetInstigatorController(),
-		GetOwner(),
-		ULightDamage::StaticClass());
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
+	{
+		EnemyCharacter->ProcessDamage(CurrentBoxInfo.AttackAttributes, GetOwner());
+	}
 }
 
 
