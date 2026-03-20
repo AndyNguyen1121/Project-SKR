@@ -39,6 +39,11 @@ public:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_SwitchStateWithString(const FName& StateName);
+
+	void SetCurrentTransitionStatesSetToIdle();
+
+	UPROPERTY(EditAnywhere)
+	TArray<UCombatStateDataAsset*> CurrentTransitionStatesSet;
 	
 private:
 	UPROPERTY()

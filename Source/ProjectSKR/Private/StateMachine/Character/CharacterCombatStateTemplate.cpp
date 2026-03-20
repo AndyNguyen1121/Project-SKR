@@ -31,7 +31,7 @@ void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachi
 	
 	if (CombatStateMachine)
 	{
-		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)
+		for (UCombatStateDataAsset* TransitionState : CombatStateMachine->CurrentTransitionStatesSet)
 		{
 			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
 			{

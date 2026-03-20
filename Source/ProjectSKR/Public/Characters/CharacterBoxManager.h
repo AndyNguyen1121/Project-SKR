@@ -47,7 +47,7 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(Server, Reliable)
-	void  Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset);
+	void  Server_InitializeBoxes(UFightingCharacterDataAsset* BoxDataAsset, int SetIndex);
 	
 	UFUNCTION(Server, Reliable)
 	void Server_CreateBoxPools();
@@ -77,7 +77,7 @@ private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABlockBox> BlockBoxBP;
 
-	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInPool);
+	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInSet);
 
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeCurrentDataAsset(UFightingCharacterDataAsset* DataAsset);
@@ -86,7 +86,7 @@ private:
 	void Multicast_DisableBoxCollision();
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_InitializeBox(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
+	void Multicast_InitializeBox(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_DisableBox(ABoxBase* Box);

@@ -284,12 +284,12 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		}
 		
 		TSet<EInputType> InputsToCheck;
-		TArray<FBufferedInput> DirectionalInputsToCheck;
-
 		for (int j = 0; j < NumInputsToCheck; ++j)
 		{
-			
 			InputsToCheck.Add(InputBuffer[i - j].Input);
+			
+			if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && LocalMovementDirection.IsNearlyZero())
+				return false;
 			
 			if (InputBuffer[i - j].FramesElapsed > FramesToCheck)
 				return false;

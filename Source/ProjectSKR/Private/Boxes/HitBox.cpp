@@ -29,9 +29,9 @@ void AHitBox::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 }
 
-void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
 	this->Damage = BoxInfo.Damage;
 	this->HitBoxType = BoxInfo.HitBoxType;
 	BoxCollider->SetCollisionProfileName(FName("NoCollision"));
@@ -86,7 +86,7 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 		|| (GetInstigator() && !GetInstigator()->IsLocallyControlled()))
 		return;
 	
-	FightingCharacterOwner->bHitOpponent = true;
+	FightingCharacterOwner->RegisterSuccessfulHit(); // register successful hit
 	BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 
 	TArray<AActor*> ActorsToIgnore;

@@ -79,6 +79,8 @@ public:
 	bool bIsInvincible;
 	UPROPERTY(VisibleAnywhere)
 	bool bIsBlocking;
+	UPROPERTY(VisibleAnywhere)
+	bool bAttackCancelWindowActive;
 	
 
 	UPROPERTY(Replicated, VisibleAnywhere)
@@ -131,6 +133,8 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor);
 
+	void RegisterSuccessfulHit();
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -148,18 +152,6 @@ protected:
 	void HandleRotation();
 	
 	float TimeSinceLastJumped;
-
-	UFUNCTION()
-	void DamageFighter(
-		AActor* DamagedActor,
-		float Damage,
-		AController* InstigatedBy,
-		FVector HitLocation,
-		UPrimitiveComponent* FHitComponent,
-		FName BoneName,
-		FVector ShotFromDirection,
-		const UDamageType* DamageType,
-		AActor* DamageCauser);
 	
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

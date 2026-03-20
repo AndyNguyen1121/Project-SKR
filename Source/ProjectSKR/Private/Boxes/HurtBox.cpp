@@ -15,9 +15,9 @@ AHurtBox::AHurtBox()
 	DebugColor = FColor::Green;
 }
 
-void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
 	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
 	SetActorEnableCollision(true);
 }

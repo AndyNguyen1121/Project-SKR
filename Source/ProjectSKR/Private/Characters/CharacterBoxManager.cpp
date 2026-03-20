@@ -55,21 +55,20 @@ void UCharacterBoxManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(UCharacterBoxManager, AttachedHitBoxes);
 }
 
-void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset)
+void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset, int SetIndex)
 {
-	if (!BoxDataAsset)
-		return;
 	DisableAllBoxes();
+	
+	if (!BoxDataAsset || !BoxDataAsset->BoxSets.IsValidIndex(SetIndex))
+		return;
+	
 	Server_ChangeCurrentDataAsset(BoxDataAsset);
 	
 	int32 CurrentHitBoxIndex = 0;
 	int32 CurrentHurtBoxIndex = 0;
 	int32 CurrentBlockBoxIndex = 0;
-
-	if (!BoxDataAsset->BoxSets.IsValidIndex(0))
-		return;
 	
-	const FBoxSet& CurrentBoxSet = BoxDataAsset->BoxSets[0];
+	const FBoxSet& CurrentBoxSet = BoxDataAsset->BoxSets[SetIndex];
 
 	for (int32 i = 0; i < CurrentBoxSet.BoxInfos.Num(); ++i)
 	{
@@ -94,7 +93,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 }
 
 
-void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInPool)
+void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInSet)
 {
 	ABoxBase* Box = nullptr;
 	if (BoxInfo.BoxType == EBoxType::EBT_Hit)
@@ -117,8 +116,8 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	if (!Box)
 		return;
 	
-	Box->InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
-	Multicast_InitializeBox(Box, BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	Box->InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
+	Multicast_InitializeBox(Box, BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
 	
 }
 
@@ -130,12 +129,12 @@ void UCharacterBoxManager::Multicast_DisableBox_Implementation(ABoxBase* Box)
 	Box->DisableActor();
 }
 
-void UCharacterBoxManager::Multicast_InitializeBox_Implementation(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+void UCharacterBoxManager::Multicast_InitializeBox_Implementation(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	if (!Box)
 		return;
 	
-	Box->InitializeBox(BoxInfo, Character, IndexInInfo, DataAsset);
+	Box->InitializeBox(BoxInfo, Character, IndexInSet, IndexInInfo, DataAsset);
 }
 
 void UCharacterBoxManager::Multicast_DisableBoxCollision_Implementation()

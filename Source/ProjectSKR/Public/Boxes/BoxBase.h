@@ -44,8 +44,11 @@ public:
 
 	FBoxInfo CurrentBoxInfo;
 
+	int BoxSetIndex;
+	int InfoIndex;
+
 	UFUNCTION(BlueprintCallable)
-	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
 
 	UFUNCTION()
 	void OnRep_BoxExtents();

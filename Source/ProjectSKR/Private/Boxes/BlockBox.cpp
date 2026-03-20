@@ -18,9 +18,9 @@ void ABlockBox::DrawDebugBoxes(FColor Color)
 	Super::DrawDebugBoxes(Color);
 }
 
-void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+void ABlockBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInInfo, DataAsset);
+	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
 	BoxCollider->SetCollisionProfileName(FName("BlockBox"));
 	SetActorEnableCollision(true);
 }

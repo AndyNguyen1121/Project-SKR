@@ -59,9 +59,11 @@ void ABoxBase::SetBoxSize_Implementation(FVector Size)
 	OnRep_BoxExtents();
 }
 
-void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
+void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	CurrentBoxInfo = BoxInfo;
+	InfoIndex = IndexInInfo;
+	BoxSetIndex = IndexInSet;
 	FightingCharacterOwner = FightingCharacter;
 	SetActorHiddenInGame(false);
 	SetActorTickEnabled(true);
@@ -127,10 +129,16 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 
 	if (CurrentDataAsset)
 	{
-		if (LastBoneOffset != CurrentBoxInfo.LocalOffset)
+		if (BoxSetIndex < 0 || BoxSetIndex >= CurrentDataAsset->BoxSets.Num())
+		{
+			return;
+		}
+		
+		FBoxInfo DebugBoxInfo = CurrentDataAsset->BoxSets[BoxSetIndex].BoxInfos[InfoIndex];
+		if (LastBoneOffset != DebugBoxInfo.LocalOffset)
 		{
 			FVector AdjustedOffset(FVector::Zero());
-			FVector LocalOffset = CurrentBoxInfo.LocalOffset;
+			FVector LocalOffset = DebugBoxInfo.LocalOffset;
 			if (AdjustedOffset.IsNearlyZero()) 
 			{
 				AdjustedOffset = FVector(0.001f, 0.001f, 0.001f);
@@ -145,9 +153,9 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 			LastBoneOffset = LocalOffset;
 		}
 		
-		if (BoxExtents != CurrentBoxInfo.BoxSize)
+		if (BoxExtents != DebugBoxInfo.BoxSize)
 		{
-			SetBoxSize(CurrentBoxInfo.BoxSize);
+			SetBoxSize(DebugBoxInfo.BoxSize);
 		}
 	}
 

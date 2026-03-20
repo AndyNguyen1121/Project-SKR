@@ -29,6 +29,11 @@ AFightingCharacter::AFightingCharacter()
 }
 
 
+void AFightingCharacter::RegisterSuccessfulHit()
+{
+	StateMachineManager->SetCurrentTransitionStatesSetToIdle();
+	bHitOpponent = true;
+}
 
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
@@ -49,7 +54,6 @@ void AFightingCharacter::BeginPlay()
 	}
 
 	GetWorld()->SpawnActor(Camera);
-	OnTakePointDamage.AddDynamic(this, &AFightingCharacter::DamageFighter);
 }
 
 // Called every frame
@@ -262,29 +266,12 @@ void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActo
 
 void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
 {
-	FVector HitDirection = GetActorLocation() - EnemyActor->GetActorLocation();
-	HitDirection.Z = 0;
-	HitDirection.Normalize();
-	FHitResult Hit;
-	UGameplayStatics::ApplyPointDamage(
-		this,
-		10,
-		HitDirection,
-		Hit,
-		GetOwner()->GetInstigatorController(),
-		EnemyActor->GetOwner(),
-		AttackAttributes.DamageType->StaticClass());
-
-	StunDuration = AttackAttributes.StunDuration;
-}
-
-
-void AFightingCharacter::DamageFighter(AActor* DamagedActor, float Damage,
-                                       AController* InstigatedBy, FVector HitLocation, UPrimitiveComponent* FHitComponent, FName BoneName,
-                                       FVector ShotFromDirection, const UDamageType* DamageType, AActor* DamageCauser)
-{
-	DEBUG_ERR("YESS")
-	StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
+	// TODO: Deal Damage
+	if (AttackAttributes.StunDuration > 0)
+	{
+		StunDuration = AttackAttributes.StunDuration;
+		StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
+	}
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

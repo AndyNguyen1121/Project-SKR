@@ -23,7 +23,7 @@ public:
 	
 	int HitBoxIndex;
 	
-	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
 
 	void EnableHitBoxDamage();
 	

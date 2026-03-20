@@ -17,7 +17,7 @@ public:
 	// Sets default values for this actor's properties
 	AHurtBox();
 	int HurtBoxIndex;
-	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
 
 protected:
 	// Called when the game starts or when spawned

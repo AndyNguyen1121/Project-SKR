@@ -47,8 +47,8 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 	
 	if (FightingCharacter && DataAsset)
 	{
-		// Check if currently doing something
-		if (FightingCharacter->bIsPerformingAction)
+		// Check if currently doing something or attack window open
+		if (FightingCharacter->bIsPerformingAction && !(FightingCharacter->bHitOpponent && FightingCharacter->bAttackCancelWindowActive))
 		{
 			return false;
 		}
@@ -102,6 +102,11 @@ void UCharacterStateMachineManager::SwitchToIdle()
 	}
 }
 
+void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
+{
+	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
+}
+
 void UCharacterStateMachineManager::Multicast_SwitchState_Implementation(UCombatStateDataAsset* NextState)
 {
 	SwitchState(NextState);
@@ -142,10 +147,11 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	{
 		return false;
 	}
+
+	FightingCharacter->bHitOpponent = false;
 	CurrentState->ExitState(this);
 	CurrentState = CombatStateMap[NextState];
 	CurrentState->EnterState(this);
-
 	CurrentDataAsset = NextState;
 	
 	
@@ -154,9 +160,10 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		FightingCharacter->GetBoxManager()->CurrentDataAsset = CharacterDataAsset;
 		if (FightingCharacter->IsLocallyControlled())
 		{
-			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset);
+			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
+			DEBUG_ERR(CharacterDataAsset->GetName())
 		}
 	}
-	
+	CurrentTransitionStatesSet = NextState->TransitionStates;
 	return true;
 }
