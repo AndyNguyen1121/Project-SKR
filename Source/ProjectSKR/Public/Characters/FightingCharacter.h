@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "FightingCharacter.generated.h"
 
+class UBattleUI;
 struct FAttackAttributes;
 class UCharacterBoxManager;
 class UCharacterStateMachineManager;
@@ -29,6 +30,21 @@ public:
 		bool IsPerformingAction = true,
 		bool CanMove = false,
 		bool CanJump = false, bool CanRotate = false);
+	
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterInputManager* GetInputManager();
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterBoxManager* GetBoxManager();
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	UCharacterStateMachineManager* GetStateMachineManager();
+
+	UFUNCTION()
+	float GetHealth();
+
+	UFUNCTION()
+	float GetMaxHealth();
 
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
@@ -41,62 +57,7 @@ public:
 	
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayAnimMontage(UAnimMontage* Montage);
-
-	UPROPERTY(EditAnywhere)
-	UAnimMontage* TestMontage;
-
-	UPROPERTY(EditAnywhere)
-	UInputMappingContext* InputMappingContext;
-
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterInputManager* GetInputManager();
-
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterBoxManager* GetBoxManager();
-
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterStateMachineManager* GetStateMachineManager();
-
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<AFightingGameCamera> Camera;
-
-	// Flags
-	UPROPERTY(VisibleAnywhere)
-	bool bIsPerformingAction;
-	UPROPERTY(VisibleAnywhere)
-	bool bIsPerformingSpecial;
-	UPROPERTY(VisibleAnywhere)
-	bool bCanMove = true;
-	UPROPERTY(VisibleAnywhere, Replicated)
-	bool bCanJump = true;
-	UPROPERTY(VisibleAnywhere, Replicated)
-	bool bCanRotate;
-	UPROPERTY(VisibleAnywhere)
-	bool bHitOpponent;
-	UPROPERTY(VisibleAnywhere)
-	bool bInputWindowActive;
-	UPROPERTY(VisibleAnywhere)
-	bool bIsInvincible;
-	UPROPERTY(VisibleAnywhere)
-	bool bIsBlocking;
-	UPROPERTY(VisibleAnywhere)
-	bool bAttackCancelWindowActive;
 	
-
-	UPROPERTY(Replicated, VisibleAnywhere)
-	float AttackMoveElapsedTime;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	float AttackMoveDuration;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveDesiredDistance;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveDistanceTravelled;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveStartingLocation;
-
-	UPROPERTY()
-	FVector DirToEnemy;
-
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveElapsedTime(float NewElapsedTime);
 
@@ -135,6 +96,61 @@ public:
 
 	void RegisterSuccessfulHit();
 
+public:
+
+	UPROPERTY(EditAnywhere)
+	UAnimMontage* TestMontage;
+
+	UPROPERTY(EditAnywhere)
+	UInputMappingContext* InputMappingContext;
+	
+	UPROPERTY(EditAnywhere)
+	TSubclassOf<AFightingGameCamera> Camera;
+
+	// UI
+	UPROPERTY(BlueprintReadWrite)
+	UBattleUI* BattleUI;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<UUserWidget> PlayerUI;
+
+	// Flags
+	UPROPERTY(VisibleAnywhere)
+	bool bIsPerformingAction;
+	UPROPERTY(VisibleAnywhere)
+	bool bIsPerformingSpecial;
+	UPROPERTY(VisibleAnywhere)
+	bool bCanMove = true;
+	UPROPERTY(VisibleAnywhere, Replicated)
+	bool bCanJump = true;
+	UPROPERTY(VisibleAnywhere, Replicated)
+	bool bCanRotate;
+	UPROPERTY(VisibleAnywhere)
+	bool bHitOpponent;
+	UPROPERTY(VisibleAnywhere)
+	bool bInputWindowActive;
+	UPROPERTY(VisibleAnywhere)
+	bool bIsInvincible;
+	UPROPERTY(VisibleAnywhere)
+	bool bIsBlocking;
+	UPROPERTY(VisibleAnywhere)
+	bool bAttackCancelWindowActive;
+	
+	UPROPERTY(Replicated, VisibleAnywhere)
+	float AttackMoveElapsedTime;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	float AttackMoveDuration;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveDesiredDistance;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveDistanceTravelled;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	FVector AttackMoveStartingLocation;
+	
+	UPROPERTY()
+	FVector DirToEnemy;
+
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
@@ -154,6 +170,24 @@ protected:
 	float TimeSinceLastJumped;
 	
 private:
+	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float Health;
+
+	UPROPERTY(ReplicatedUsing=OnRep_SetMaxHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float MaxHealth = 1000.f; // placeholder
+
+	UFUNCTION()
+	void OnRep_SetHealth(float Value);
+
+	UFUNCTION()
+	void OnRep_SetMaxHealth(float Value);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ApplyDamage(float Damage);
+
+	UFUNCTION(Server, Reliable)
+	void Server_Heal(float HealAmount);
+	
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	float JumpVerticalForce;
 

@@ -3,6 +3,7 @@
 #include "Characters/FightingCharacter.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
+#include "Blueprint/UserWidget.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
@@ -13,6 +14,7 @@
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
+#include "UI/BattleUI.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -40,6 +42,13 @@ void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// Initialize health
+	if (HasAuthority())
+	{
+		Health = MaxHealth;
+	}
+
+	// Setup inputs
 	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
@@ -48,18 +57,29 @@ void AFightingCharacter::BeginPlay()
 		}
 	}
 
+	// Spawn boxes
 	if (HasAuthority())
 	{
 		BoxManager->Server_CreateBoxPools();
 	}
 
+	// Initialize Camera
 	GetWorld()->SpawnActor(Camera);
+
+	// Initialize UI
+	if (IsLocallyControlled() && PlayerUI)
+	{
+		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
+		BattleUI->AddToViewport();
+	}
 }
 
 // Called every frame
 void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// Change physics profile when grounded/not grounded
 	if (GetCharacterMovement() -> IsFalling())
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
@@ -68,11 +88,14 @@ void AFightingCharacter::Tick(float DeltaTime)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
 	}
+
+	// Movement logic
 	HandleMovement();
 	HandleRotation();
 	UpdateDirToEnemy();
 	TimeSinceLastJumped += DeltaTime;
 
+	// Process Fixed Update
 	while (FixedUpdateAccumulator >= FixedUpdateInterval)
 	{
 		FixedUpdate();
@@ -168,6 +191,8 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, AttackMoveDistanceTravelled)
 	DOREPLIFETIME(AFightingCharacter, AttackMoveStartingLocation)
 	DOREPLIFETIME(AFightingCharacter, bCanRotate)
+	DOREPLIFETIME(AFightingCharacter, Health)
+	DOREPLIFETIME(AFightingCharacter, MaxHealth)
 }
 
 
@@ -206,6 +231,26 @@ void AFightingCharacter::HandleRotation()
 	}
 }
 
+void AFightingCharacter::OnRep_SetHealth(float Value)
+{
+	// TODO: update UI
+}
+
+void AFightingCharacter::OnRep_SetMaxHealth(float Value)
+{
+	// TODO: update UI
+}
+
+void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
+{
+	Health = FMath::Max(0, Health - Damage);
+}
+
+void AFightingCharacter::Server_Heal_Implementation(float HealAmount)
+{
+	Health = FMath::Min(Health + HealAmount, MaxHealth);
+}
+
 void AFightingCharacter::HandleStunDuration()
 {
 	if (!HasAuthority())
@@ -223,8 +268,6 @@ void AFightingCharacter::HandleStunDuration()
 	}
 }
 
-
-
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
 	return InputManager;
@@ -238,6 +281,16 @@ UCharacterBoxManager* AFightingCharacter::GetBoxManager()
 UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 {
 	return StateMachineManager;
+}
+
+float AFightingCharacter::GetHealth()
+{
+	return Health;
+}
+
+float AFightingCharacter::GetMaxHealth()
+{
+	return MaxHealth;
 }
 
 void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
@@ -272,6 +325,8 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 		StunDuration = AttackAttributes.StunDuration;
 		StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
 	}
+
+	Server_ApplyDamage(AttackAttributes.Damage);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

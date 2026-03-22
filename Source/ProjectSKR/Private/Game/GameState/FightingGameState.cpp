@@ -6,6 +6,41 @@
 #include "Characters/FightingCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "UI/BattleUI.h"
+
+void AFightingGameState::OnRep_PlayerJoined()
+{
+	HandlePlayerJoined();
+}
+
+void AFightingGameState::HandlePlayerJoined()
+{
+	// get local player
+	AFightingCharacter* LocallyControlledPlayer = nullptr;
+	if (IsValid(Player1) && Player1->IsLocallyControlled())
+	{
+		LocallyControlledPlayer = Player1;
+	}
+	else if (IsValid(Player2) && Player2->IsLocallyControlled())
+	{
+		LocallyControlledPlayer = Player2;
+	}
+
+	if (!IsValid(LocallyControlledPlayer) || !IsValid(LocallyControlledPlayer->BattleUI))
+		return;
+
+	// bind each player to client UI
+	if (IsValid(Player1))
+	{
+		LocallyControlledPlayer->BattleUI->Player1 = Player1;
+	}
+
+	if (IsValid(Player2))
+	{
+		LocallyControlledPlayer->BattleUI->Player2 = Player2;
+	}
+}
+
 
 void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -15,22 +50,20 @@ void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingGameState, Player2)
 }
 
-ACharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
+AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 {
 	if (!Cast<AFightingCharacter>(Player))
 	{
 		DEBUG_ERR("Tried to retrieve enemy but the object calling the function is not a fighting game character.")
 		return nullptr;
 	}
-
-
 	
 	if (Player == Player1)
 	{
-		return Cast<ACharacter>(Player2);
+		return Player2;
 	}
 	else
 	{
-		return Cast<ACharacter>(Player1);
+		return Player1;
 	}
 }

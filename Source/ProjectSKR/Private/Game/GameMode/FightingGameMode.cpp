@@ -23,12 +23,16 @@ void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 
 	if (!FS->Player1)
 	{
-		FS->Player1 = Pawn;
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+			FS->Player1 = FightingCharacter;
 	}
 	else if (!FS->Player2)
 	{
-		FS->Player2 = Pawn;
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+			FS->Player2 = FightingCharacter;
 	}
+
+	FS->HandlePlayerJoined();
 }
 
 
