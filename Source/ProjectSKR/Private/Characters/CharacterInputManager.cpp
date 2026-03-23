@@ -16,9 +16,7 @@
 UCharacterInputManager::UCharacterInputManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	
-	SetIsReplicated(true);
-
+	SetIsReplicatedByDefault(true);
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacter = Character;
