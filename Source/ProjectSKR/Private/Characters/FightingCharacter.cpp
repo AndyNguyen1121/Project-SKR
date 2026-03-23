@@ -262,7 +262,9 @@ void AFightingCharacter::HandleStunDuration()
 
 		if (RecoveryAnimFrames == StunDuration)
 		{
-			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
+			//StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
+			GetMesh()->GetAnimInstance()->Montage_Stop(0.235f);
+			DEBUG_ERR("Stopped")
 		}
 		
 	}
