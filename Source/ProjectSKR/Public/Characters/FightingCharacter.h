@@ -49,14 +49,16 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
 
-	UFUNCTION(Server, Reliable)
-	void Server_HandleJumpInput(int Direction);
+	void HandleJumpInput(int Direction);
 
 	UFUNCTION(Server, Reliable)
 	void Server_PlayAnimMontage(UAnimMontage* Montage);
 	
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayAnimMontage(UAnimMontage* Montage);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_CancelAnimMontage();
 	
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveElapsedTime(float NewElapsedTime);
@@ -72,6 +74,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveStartingLocation(const FVector& NewLocation);
+
+	UFUNCTION(Server, Reliable)
+	void Server_HandleJumpInput(int Direction);
 
 	UFUNCTION(Client, Reliable)
 	void Client_AddActorOffset(const FVector& Delta);
@@ -96,6 +101,8 @@ public:
 
 	void RegisterSuccessfulHit();
 
+	virtual void PossessedBy(AController* NewController) override;
+
 public:
 
 	UPROPERTY(EditAnywhere)
@@ -103,9 +110,13 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
-	
+
+	// Camera
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
+
+	UPROPERTY()
+	AActor * CachedCamera;
 
 	// UI
 	UPROPERTY(BlueprintReadWrite)
@@ -150,8 +161,14 @@ public:
 	UPROPERTY()
 	FVector DirToEnemy;
 
-
 protected:
+	
+	void HandleMovement();
+	
+	void HandleRotation();
+	
+protected:
+	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
@@ -164,18 +181,10 @@ protected:
 	UPROPERTY(EditAnywhere, Instanced)
 	UCharacterStateMachineManager* StateMachineManager;
 	
-	void HandleMovement();
-	void HandleRotation();
-	
 	float TimeSinceLastJumped;
 	
 private:
-	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
-	float Health;
-
-	UPROPERTY(ReplicatedUsing=OnRep_SetMaxHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
-	float MaxHealth = 1000.f; // placeholder
-
+	
 	UFUNCTION()
 	void OnRep_SetHealth(float Value);
 
@@ -187,14 +196,24 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);
+
+	void HandleStunDuration();
+
+	void FixedUpdate();
+
+private:
+	
+	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float Health;
+
+	UPROPERTY(ReplicatedUsing=OnRep_SetMaxHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float MaxHealth = 1000.f; // placeholder
 	
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	float JumpVerticalForce;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	float JumpForwardForce;
-
-	void HandleStunDuration();
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 StunDuration;
@@ -209,5 +228,5 @@ private:
 	
 	float FixedUpdateAccumulator = 0.0f;
 
-	void FixedUpdate();
+	
 };

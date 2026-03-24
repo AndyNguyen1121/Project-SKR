@@ -52,18 +52,23 @@ void UAttackMovement::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequence
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
+		float Alpha = FEasing::ApplyEasing(Easing, Character->AttackMoveElapsedTime / Character->AttackMoveDuration);
+		FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), Character->AttackMoveDesiredDistance, Alpha);
+		
+		MoveDistance -= Character->AttackMoveDistanceTravelled;
 		if (Character->HasAuthority())
 		{
-			float Alpha = FEasing::ApplyEasing(Easing, Character->AttackMoveElapsedTime / Character->AttackMoveDuration);
-			//float Alpha = FMath::Clamp(Character->AttackMoveElapsedTime / Character->AttackMoveDuration,0.f,1.f);
-			FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), Character->AttackMoveDesiredDistance, Alpha);
-			MoveDistance -= Character->AttackMoveDistanceTravelled;
 			Character->AttackMoveDistanceTravelled += MoveDistance;
 			Character->AttackMoveElapsedTime += FrameDeltaTime;
 			FHitResult Hit;
 			Character->GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, Character->GetActorRotation(), true, Hit);
+		}
+
+		if (!Character->HasAuthority())
+		{
 			Character->Client_AddActorOffset(MoveDistance);
 		}
+		
 	}
 }
 

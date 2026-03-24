@@ -25,9 +25,7 @@ AFightingCharacter::AFightingCharacter()
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	SetCanBeDamaged(true);
-
 	bHitOpponent = false;
-	RecoveryAnimFrames = 15;
 }
 
 
@@ -37,11 +35,17 @@ void AFightingCharacter::RegisterSuccessfulHit()
 	bHitOpponent = true;
 }
 
+void AFightingCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+}
+
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
 	// Initialize health
 	if (HasAuthority())
 	{
@@ -64,7 +68,7 @@ void AFightingCharacter::BeginPlay()
 	}
 
 	// Initialize Camera
-	GetWorld()->SpawnActor(Camera);
+	CachedCamera = GetWorld()->SpawnActor(Camera);
 
 	// Initialize UI
 	if (IsLocallyControlled() && PlayerUI)
@@ -137,6 +141,11 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	bHitOpponent = false;
 }
 
+void AFightingCharacter::Multicast_CancelAnimMontage_Implementation()
+{
+	StopAnimMontage();
+}
+
 void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* Montage)
 {
 	if (!IsValid(Montage))
@@ -152,13 +161,18 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	
 }
 
-void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
+void AFightingCharacter::HandleJumpInput(int Direction)
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	FVector LaunchVelocity = GetActorForwardVector() * FMath::Sign(Direction) * JumpForwardForce;
+	FVector LaunchVelocity = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
+
+	if (!HasAuthority())
+	{
+		Server_HandleJumpInput(Direction);
+	}
 }
 
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
@@ -198,6 +212,9 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 
 void AFightingCharacter::HandleMovement()
 {
+	if (!IsLocallyControlled())
+		return;
+	
 	if (InputManager->MoveAmount == 0 || !bCanMove)
 		return;
 
@@ -207,7 +224,7 @@ void AFightingCharacter::HandleMovement()
 	if (IsValid(GetWorld()))
 	{
 		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
-		AddMovementInput(CameraRight, 100 * FMath::Sign(InputManager->RawMovementInput.X));
+		AddMovementInput(CameraRight, 1 * FMath::Sign(InputManager->RawMovementInput.X));
 	}
 }
 
@@ -263,7 +280,7 @@ void AFightingCharacter::HandleStunDuration()
 		if (RecoveryAnimFrames == StunDuration)
 		{
 			//StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
-			GetMesh()->GetAnimInstance()->Montage_Stop(0.235f);
+			Multicast_CancelAnimMontage();
 			DEBUG_ERR("Stopped")
 		}
 		
@@ -298,6 +315,11 @@ float AFightingCharacter::GetMaxHealth()
 void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
 {
 	bCanRotate = CanRotate;
+}
+
+void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
+{
+	HandleJumpInput(Direction);
 }
 
 void AFightingCharacter::UpdateDirToEnemy()

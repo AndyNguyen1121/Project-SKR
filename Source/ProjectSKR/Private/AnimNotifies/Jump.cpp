@@ -16,7 +16,7 @@ void UJump::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animatio
 
 	if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		if (FightingCharacter->IsLocallyControlled())
-			FightingCharacter->Server_HandleJumpInput(FightingCharacter->GetInputManager()->LocalMovementDirection.X);
+		/*if (FightingCharacter->IsLocallyControlled())
+			FightingCharacter->Server_HandleJumpInput(FightingCharacter->GetInputManager()->LocalMovementDirection.X);*/
 	}
 }

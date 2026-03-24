@@ -39,6 +39,8 @@ void UCharacterStateMachineManager::BeginPlay()
 	{
 		DEBUG_ERR(TEXT("Default state is not set."));
 	}
+
+	AddTickPrerequisiteActor(FightingCharacter);
 }
 
 bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset)

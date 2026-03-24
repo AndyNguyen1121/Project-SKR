@@ -24,39 +24,11 @@ public:
 	// Sets default values for this component's properties
 	UCharacterInputManager();
 
-protected:
-	// Called when the game starts
-	virtual void BeginPlay() override;
-
-	void HandleMovementInput();
-	void HandleBlockInput(const FInputActionValue& Value);
-	void HandleLightAttackInput(const FInputActionValue& Value);
-	void HandleHeavyAttackInput(const FInputActionValue& Value);
-	void HandleJumpInput(const FInputActionValue& Value);
-	void HandleDashInput(const FInputActionValue& Value);
-	void HandleGrabInput(const FInputActionValue& Value);
-	void TickInputBuffer();
-	void BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
-	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
-
-	// Input Buffer
-	UPROPERTY(VisibleAnywhere, Replicated)
-	TArray<FBufferedInput> InputBuffer;
-
-	APlayerController* CachedPC;
-	APlayerCameraManager* CachedCamera;
-	APawn* CachedPawn;
-
-	float FixedUpdateInterval = 1.0f / 60.0f; 
-	float FixedUpdateAccumulator = 0.0f;
-	void FixedUpdate();
-
-public:
-	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
-	                           FActorComponentTickFunction* ThisTickFunction) override;
-	
+							   FActorComponentTickFunction* ThisTickFunction) override;
 
+	void FixedUpdate();
+	
 	void SetupInputs(UEnhancedInputComponent* PlayerInput);
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
@@ -65,6 +37,25 @@ public:
 
 	void CleanupExpiredInputs(int MaxFrames);
 	
+	UFUNCTION(Server, Reliable)
+	void SetMoveAmount(float Value);
+
+	UFUNCTION(Server, Reliable)
+	void SetLocalInputDirection(FVector2D Input);
+
+	UFUNCTION(Server, Reliable)
+	void SetRawInput(FVector2D Input);
+
+	UFUNCTION(Server, Reliable)
+	void SetBlockInput(bool IsBlocking);
+
+	UFUNCTION(BlueprintCallable)
+	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
+	
+	// -1 left, 0 none, 1 right
+	int GetCurrentInputDir() const;
+
+public:
 	// Input Actions
 	UPROPERTY(EditAnywhere)
 	UInputAction* LightAttackAction;
@@ -97,11 +88,11 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D RawMovementInput;
 
-	/*UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
-	FVector2D MovementDirection;*/
-
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
+
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	FVector2D ClampedMovementDirection;
 
 	UPROPERTY(VisibleAnywhere)
 	float LeftInputValue;
@@ -115,18 +106,30 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	float MoveAmount;
 
-	UFUNCTION(Server, Reliable)
-	void SetMoveAmount(float Value);
+protected:
+	// Called when the game starts
+	virtual void BeginPlay() override;
 
-	UFUNCTION(Server, Reliable)
-	void SetLocalInputDirection(FVector2D Input);
+	void HandleMovementInput();
+	void HandleBlockInput(const FInputActionValue& Value);
+	void HandleLightAttackInput(const FInputActionValue& Value);
+	void HandleHeavyAttackInput(const FInputActionValue& Value);
+	void HandleJumpInput(const FInputActionValue& Value);
+	void HandleDashInput(const FInputActionValue& Value);
+	void HandleGrabInput(const FInputActionValue& Value);
+	void TickInputBuffer();
+	void BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
+	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
 
-	UFUNCTION(Server, Reliable)
-	void SetRawInput(FVector2D Input);
+protected:
+	// Input Buffer
+	UPROPERTY(VisibleAnywhere, Replicated)
+	TArray<FBufferedInput> InputBuffer;
 
-	UFUNCTION(Server, Reliable)
-	void SetBlockInput(bool IsBlocking);
+	APlayerController* CachedPC;
+	APlayerCameraManager* CachedCamera;
+	APawn* CachedPawn;
 
-	UFUNCTION(BlueprintCallable)
-	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
+	float FixedUpdateInterval = 1.0f / 60.0f; 
+	float FixedUpdateAccumulator = 0.0f;
 };

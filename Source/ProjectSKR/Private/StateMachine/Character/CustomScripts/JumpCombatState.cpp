@@ -17,10 +17,9 @@ void UJumpCombatState::EnterState(UStateMachineManager* StateMachineManager)
 			CombatInformation->bCanJump,
 			CombatInformation->bCanRotate);
 
-		if (FightingCharacter->IsLocallyControlled())
-		{
-			FightingCharacter->Server_HandleJumpInput(FightingCharacter->GetInputManager()->LocalMovementDirection.X);
-		}
+
+		FightingCharacter->HandleJumpInput(FightingCharacter->GetInputManager()->GetCurrentInputDir());
+		
 	}
 }
 

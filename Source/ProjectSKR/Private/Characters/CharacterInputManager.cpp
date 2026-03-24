@@ -49,6 +49,7 @@ void UCharacterInputManager::HandleMovementInput()
 	FVector2D Input(FVector2D::ZeroVector);
 	Input.X = LeftInputValue + RightInputValue;
 	Input.Y = UpInputValue + DownInputValue;
+	RawMovementInput = Input;
 	SetRawInput(Input);
 	
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
@@ -74,6 +75,8 @@ void UCharacterInputManager::HandleMovementInput()
 	{
 		ClampedVertical = -1.0f;
 	}
+
+	ClampedMovementDirection = FVector2D(ClampedHorizontal, ClampedVertical);
 	float CalculatedMoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 	
 
@@ -96,8 +99,10 @@ void UCharacterInputManager::HandleMovementInput()
 	{
 		CalculatedLocalMovementDirection.X = -1.0;
 	}
-
+	
+	LocalMovementDirection = CalculatedLocalMovementDirection;
 	SetLocalInputDirection(CalculatedLocalMovementDirection);
+	CalculatedMoveAmount = CalculatedMoveAmount;
 	SetMoveAmount(CalculatedMoveAmount);
 }
 
@@ -192,6 +197,16 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	{
 		*Value = 0;
 	});
+}
+
+int UCharacterInputManager::GetCurrentInputDir() const
+{
+	if (LocalMovementDirection.IsNearlyZero())
+	{
+		return 0;
+	}
+
+	return (ClampedMovementDirection.X < 0) ? -1 : 1;
 }
 
 
