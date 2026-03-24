@@ -4,8 +4,15 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
 
+namespace EEasingFunc
+{
+	enum Type : int;
+}
+
+class FEasing;
 class UBattleUI;
 struct FAttackAttributes;
 class UCharacterBoxManager;
@@ -29,7 +36,8 @@ public:
 		UAnimMontage* Montage,
 		bool IsPerformingAction = true,
 		bool CanMove = false,
-		bool CanJump = false, bool CanRotate = false);
+		bool CanJump = false,
+		bool CanRotate = false);
 	
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	UCharacterInputManager* GetInputManager();
@@ -49,7 +57,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
 
-	void HandleJumpInput(int Direction);
+	// Jump in Camera Direction
+	void InitiateJump(int Direction);
+
+	// Dash in Camera Direction
+	void InitiateDash(int Direction, float Duration);
 
 	UFUNCTION(Server, Reliable)
 	void Server_PlayAnimMontage(UAnimMontage* Montage);
@@ -99,6 +111,10 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor);
 
+	void HandleAttackMovement();
+
+	void ActivateAttackMovement(float Duration, FVector DesiredDistance, TEnumAsByte<EEasingFunc::Type> Easing = EEasingFunc::Type::Linear);
+
 	void RegisterSuccessfulHit();
 
 	virtual void PossessedBy(AController* NewController) override;
@@ -147,19 +163,10 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackCancelWindowActive;
 	
-	UPROPERTY(Replicated, VisibleAnywhere)
-	float AttackMoveElapsedTime;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	float AttackMoveDuration;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveDesiredDistance;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveDistanceTravelled;
-	UPROPERTY(Replicated, VisibleAnywhere)
-	FVector AttackMoveStartingLocation;
-	
 	UPROPERTY()
 	FVector DirToEnemy;
+
+	
 
 protected:
 	
@@ -182,6 +189,20 @@ protected:
 	UCharacterStateMachineManager* StateMachineManager;
 	
 	float TimeSinceLastJumped;
+
+	// Attack Movement
+	UPROPERTY(Replicated)
+	float AttackMoveElapsedTime;
+	UPROPERTY(Replicated)
+	float AttackMoveDuration;
+	UPROPERTY(Replicated)
+	FVector AttackMoveDesiredDistance;
+	UPROPERTY(Replicated)
+	FVector AttackMoveDistanceTravelled;
+	UPROPERTY(Replicated)
+	FVector AttackMoveStartingLocation;
+	UPROPERTY(Replicated)
+	TEnumAsByte<EEasingFunc::Type> AttackMoveEasing;
 	
 private:
 	
@@ -208,13 +229,20 @@ private:
 
 	UPROPERTY(ReplicatedUsing=OnRep_SetMaxHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
 	float MaxHealth = 1000.f; // placeholder
+
+	// Jump
 	
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess), Category=Movement)
 	float JumpVerticalForce;
 
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess), Category=Movement)
 	float JumpForwardForce;
 
+	// Dash
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess), Category=Movement)
+	float DashDistance;
+
+	// Stun
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 StunDuration;
 
@@ -222,8 +250,10 @@ private:
 	int32 MaxStunFrames;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	
 	int32 RecoveryAnimFrames;
 
+	// Fixed Update
 	float FixedUpdateInterval = 1.0f / 60.0f;
 	
 	float FixedUpdateAccumulator = 0.0f;

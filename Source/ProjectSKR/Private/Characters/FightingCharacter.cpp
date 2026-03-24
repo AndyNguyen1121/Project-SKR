@@ -11,6 +11,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "Misc/Easing.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
@@ -26,19 +28,6 @@ AFightingCharacter::AFightingCharacter()
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	SetCanBeDamaged(true);
 	bHitOpponent = false;
-}
-
-
-void AFightingCharacter::RegisterSuccessfulHit()
-{
-	StateMachineManager->SetCurrentTransitionStatesSetToIdle();
-	bHitOpponent = true;
-}
-
-void AFightingCharacter::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
 
 // Called when the game starts or when spawned
@@ -111,7 +100,66 @@ void AFightingCharacter::Tick(float DeltaTime)
 void AFightingCharacter::FixedUpdate()
 {
 	HandleStunDuration();
+	HandleAttackMovement();
 }
+
+void AFightingCharacter::HandleAttackMovement()
+{
+	if ((AttackMoveElapsedTime / AttackMoveDuration) >= 1)
+	{
+		return;
+	}
+	
+	float Alpha = FEasing::ApplyEasing(AttackMoveEasing, AttackMoveElapsedTime / AttackMoveDuration);
+	FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), AttackMoveDesiredDistance, Alpha);
+		
+	MoveDistance -= AttackMoveDistanceTravelled;
+	if (HasAuthority())
+	{
+		AttackMoveDistanceTravelled += MoveDistance;
+		AttackMoveElapsedTime += GetWorld()->GetDeltaSeconds();
+		FHitResult Hit;
+		GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, GetActorRotation(), true, Hit);
+	}
+	else
+	{
+		Client_AddActorOffset(MoveDistance);
+	}
+}
+
+void AFightingCharacter::ActivateAttackMovement(float Duration, FVector DesiredDistance,
+	TEnumAsByte<EEasingFunc::Type> Easing)
+{
+	if (HasAuthority())
+	{
+		AttackMoveDuration = Duration;
+		AttackMoveElapsedTime = 0;
+		AttackMoveStartingLocation = GetActorLocation();
+		AttackMoveDesiredDistance = DesiredDistance;
+		AttackMoveDistanceTravelled = FVector::Zero();
+	}
+	else 
+	{
+		Server_SetAttackMoveDuration(Duration);
+		Server_SetAttackMoveElapsedTime(0.f);
+		Server_SetAttackMoveStartingLocation(GetActorLocation());
+		Server_SetAttackMoveDesiredDistance(DesiredDistance);
+		Server_SetAttackMoveDistanceTravelled(FVector::Zero());
+	}
+}
+
+void AFightingCharacter::RegisterSuccessfulHit()
+{
+	StateMachineManager->SetCurrentTransitionStatesSetToIdle();
+	bHitOpponent = true;
+}
+
+void AFightingCharacter::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+}
+
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
@@ -161,7 +209,7 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	
 }
 
-void AFightingCharacter::HandleJumpInput(int Direction)
+void AFightingCharacter::InitiateJump(int Direction)
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
@@ -173,6 +221,18 @@ void AFightingCharacter::HandleJumpInput(int Direction)
 	{
 		Server_HandleJumpInput(Direction);
 	}
+}
+
+void AFightingCharacter::InitiateDash(int Direction, float Duration)
+{
+	FVector DesiredDistance = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * DashDistance;
+
+	// If no input, default to actor's forward dir
+	if (Direction == 0)
+	{
+		 DesiredDistance = DirToEnemy * DashDistance;
+	}
+	ActivateAttackMovement(Duration, DesiredDistance);
 }
 
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
@@ -319,7 +379,7 @@ void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
 
 void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
 {
-	HandleJumpInput(Direction);
+	InitiateJump(Direction);
 }
 
 void AFightingCharacter::UpdateDirToEnemy()

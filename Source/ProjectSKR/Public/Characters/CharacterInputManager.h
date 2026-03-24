@@ -53,7 +53,7 @@ public:
 	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
 	
 	// -1 left, 0 none, 1 right
-	int GetCurrentInputDir() const;
+	int GetCameraInputDir() const;
 
 public:
 	// Input Actions

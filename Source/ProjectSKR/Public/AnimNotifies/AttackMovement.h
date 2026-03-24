@@ -27,7 +27,7 @@ public:
 	float MoveZ;
 
 	UPROPERTY(EditAnywhere)
-	TEnumAsByte<EEasingFunc::Type> Easing;
+	TEnumAsByte<EEasingFunc::Type> Easing = EEasingFunc::Linear;
 
 private:
 	virtual void NotifyBegin(USkeletalMeshComponent * MeshComp, UAnimSequenceBase * Animation, float TotalDuration, const FAnimNotifyEventReference& EventReference) override;

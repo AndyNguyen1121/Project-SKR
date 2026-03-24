@@ -199,7 +199,7 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	});
 }
 
-int UCharacterInputManager::GetCurrentInputDir() const
+int UCharacterInputManager::GetCameraInputDir() const
 {
 	if (LocalMovementDirection.IsNearlyZero())
 	{

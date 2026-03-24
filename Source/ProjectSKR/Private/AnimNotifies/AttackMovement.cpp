@@ -27,19 +27,12 @@ void UAttackMovement::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenc
 	{
 		if (Character->IsLocallyControlled())
 		{
-			Character->Server_SetAttackMoveDuration(TotalDuration);
-			Character->Server_SetAttackMoveElapsedTime(0.f);
-
 			FVector DesiredDistance =
 				Character->GetActorForwardVector() * MoveX +
 				Character->GetActorRightVector() * MoveY +
 				Character->GetActorUpVector() * MoveZ;
 
-			Character->Server_SetAttackMoveStartingLocation(Character->GetActorLocation());
-			Character->Server_SetAttackMoveDesiredDistance(DesiredDistance);
-			Character->Server_SetAttackMoveDistanceTravelled(FVector::Zero());
-
-			//DEBUG_ERR("Resetting")
+			Character->ActivateAttackMovement(TotalDuration, DesiredDistance, Easing);
 		}
 	}
 	
@@ -49,27 +42,6 @@ void UAttackMovement::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequence
 	const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyTick(MeshComp, Animation, FrameDeltaTime, EventReference);
-
-	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
-	{
-		float Alpha = FEasing::ApplyEasing(Easing, Character->AttackMoveElapsedTime / Character->AttackMoveDuration);
-		FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), Character->AttackMoveDesiredDistance, Alpha);
-		
-		MoveDistance -= Character->AttackMoveDistanceTravelled;
-		if (Character->HasAuthority())
-		{
-			Character->AttackMoveDistanceTravelled += MoveDistance;
-			Character->AttackMoveElapsedTime += FrameDeltaTime;
-			FHitResult Hit;
-			Character->GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, Character->GetActorRotation(), true, Hit);
-		}
-
-		if (!Character->HasAuthority())
-		{
-			Character->Client_AddActorOffset(MoveDistance);
-		}
-		
-	}
 }
 
 void UAttackMovement::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
