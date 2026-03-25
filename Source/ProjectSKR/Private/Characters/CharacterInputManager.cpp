@@ -139,6 +139,11 @@ void UCharacterInputManager::HandleGrabInput(const FInputActionValue& Value)
 	InputBuffer.Add(FBufferedInput(EInputType::EIT_Grab));
 }
 
+void UCharacterInputManager::HandleSpecialInput(const FInputActionValue& Value)
+{
+	InputBuffer.Add(FBufferedInput(EInputType::EIT_Special));
+}
+
 void UCharacterInputManager::TickInputBuffer()
 {
 	for (FBufferedInput& BufferedInput : InputBuffer)
@@ -253,7 +258,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	PlayerInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleHeavyAttackInput);
 	PlayerInput->BindAction(DashAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleDashInput);
 	PlayerInput->BindAction(GrabAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleGrabInput);
-	//PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, FightingCharacter, &AFightingCharacter::PerformJump);
+	PlayerInput->BindAction(SpecialAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleSpecialInput);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
 }
 

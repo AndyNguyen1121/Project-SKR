@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "InputActionValue.h"
 #include "Components/ActorComponent.h"
 #include "CharacterInputManager.generated.h"
 
@@ -121,6 +122,7 @@ protected:
 	void HandleJumpInput(const FInputActionValue& Value);
 	void HandleDashInput(const FInputActionValue& Value);
 	void HandleGrabInput(const FInputActionValue& Value);
+	void HandleSpecialInput(const FInputActionValue& Value);
 	void TickInputBuffer();
 	void BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
 	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
