@@ -63,7 +63,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		}
 
 		// Check inputs
-		if (!InputManager->CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow))
+		if (!InputManager->CheckInputCriteria(DataAsset))
 		{
 			return false;
 		}

@@ -18,6 +18,15 @@ enum class EInputType : uint8;
 enum class EBoxType : uint8;
 
 USTRUCT()
+struct FMultiBindInput
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	TArray<EInputType> ValidInputs;
+};
+
+USTRUCT()
 struct FAttackAttributes
 {
 	GENERATED_BODY()
@@ -39,8 +48,13 @@ struct FAttackAttributes
 
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	int BlockStunDuration;
-};
 
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float KnockbackDistance;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float KnockBackDuration;
+};
 
 USTRUCT(BlueprintType)
 struct FBoxInfo
@@ -89,8 +103,14 @@ protected:
 	UFightingCharacterDataAsset();
 
 public:
-	UPROPERTY(EditAnywhere, Category=Inputs)
+	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bUseMultiBindInputs == true", EditConditionHides))
+	TArray<FMultiBindInput> RequiredMultiBindInputs; 
+	
+	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bUseMultiBindInputs == false", EditConditionHides))
 	TArray<EInputType> RequiredInputs;
+
+	UPROPERTY(EditAnywhere, Category=Inputs, meta=(ToolTip="Use to allow for different combinations of inputs (i.e. [Block + Up] or [Block + Neutral])"))
+	bool bUseMultiBindInputs;
 
 	UPROPERTY(EditAnywhere, Category=Inputs)
 	int FrameInputWindow;

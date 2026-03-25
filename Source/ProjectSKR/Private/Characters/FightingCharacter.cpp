@@ -411,6 +411,9 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	}
 
 	Server_ApplyDamage(AttackAttributes.Damage);
+
+	FVector KnockBackDir = -DirToEnemy * AttackAttributes.KnockbackDistance;
+	ActivateAttackMovement(AttackAttributes.KnockBackDuration, KnockBackDir);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

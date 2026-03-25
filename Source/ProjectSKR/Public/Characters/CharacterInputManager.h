@@ -7,6 +7,7 @@
 #include "CharacterInputManager.generated.h"
 
 
+class UFightingCharacterDataAsset;
 class FLandedSignature;
 struct FBufferedInput;
 enum class EInputType : uint8;
@@ -48,6 +49,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void SetBlockInput(bool IsBlocking);
+
+	UFUNCTION()
+	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
 	UFUNCTION(BlueprintCallable)
 	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
@@ -91,7 +95,7 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
 
-	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D ClampedMovementDirection;
 
 	UPROPERTY(VisibleAnywhere)

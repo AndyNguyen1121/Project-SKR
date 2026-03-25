@@ -8,6 +8,8 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
 #include "Characters/FightingCharacter.h"
+#include "DataAssets/FightingCharacterDataAsset.h"
+#include "Materials/MaterialExpressionOperator.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "Structs/BufferedInput.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
@@ -276,11 +278,34 @@ void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 	}
 }
 
+bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset)
+{
+	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled() || !DataAsset)
+		return false;
+
+	// Check multiple input combinations
+	if (DataAsset->bUseMultiBindInputs)
+	{
+		bool CombinationFound = false;
+
+		for (FMultiBindInput InputsToSearch : DataAsset->RequiredMultiBindInputs)
+		{
+			if (CheckInputsInBuffer(InputsToSearch.ValidInputs, DataAsset->FrameInputWindow))
+			{
+				CombinationFound = true;
+				break;
+			}
+		}
+
+		return CombinationFound;
+	}
+
+	// else check inputs normally
+	return CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow);
+}
+
 bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
 {
-	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled())
-		return false;
-	
 	int NumInputsToCheck = InputsToSearch.Num();
 
 	if (NumInputsToCheck == 0 || InputBuffer.Num() == 0)
@@ -289,6 +314,21 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	if (InputBuffer.Num() < NumInputsToCheck)
 		return false;
 
+	// Make a copy of InputsToSearch to remove EIT_Neutral from list as needed
+	TArray<EInputType> CopyOfInputsToSearch(InputsToSearch);
+
+	// SPECIAL CASE: Account for neutral input
+	if (InputsToSearch.Contains(EInputType::EIT_Neutral))
+	{
+		if (!ClampedMovementDirection.IsNearlyZero())
+		{
+			return false;
+		}
+		
+		NumInputsToCheck -= 1;
+		CopyOfInputsToSearch.Remove(EInputType::EIT_Neutral);
+	}
+	
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
 		if (i - NumInputsToCheck < 0)
@@ -296,28 +336,32 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 			return false;
 		}
 		
-		TSet<EInputType> InputsToCheck;
+		TSet<EInputType> RangeOfInputsToCheck;
 		for (int j = 0; j < NumInputsToCheck; ++j)
 		{
-			InputsToCheck.Add(InputBuffer[i - j].Input);
-			
-			if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && LocalMovementDirection.IsNearlyZero())
-				return false;
-			
+			RangeOfInputsToCheck.Add(InputBuffer[i - j].Input);
+
+			// ignore expired inputs
 			if (InputBuffer[i - j].FramesElapsed > FramesToCheck)
+				return false;
+
+			// Prevent directional input if the player stopped
+			if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && ClampedMovementDirection.IsNearlyZero())
 				return false;
 		}
 
+		// check if all inputs are there
 		bool bAllFound = true;
-		for (EInputType Input : InputsToSearch)
+		for (EInputType Input : CopyOfInputsToSearch)
 		{
-			if (!InputsToCheck.Contains(Input))
+			if (!RangeOfInputsToCheck.Contains(Input))
 			{
 				bAllFound = false;
 				break;
 			}
 		}
 
+		// SUCCESS: consume inputs if check is successful
 		if (bAllFound)
 		{
 			InputBuffer.RemoveAt(i - NumInputsToCheck + 1, NumInputsToCheck);
