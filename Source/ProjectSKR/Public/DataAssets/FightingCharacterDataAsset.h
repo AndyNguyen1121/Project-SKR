@@ -109,6 +109,9 @@ public:
 	UPROPERTY(EditAnywhere, Category=Inputs, meta=(EditCondition = "bUseMultiBindInputs == false", EditConditionHides))
 	TArray<EInputType> RequiredInputs;
 
+	UPROPERTY(EditAnywhere, Category=Inputs)
+	TArray<EInputType> InputExemptions;
+
 	UPROPERTY(EditAnywhere, Category=Inputs, meta=(ToolTip="Use to allow for different combinations of inputs (i.e. [Block + Up] or [Block + Neutral])"))
 	bool bUseMultiBindInputs;
 
@@ -117,6 +120,9 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category=Criteria)
 	bool bRequireGrounded = true;
+
+	UPROPERTY(EditAnywhere, Category=Criteria)
+	bool bRequireBlocking = false;
 
 	UPROPERTY(EditAnywhere, Category=SetFlags)
 	bool bCanMove;

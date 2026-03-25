@@ -71,6 +71,11 @@ public:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_CancelAnimMontage();
+
+	void CancelAnimMontage();
+
+	UFUNCTION(Server, Reliable)
+	void Server_CancelAnimMontage();
 	
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveElapsedTime(float NewElapsedTime);
@@ -158,7 +163,7 @@ public:
 	bool bInputWindowActive;
 	UPROPERTY(VisibleAnywhere)
 	bool bIsInvincible;
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, Replicated)
 	bool bIsBlocking;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackCancelWindowActive;

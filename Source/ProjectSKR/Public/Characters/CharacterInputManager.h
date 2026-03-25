@@ -54,8 +54,11 @@ public:
 	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
+	UFUNCTION()
+	bool CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck);
+
 	UFUNCTION(BlueprintCallable)
-	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck);
+	bool CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, int FramesToCheck, const UFightingCharacterDataAsset* DataAsset);
 	
 	// -1 left, 0 none, 1 right
 	int GetCameraInputDir() const;
@@ -84,10 +87,6 @@ public:
 	UInputAction* BlockAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* DashAction;
-
-	// Blocking
-	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
-	bool bIsBlocking;
 	
 	// Movement Information
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
@@ -116,7 +115,8 @@ protected:
 	virtual void BeginPlay() override;
 
 	void HandleMovementInput();
-	void HandleBlockInput(const FInputActionValue& Value);
+	void EnableBlock(const FInputActionValue& Value);
+	void DisableBlock(const FInputActionValue& Value);
 	void HandleLightAttackInput(const FInputActionValue& Value);
 	void HandleHeavyAttackInput(const FInputActionValue& Value);
 	void HandleJumpInput(const FInputActionValue& Value);

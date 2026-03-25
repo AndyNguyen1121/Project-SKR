@@ -108,10 +108,22 @@ void UCharacterInputManager::HandleMovementInput()
 	SetMoveAmount(CalculatedMoveAmount);
 }
 
-void UCharacterInputManager::HandleBlockInput(const FInputActionValue& Value)
+void UCharacterInputManager::EnableBlock(const FInputActionValue& Value)
 {
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
+	FightingCharacter->bIsBlocking = true;
 	SetBlockInput(true);
-	InputBuffer.Add(FBufferedInput(EInputType::EIT_Block));
+}
+
+void UCharacterInputManager::DisableBlock(const FInputActionValue& Value)
+{
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
+	FightingCharacter->bIsBlocking = false;
+	SetBlockInput(false);
 }
 
 void UCharacterInputManager::HandleLightAttackInput(const FInputActionValue& Value)
@@ -253,7 +265,8 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	BindVerticalMovementAxisInput(PlayerInput, MoveUpAction, &UpInputValue, EInputType::EIT_Up);
 	BindVerticalMovementAxisInput(PlayerInput, MoveDownAction, &DownInputValue, EInputType::EIT_Down);
 
-	PlayerInput->BindAction(BlockAction, ETriggerEvent::Triggered, this, &UCharacterInputManager::HandleBlockInput);
+	PlayerInput->BindAction(BlockAction, ETriggerEvent::Started, this, &UCharacterInputManager::EnableBlock);
+	PlayerInput->BindAction(BlockAction, ETriggerEvent::Completed, this, &UCharacterInputManager::DisableBlock);
 	PlayerInput->BindAction(LightAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleLightAttackInput);
 	PlayerInput->BindAction(HeavyAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleHeavyAttackInput);
 	PlayerInput->BindAction(DashAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleDashInput);
@@ -268,7 +281,6 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
-	DOREPLIFETIME(UCharacterInputManager, bIsBlocking)
 	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
@@ -288,6 +300,10 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled() || !DataAsset)
 		return false;
 
+	// If input exemption is part of buffer, return false
+	if (CheckInputExemptions(DataAsset->InputExemptions, DataAsset->FrameInputWindow))
+		return false;
+
 	// Check multiple input combinations
 	if (DataAsset->bUseMultiBindInputs)
 	{
@@ -295,7 +311,7 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 
 		for (FMultiBindInput InputsToSearch : DataAsset->RequiredMultiBindInputs)
 		{
-			if (CheckInputsInBuffer(InputsToSearch.ValidInputs, DataAsset->FrameInputWindow))
+			if (CheckInputsInBuffer(InputsToSearch.ValidInputs, DataAsset->FrameInputWindow, DataAsset))
 			{
 				CombinationFound = true;
 				break;
@@ -306,17 +322,39 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 	}
 
 	// else check inputs normally
-	return CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow);
+	return CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow, DataAsset);
 }
 
-bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck)
+bool UCharacterInputManager::CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck)
+{
+	TArray<EInputType> InputsToCheck;
+	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
+	{
+		// ignore expired inputs
+		if (InputBuffer[i].FramesElapsed > FramesToCheck)
+			break;
+		
+		InputsToCheck.Add(InputBuffer[i].Input);
+	}
+
+	for (EInputType Input : Exemptions)
+	{
+		if (InputsToCheck.Contains(Input))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& InputsToSearch, const int FramesToCheck, const UFightingCharacterDataAsset* DataAsset)
 {
 	int NumInputsToCheck = InputsToSearch.Num();
 
-	if (NumInputsToCheck == 0 || InputBuffer.Num() == 0)
-		return false;
+	if (NumInputsToCheck == 0)
+		return true;
 
-	if (InputBuffer.Num() < NumInputsToCheck)
+	if (InputBuffer.Num() < NumInputsToCheck || InputBuffer.Num() == 0)
 		return false;
 
 	// Make a copy of InputsToSearch to remove EIT_Neutral from list as needed
@@ -369,7 +407,6 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		// SUCCESS: consume inputs if check is successful
 		if (bAllFound)
 		{
-			InputBuffer.RemoveAt(i - NumInputsToCheck + 1, NumInputsToCheck);
 			return true;
 		}
 	}
@@ -379,7 +416,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 
 void UCharacterInputManager::SetBlockInput_Implementation(bool IsBlocking)
 {
-	bIsBlocking = IsBlocking;
+	FightingCharacter->bIsBlocking = IsBlocking;
 }
 
 void UCharacterInputManager::SetRawInput_Implementation(FVector2D Input)

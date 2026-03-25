@@ -235,6 +235,23 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	ActivateAttackMovement(Duration, DesiredDistance);
 }
 
+void AFightingCharacter::CancelAnimMontage()
+{
+	if (!HasAuthority())
+	{
+		Server_CancelAnimMontage();
+	}
+	else
+	{
+		Multicast_CancelAnimMontage();
+	}
+}
+
+void AFightingCharacter::Server_CancelAnimMontage_Implementation()
+{
+	Multicast_CancelAnimMontage();
+}
+
 void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Montage)
 {
 	Multicast_PlayAnimMontage(Montage);
@@ -265,6 +282,7 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, AttackMoveDistanceTravelled)
 	DOREPLIFETIME(AFightingCharacter, AttackMoveStartingLocation)
 	DOREPLIFETIME(AFightingCharacter, bCanRotate)
+	DOREPLIFETIME(AFightingCharacter, bIsBlocking)
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
 }
@@ -278,7 +296,7 @@ void AFightingCharacter::HandleMovement()
 	if (InputManager->MoveAmount == 0 || !bCanMove)
 		return;
 
-	if (InputManager->LocalMovementDirection.Y < 0.0f || InputManager->bIsBlocking)
+	if (InputManager->LocalMovementDirection.Y < 0.0f)
 		return;
 
 	if (IsValid(GetWorld()))

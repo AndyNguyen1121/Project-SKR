@@ -67,6 +67,12 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		{
 			return false;
 		}
+
+		// Blocking criteria
+		if (DataAsset->bRequireBlocking != FightingCharacter->bIsBlocking)
+		{
+			return false;
+		}
 		
 	}
 	else
