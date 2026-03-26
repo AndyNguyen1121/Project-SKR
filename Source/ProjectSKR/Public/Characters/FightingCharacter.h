@@ -7,6 +7,8 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
 
+enum class EBlockBoxType : uint8;
+
 namespace EEasingFunc
 {
 	enum Type : int;
@@ -123,6 +125,9 @@ public:
 	void RegisterSuccessfulHit();
 
 	virtual void PossessedBy(AController* NewController) override;
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetBlockState(EBlockBoxType NewBlockState);
 
 public:
 
@@ -262,6 +267,10 @@ private:
 	float FixedUpdateInterval = 1.0f / 60.0f;
 	
 	float FixedUpdateAccumulator = 0.0f;
+
+	// Combat States
+	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
+	EBlockBoxType BlockState;
 
 	
 };

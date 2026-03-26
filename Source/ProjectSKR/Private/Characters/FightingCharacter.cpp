@@ -160,6 +160,11 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
 
+void AFightingCharacter::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)
+{
+	this->BlockState = NewBlockState;
+}
+
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
@@ -285,6 +290,7 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, bIsBlocking)
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
+	DOREPLIFETIME(AFightingCharacter, BlockState)
 }
 
 

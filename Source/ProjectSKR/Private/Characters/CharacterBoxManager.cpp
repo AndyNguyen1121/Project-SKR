@@ -90,6 +90,12 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 		if (Box.BoxType == EBoxType::EBT_Block)
 			SpawnBox(Box, BoxDataAsset, i, CurrentBlockBoxIndex++);
 	}
+
+	if (CurrentBlockBoxIndex == 0)
+	{
+		FightingCharacter->Server_SetBlockState(EBlockBoxType::EBBT_None);
+	}
+	
 }
 
 
@@ -111,6 +117,8 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	{
 		if (!BlockBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = BlockBoxPool[IndexInInfo];
+		
+		FightingCharacter->Server_SetBlockState(BoxInfo.BlockBoxType);
 	}
 
 	if (!Box)

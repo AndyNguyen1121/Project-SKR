@@ -21,6 +21,7 @@ enum class EHitBoxType : uint8
 UENUM(BlueprintType)
 enum class EBlockBoxType : uint8
 {
+	EBBT_None UMETA(DisplayName = "None"),
 	EBBT_High UMETA(DisplayName = "High"),
 	EBBT_Low UMETA(DisplayName = "Low"),
 };
