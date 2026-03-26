@@ -16,20 +16,23 @@ class PROJECTSKR_API ABoxBase : public AActor
 {
 	GENERATED_BODY()
 
-protected:
-	virtual void BeginPlay() override;
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-
-	UPROPERTY(Replicated)
-	FColor DebugColor;
-	virtual void DrawDebugBoxes(FColor Color);
-
 public:
 	ABoxBase();
 	virtual void Tick(float DeltaTime) override;
 
 	UFUNCTION(Server, Reliable)
 	void SetBoxSize(FVector Size);
+	
+	UFUNCTION(BlueprintCallable)
+	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
+
+	UFUNCTION()
+	void OnRep_BoxExtents();
+
+	UFUNCTION()
+	void DisableActor();
+
+public:
 
 	UPROPERTY(EditAnywhere, Instanced)
 	UBoxComponent* BoxCollider;
@@ -45,17 +48,23 @@ public:
 	FBoxInfo CurrentBoxInfo;
 
 	int BoxSetIndex;
+	
 	int InfoIndex;
-
-	UFUNCTION(BlueprintCallable)
-	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);
-
-	UFUNCTION()
-	void OnRep_BoxExtents();
-
-	UFUNCTION()
-	void DisableActor();
 
 	UPROPERTY()
 	AFightingCharacter* FightingCharacterOwner;
+
+protected:
+	
+	virtual void BeginPlay() override;
+	
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	
+	virtual void DrawDebugBoxes(FColor Color);
+
+protected:
+	UPROPERTY(Replicated)
+	FColor DebugColor;
+
+
 };

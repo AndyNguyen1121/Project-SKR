@@ -26,10 +26,6 @@ public:
 	
 	AFightingCharacter* GetFightingCharacter() const;
 	
-	virtual bool SwitchState(UCombatStateDataAsset* NextState) override;
-	
-	virtual bool CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset);
-
 	void SwitchStateWithString(const FName& StateName);
 
 	void SwitchToIdle();
@@ -41,13 +37,19 @@ public:
 	void Multicast_SwitchStateWithString(const FName& StateName);
 
 	void SetCurrentTransitionStatesSetToIdle();
+	
+	virtual bool SwitchState(UCombatStateDataAsset* NextState) override;
+	
+	virtual bool CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset);
 
-	UPROPERTY(EditAnywhere)
-	TArray<UCombatStateDataAsset*> CurrentTransitionStatesSet;
+	void InitializeStates();
+
+	const TArray<UCombatStateDataAsset*>& GetCurrentTransitionStates();
 	
 private:
 	UPROPERTY()
 	AFightingCharacter* FightingCharacter;
 
-	void InitializeStates();
+	UPROPERTY(EditAnywhere)
+	TArray<UCombatStateDataAsset*> CurrentTransitionStatesSet;
 };

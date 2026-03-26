@@ -7,6 +7,7 @@
 #include "FightingGameState.generated.h"
 
 class AFightingCharacter;
+class AFightingGameMode;
 
 /**
  * 
@@ -15,23 +16,37 @@ UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
 	GENERATED_BODY()
+	friend class AFightingGameMode;
 
 public:
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player1;
+	UFUNCTION()
+	AFightingCharacter* GetPlayerOne();
 
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player2;
+	UFUNCTION()
+	AFightingCharacter* GetPlayerTwo();
+
+	AFightingCharacter* GetEnemyPlayer(const APawn* Player);
+
+private:
 	
 	UFUNCTION()
 	void OnRep_PlayerJoined();
 
 	UFUNCTION()
 	void HandlePlayerJoined();
-
-
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+private:
+
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	AFightingCharacter* Player1;
+
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	AFightingCharacter* Player2;
+
 	
-	AFightingCharacter* GetEnemyPlayer(const APawn* Player);
+	
+
+	
 };

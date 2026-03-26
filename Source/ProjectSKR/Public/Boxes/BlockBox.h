@@ -14,15 +14,18 @@ class PROJECTSKR_API ABlockBox : public ABoxBase
 public:
 	// Sets default values for this actor's properties
 	ABlockBox();
-	int BlockBoxIndex;
+	
 	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset) override;
+	
+	virtual void Tick(float DeltaTime) override;
+
+public:
+	int BlockBoxIndex;
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	void DrawDebugBoxes(FColor Color) override;
 
-public:
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+
 };

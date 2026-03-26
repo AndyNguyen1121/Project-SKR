@@ -73,15 +73,7 @@ public:
 	TArray<AHitBox*> AttachedHitBoxes;
 
 private:
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	TSubclassOf<AHitBox> HitBoxBP;
-
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	TSubclassOf<AHurtBox> HurtBoxBP;
-
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	TSubclassOf<ABlockBox> BlockBoxBP;
-
+	
 	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInSet);
 
 	UFUNCTION(Server, Reliable)
@@ -95,6 +87,16 @@ private:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_DisableBox(ABoxBase* Box);
+
+private:
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<AHitBox> HitBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<AHurtBox> HurtBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<ABlockBox> BlockBoxBP;
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;

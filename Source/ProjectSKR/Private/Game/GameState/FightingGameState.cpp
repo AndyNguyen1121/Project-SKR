@@ -8,6 +8,16 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
 
+AFightingCharacter* AFightingGameState::GetPlayerOne()
+{
+	return Player1;
+}
+
+AFightingCharacter* AFightingGameState::GetPlayerTwo()
+{
+	return Player2;
+}
+
 void AFightingGameState::OnRep_PlayerJoined()
 {
 	HandlePlayerJoined();

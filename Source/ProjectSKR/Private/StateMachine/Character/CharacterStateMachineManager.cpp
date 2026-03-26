@@ -144,6 +144,11 @@ void UCharacterStateMachineManager::InitializeStates()
 	}
 }
 
+const TArray<UCombatStateDataAsset*>& UCharacterStateMachineManager::GetCurrentTransitionStates()
+{
+	return CurrentTransitionStatesSet;
+}
+
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 {
 	return FightingCharacter;

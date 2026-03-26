@@ -35,8 +35,6 @@ public:
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-	AFightingCharacter* FightingCharacter;
-
 	void CleanupExpiredInputs(int MaxFrames);
 	
 	UFUNCTION(Server, Reliable)
@@ -64,6 +62,8 @@ public:
 	int GetCameraInputDir() const;
 
 public:
+	AFightingCharacter* FightingCharacter;
+	
 	// Input Actions
 	UPROPERTY(EditAnywhere)
 	UInputAction* LightAttackAction;
@@ -134,8 +134,13 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	TArray<FBufferedInput> InputBuffer;
 
+	UPROPERTY()
 	APlayerController* CachedPC;
+
+	UPROPERTY()
 	APlayerCameraManager* CachedCamera;
+
+	UPROPERTY()
 	APawn* CachedPawn;
 
 	float FixedUpdateInterval = 1.0f / 60.0f; 

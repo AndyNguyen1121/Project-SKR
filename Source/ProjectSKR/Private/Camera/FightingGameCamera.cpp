@@ -5,6 +5,7 @@
 #include "Camera/CameraComponent.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Characters/FightingCharacter.h"
 
 // Sets default values
 AFightingGameCamera::AFightingGameCamera()
@@ -37,8 +38,8 @@ void AFightingGameCamera::Tick(float DeltaTime)
 		AFightingGameState* FS = GetWorld()->GetGameState<AFightingGameState>();
 		if (!FS) return;
 
-		Player1 = FS->Player1;
-		Player2 = FS->Player2;
+		Player1 = FS->GetPlayerOne();
+		Player2 = FS->GetPlayerTwo();
 
 		if (!Player1 || !Player2)
 		{
