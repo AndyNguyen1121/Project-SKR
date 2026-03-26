@@ -218,6 +218,46 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	});
 }
 
+int UCharacterInputManager::FindLastInput(EInputType InputType)
+{
+	for (int32 i = InputBuffer.Num() - 1; i >= 0; --i)
+	{
+		if (InputBuffer[i].Input == InputType)
+		{
+			return i; 
+		}
+	}
+
+	return INDEX_NONE; 
+}
+
+void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemove)
+{
+	int NumInputsToCheck = InputsToRemove.Num();
+	
+	if (InputBuffer.Num() < NumInputsToCheck || NumInputsToCheck < 0)
+		return;
+	
+	for (int32 i = InputBuffer.Num() - 1; i >= 0; --i)
+	{
+		EInputType InputType = InputBuffer[i].Input;
+
+		if (InputType == EInputType::EIT_Back ||
+			InputType == EInputType::EIT_Forward ||
+			InputType == EInputType::EIT_Up ||
+			InputType == EInputType::EIT_Down ||
+			InputType == EInputType::EIT_Neutral)
+		{
+			continue; // keep movement and neutral
+		}
+
+		if (InputsToRemove.Contains(InputType))
+		{
+			InputBuffer.RemoveAt(i);
+		}
+	}
+}
+
 int UCharacterInputManager::GetCameraInputDir() const
 {
 	if (LocalMovementDirection.IsNearlyZero())
@@ -281,7 +321,6 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
-	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
 void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
@@ -354,9 +393,6 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	if (NumInputsToCheck == 0)
 		return true;
 
-	if (InputBuffer.Num() < NumInputsToCheck || InputBuffer.Num() == 0)
-		return false;
-
 	// Make a copy of InputsToSearch to remove EIT_Neutral from list as needed
 	TArray<EInputType> CopyOfInputsToSearch(InputsToSearch);
 
@@ -371,6 +407,9 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		NumInputsToCheck -= 1;
 		CopyOfInputsToSearch.Remove(EInputType::EIT_Neutral);
 	}
+
+	if (InputBuffer.Num() < NumInputsToCheck || InputBuffer.Num() == 0)
+		return false;
 	
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
@@ -407,6 +446,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		// SUCCESS: consume inputs if check is successful
 		if (bAllFound)
 		{
+			ConsumeInput(CopyOfInputsToSearch);
 			return true;
 		}
 	}
