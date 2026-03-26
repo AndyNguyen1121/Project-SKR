@@ -413,7 +413,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		if (i - NumInputsToCheck < 0)
+		if (i < NumInputsToCheck - 1)
 		{
 			return false;
 		}
