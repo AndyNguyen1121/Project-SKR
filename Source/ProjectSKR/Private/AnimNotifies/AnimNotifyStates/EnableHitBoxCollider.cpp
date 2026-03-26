@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AnimNotifies/EnableHitBoxCollider.h"
+#include "AnimNotifies/AnimNotifyStates/EnableHitBoxCollider.h"
 
 #include "Boxes/HitBox.h"
 #include "Characters/CharacterBoxManager.h"

@@ -54,18 +54,23 @@ public:
 
 	UFUNCTION()
 	void DisableAllBoxes();
-
-	UPROPERTY()
-	UFightingCharacterDataAsset* CurrentDataAsset;
 	
 	UFUNCTION()
 	void SetAllHitBoxDamageActive(bool SetActive);
 
-	UPROPERTY(Replicated, VisibleAnywhere)
-	TArray<AHitBox*> AttachedHitBoxes;
-
 	UFUNCTION()
 	TArray<AActor*> RetrieveBoxActors(const EBoxType BoxType);
+
+	UFUNCTION()
+	void ChangeCurrentBoxSetIndex(int NewIndex);
+
+public:
+
+	UPROPERTY()
+	UFightingCharacterDataAsset* CurrentDataAsset;
+	
+	UPROPERTY(Replicated, VisibleAnywhere)
+	TArray<AHitBox*> AttachedHitBoxes;
 
 private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))

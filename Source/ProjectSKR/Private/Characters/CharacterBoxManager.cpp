@@ -219,6 +219,14 @@ TArray<AActor*> UCharacterBoxManager::RetrieveBoxActors(const EBoxType BoxType)
 	return BoxActors;
 }
 
+void UCharacterBoxManager::ChangeCurrentBoxSetIndex(int NewIndex)
+{
+	if (!IsValid(FightingCharacter) || !CurrentDataAsset || !CurrentDataAsset->BoxSets.IsValidIndex(NewIndex))
+		return;
+
+	Server_InitializeBoxes(CurrentDataAsset, NewIndex);
+}
+
 void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 {
 	for (int32 i = 0; i < 10; ++i)

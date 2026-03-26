@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AnimNotifies/AttackMovement.h"
+#include "AnimNotifies/AnimNotifyStates/AttackMovement.h"
 #include "Characters/FightingCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"

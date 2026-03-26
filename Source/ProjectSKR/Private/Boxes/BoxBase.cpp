@@ -16,7 +16,6 @@ ABoxBase::ABoxBase()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	bReplicates = true;
-	SetReplicateMovement(true);
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
 	DebugColor = FColor::Purple;
@@ -28,6 +27,7 @@ ABoxBase::ABoxBase()
 void ABoxBase::BeginPlay()
 {
 	Super::BeginPlay();
+	SetReplicateMovement(true);
 	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
