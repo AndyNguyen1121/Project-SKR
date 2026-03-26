@@ -126,10 +126,12 @@ protected:
 	void TickInputBuffer();
 	void BindVerticalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value, EInputType AxisType);
 	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
+	void ConsumeInput(const TArray<EInputType>& InputsToRemove);
+	int FindLastInput(EInputType InputType);
 
 protected:
 	// Input Buffer
-	UPROPERTY(VisibleAnywhere, Replicated)
+	UPROPERTY(VisibleAnywhere)
 	TArray<FBufferedInput> InputBuffer;
 
 	APlayerController* CachedPC;
