@@ -17,6 +17,12 @@ class PROJECTSKR_API AFightingGameMode : public AGameModeBase
 	GENERATED_BODY()
 
 public:
+	virtual void StartPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
+	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
+private:
+	TArray<AActor*> PlayerStarts;
+	int PlayersJoined;
 	
 };

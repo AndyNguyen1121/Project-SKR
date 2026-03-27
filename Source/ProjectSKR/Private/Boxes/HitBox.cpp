@@ -32,8 +32,8 @@ void AHitBox::Tick(float DeltaTime)
 void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
-	this->Damage = BoxInfo.Damage;
-	this->HitBoxType = BoxInfo.HitBoxType;
+	this->Damage = BoxInfo.AttackAttributes.Damage;
+	this->HitBoxType = BoxInfo.AttackAttributes.HitBoxType;
 	BoxCollider->SetCollisionProfileName(FName("NoCollision"));
 }
 

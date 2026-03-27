@@ -371,6 +371,14 @@ void AFightingCharacter::HandleStunDuration()
 	}
 }
 
+bool AFightingCharacter::CheckIfAttackBlocked(EHitBoxType HitBoxType)
+{
+	return (HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
+		HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
+		HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
+		HitBoxType == EHitBoxType::EHBT_OverHead && BlockState == EBlockBoxType::EBBT_High);
+}
+
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
 	return InputManager;
@@ -427,17 +435,25 @@ void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActo
 
 void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
 {
-	// TODO: Deal Damage
-	if (AttackAttributes.StunDuration > 0)
+	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
+
+	// Handle Stun
+	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.BlockStunDuration : AttackAttributes.StunDuration;
+	if (ModifiedStunDuration > 0)
 	{
-		StunDuration = AttackAttributes.StunDuration;
+		this->StunDuration = ModifiedStunDuration;
 		StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
 	}
 
-	Server_ApplyDamage(AttackAttributes.Damage);
+	// Handle Knockback
+	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.BlockingKnockbackDuration : AttackAttributes.NormalKnockbackDuration;
+	float ModifiedKnockbackDistance =  AttackIsBlocked ? AttackAttributes.BlockingKnockbackDistance : AttackAttributes.NormalKnockbackDistance;
+	FVector KnockBackDir = -DirToEnemy * ModifiedKnockbackDistance;
+	ActivateAttackMovement(ModifiedKnockbackDuration, KnockBackDir);
 
-	FVector KnockBackDir = -DirToEnemy * AttackAttributes.KnockbackDistance;
-	ActivateAttackMovement(AttackAttributes.KnockBackDuration, KnockBackDir);
+	// Handle Damage
+	if (!AttackIsBlocked || (AttackAttributes.bIsSpecial))
+		Server_ApplyDamage(AttackAttributes.Damage);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

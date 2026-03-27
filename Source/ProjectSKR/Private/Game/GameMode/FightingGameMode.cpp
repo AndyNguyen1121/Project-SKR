@@ -5,11 +5,16 @@
 
 #include "Characters/FightingCharacter.h"
 #include "Game/GameState/FightingGameState.h"
+#include "GameFramework/PlayerStart.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
-
+void AFightingGameMode::StartPlay()
+{
+	Super::StartPlay();
+	UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+}
 
 void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
@@ -33,6 +38,16 @@ void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 	}
 
 	FS->HandlePlayerJoined();
+}
+
+AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
+{
+	if (!PlayerStarts.IsValidIndex(PlayersJoined))
+		return Super::ChoosePlayerStart_Implementation(Player);
+
+	return PlayerStarts[PlayersJoined++];
+
+	
 }
 
 

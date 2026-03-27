@@ -7,6 +7,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
 
+enum class EHitBoxType : uint8;
 enum class EBlockBoxType : uint8;
 
 namespace EEasingFunc
@@ -229,6 +230,8 @@ private:
 	void Server_Heal(float HealAmount);
 
 	void HandleStunDuration();
+
+	bool CheckIfAttackBlocked(EHitBoxType HitBoxType);
 
 	void FixedUpdate();
 

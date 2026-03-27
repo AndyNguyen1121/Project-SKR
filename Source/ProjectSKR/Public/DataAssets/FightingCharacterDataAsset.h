@@ -32,7 +32,13 @@ struct FAttackAttributes
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	EHitBoxType HitBoxType;
+	
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	TSubclassOf<UDamageType> DamageType;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	bool bIsSpecial;
 
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
 	float Damage;
@@ -50,10 +56,16 @@ struct FAttackAttributes
 	int BlockStunDuration;
 
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float KnockbackDistance;
+	float NormalKnockbackDistance;
 
 	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float KnockBackDuration;
+	float NormalKnockbackDuration;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float BlockingKnockbackDistance;
+
+	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	float BlockingKnockbackDuration;
 };
 
 USTRUCT(BlueprintType)
@@ -64,14 +76,8 @@ struct FBoxInfo
 	UPROPERTY(EditAnywhere)
 	EBoxType BoxType;
 
-	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
-	EHitBoxType HitBoxType;
-
 	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Block", EditConditionHides))
 	EBlockBoxType BlockBoxType;
-
-	UPROPERTY(EditAnywhere, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
-	float Damage;
 	
 	UPROPERTY(EditAnywhere, Category=AttackInfo, meta=(EditCondition = "BoxType == EBoxType::EBT_Hit", EditConditionHides))
 	FAttackAttributes AttackAttributes;
