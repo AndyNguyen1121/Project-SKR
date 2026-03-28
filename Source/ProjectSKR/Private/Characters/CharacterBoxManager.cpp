@@ -152,6 +152,7 @@ void UCharacterBoxManager::Multicast_DisableBoxCollision_Implementation()
 
 void UCharacterBoxManager::DisableAllBoxes()
 {
+	SetAllHitBoxDamageActive(false);
 	for (auto& HitBox: HitBoxPool)
 	{
 		HitBox->DisableActor();
@@ -175,18 +176,27 @@ void UCharacterBoxManager::DisableAllBoxes()
 void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
 {
 	if (AttachedHitBoxes.IsEmpty())
+	{
+		ActiveHitboxes = 0;
 		return;
+	}
 	
 	for (AHitBox* HitBox : AttachedHitBoxes)
 	{
 		if (SetActive)
 		{
 			HitBox->EnableHitBoxDamage();
+			++ActiveHitboxes;
 		}
 		else
 		{
 			HitBox->DisableHitBoxDamage();
 		}
+	}
+
+	if (!SetActive)
+	{
+		ActiveHitboxes = 0;
 	}
 }
 

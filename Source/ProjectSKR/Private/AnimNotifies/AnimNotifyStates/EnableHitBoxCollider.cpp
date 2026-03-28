@@ -35,8 +35,9 @@ void UEnableHitBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimS
 			{
 				HitBox->Server_ChangeDebugColor(FColor::Red);
 			}
+			DEBUG_LOG("hu")
+			Character->bHitOpponent = false;
 		}
-		
 	}
 	
 }
@@ -45,6 +46,23 @@ void UEnableHitBoxCollider::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSe
 	float FrameDeltaTime, const FAnimNotifyEventReference& EventReference)
 {
 	Super::NotifyTick(MeshComp, Animation, FrameDeltaTime, EventReference);
+
+	if (!IsValid(MeshComp) || !IsValid(MeshComp->GetOwner()))
+		return;
+
+	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
+	{
+		UCharacterBoxManager* BoxManager = Character->GetBoxManager();
+		
+		if (Character->GetBoxManager() && Character->IsLocallyControlled())
+		{
+			if (BoxManager->ActiveHitboxes == 0)
+			{
+				BoxManager->SetAllHitBoxDamageActive(true);
+				
+			}
+		}
+	}
 }
 
 void UEnableHitBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,

@@ -458,6 +458,7 @@ void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActo
 
 void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
 {
+	DEBUG_LOG("Damage processed")
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
 
 	// Handle Stun

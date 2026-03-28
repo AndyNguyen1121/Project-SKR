@@ -72,6 +72,8 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	TArray<AHitBox*> AttachedHitBoxes;
 
+	int ActiveHitboxes;
+
 private:
 	
 	void SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterDataAsset* DataAsset, int IndexInInfo, int IndexInSet);
