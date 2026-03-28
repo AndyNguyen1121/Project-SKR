@@ -27,45 +27,84 @@ struct FMultiBindInput
 };
 
 USTRUCT()
+struct FNormalAttributes
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere)
+	int NormalStunDuration;
+
+	UPROPERTY(EditAnywhere)
+	float NormalKnockbackDistance;
+
+	UPROPERTY(EditAnywhere)
+	float NormalKnockbackDuration;
+};
+
+USTRUCT()
+struct FBlockAttributes
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	int BlockStunDuration;
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	float BlockingKnockbackDistance;
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	float BlockingKnockbackDuration;
+};
+
+USTRUCT()
+struct FAerialAttributes
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	int AerialStunDuration;
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	float AerialKnockbackDistance;
+
+	UPROPERTY(EditAnywhere, Category=Block)
+	float AerialKnockbackDuration;
+};
+
+USTRUCT()
 struct FAttackAttributes
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	EHitBoxType HitBoxType;
 	
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	TSubclassOf<UDamageType> DamageType;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	bool bIsSpecial;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	float Damage;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	int ComboAddition;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
+	UPROPERTY(EditAnywhere)
 	int ComboStarter;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int StunDuration;
+	UPROPERTY(EditAnywhere)
+	float KnockupPower;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	int BlockStunDuration;
+	UPROPERTY(EditAnywhere)
+	FNormalAttributes AttributesAgainstGrounded;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float NormalKnockbackDistance;
+	UPROPERTY(EditAnywhere)
+	FBlockAttributes AttributesAgainstBlocks;
 
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float NormalKnockbackDuration;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float BlockingKnockbackDistance;
-
-	UPROPERTY(EditAnywhere, Category=AttackAttributes)
-	float BlockingKnockbackDuration;
+	UPROPERTY(EditAnywhere)
+	FAerialAttributes AttributesAgainstAerials;
 };
 
 USTRUCT(BlueprintType)

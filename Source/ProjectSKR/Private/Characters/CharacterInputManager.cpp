@@ -260,7 +260,7 @@ void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemo
 
 int UCharacterInputManager::GetCameraInputDir() const
 {
-	if (LocalMovementDirection.IsNearlyZero())
+	if (LocalMovementDirection.X == 0)
 	{
 		return 0;
 	}

@@ -110,6 +110,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
 
+	UFUNCTION(Server, Reliable)
+	void Server_SetMovementMode(EMovementMode MovementMode);
+
 	UFUNCTION()
 	void UpdateDirToEnemy();
 
@@ -228,6 +231,11 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);
+	
+	void Knockup(float KnockUpForce);
+
+	UFUNCTION(Server, Reliable)
+	void Multicast_Knockup(float KnockUpForce);
 
 	void HandleStunDuration();
 

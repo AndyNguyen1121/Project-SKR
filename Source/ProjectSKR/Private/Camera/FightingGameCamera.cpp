@@ -83,9 +83,9 @@ void AFightingGameCamera::Tick(float DeltaTime)
 	float FOVDistance = (FlatBetweenMagnitude * ZoomSpeed) / FMath::Tan(HalfFOV);
 	float TargetDistance = FMath::Clamp(FOVDistance, MinDistance, MaxDistance);
 
-	float ZMidpoint = FMath::Abs(Player1->GetActorLocation().Z - Player2->GetActorLocation().Z);
+	float HighestPlayerHeight = Player1->GetActorLocation().Z > Player2->GetActorLocation().Z ? Player1->GetActorLocation().Z : Player2->GetActorLocation().Z;
 	FVector DesiredPosition = Midpoint - Side * TargetDistance;
-	DesiredPosition.Z += CameraHeight + (ZMidpoint * 0.5f);
+	DesiredPosition.Z += CameraHeight + (HighestPlayerHeight * 0.5f);
 
 	FVector BlendedPosition = UKismetMathLibrary::VInterpTo_Constant(GetActorLocation(), DesiredPosition, GetWorld()->GetDeltaSeconds(), ZoomInBlendAmount);
 	SetActorLocation(BlendedPosition);

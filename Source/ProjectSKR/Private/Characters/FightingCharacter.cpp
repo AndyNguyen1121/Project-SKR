@@ -116,6 +116,7 @@ void AFightingCharacter::HandleAttackMovement()
 	MoveDistance -= AttackMoveDistanceTravelled;
 	if (HasAuthority())
 	{
+		
 		AttackMoveDistanceTravelled += MoveDistance;
 		AttackMoveElapsedTime += GetWorld()->GetDeltaSeconds();
 		FHitResult Hit;
@@ -235,7 +236,7 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	// If no input, default to actor's forward dir
 	if (Direction == 0)
 	{
-		 DesiredDistance = DirToEnemy * DashDistance;
+		DesiredDistance = DirToEnemy * DashDistance;
 	}
 	ActivateAttackMovement(Duration, DesiredDistance);
 }
@@ -323,7 +324,7 @@ void AFightingCharacter::HandleRotation()
 		{
 			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
 
-			if (Enemy->GetCharacterMovement()->IsFalling() || GetCharacterMovement()->IsFalling())
+			if (GetCharacterMovement()->IsFalling())
 			{
 				return;
 			}
@@ -350,6 +351,23 @@ void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)
 {
 	Health = FMath::Min(Health + HealAmount, MaxHealth);
+}
+
+void AFightingCharacter::Knockup(float KnockUpForce)
+{
+	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
+	LaunchCharacter(LaunchVelocity, false, true);
+
+	if (HasAuthority() && !IsLocallyControlled())
+	{
+		Multicast_Knockup(KnockUpForce);
+	}
+}
+
+void AFightingCharacter::Multicast_Knockup_Implementation(float KnockUpForce)
+{
+	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
+	LaunchCharacter(LaunchVelocity, false, true);
 }
 
 void AFightingCharacter::HandleStunDuration()
@@ -414,6 +432,11 @@ void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
 	InitiateJump(Direction);
 }
 
+void AFightingCharacter::Server_SetMovementMode_Implementation(EMovementMode MovementMode)
+{
+	GetCharacterMovement()->SetMovementMode(MovementMode);
+}
+
 void AFightingCharacter::UpdateDirToEnemy()
 {
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
@@ -438,7 +461,7 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
 
 	// Handle Stun
-	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.BlockStunDuration : AttackAttributes.StunDuration;
+	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockStunDuration : AttackAttributes.AttributesAgainstGrounded.NormalStunDuration;
 	if (ModifiedStunDuration > 0)
 	{
 		this->StunDuration = ModifiedStunDuration;
@@ -446,14 +469,18 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	}
 
 	// Handle Knockback
-	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.BlockingKnockbackDuration : AttackAttributes.NormalKnockbackDuration;
-	float ModifiedKnockbackDistance =  AttackIsBlocked ? AttackAttributes.BlockingKnockbackDistance : AttackAttributes.NormalKnockbackDistance;
+	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
+	float ModifiedKnockbackDistance =  AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDistance : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDistance;
 	FVector KnockBackDir = -DirToEnemy * ModifiedKnockbackDistance;
 	ActivateAttackMovement(ModifiedKnockbackDuration, KnockBackDir);
 
 	// Handle Damage
 	if (!AttackIsBlocked || (AttackAttributes.bIsSpecial))
 		Server_ApplyDamage(AttackAttributes.Damage);
+
+	// Handle Knockup
+	if (AttackAttributes.KnockupPower > 0)	
+		Knockup(AttackAttributes.KnockupPower);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)
