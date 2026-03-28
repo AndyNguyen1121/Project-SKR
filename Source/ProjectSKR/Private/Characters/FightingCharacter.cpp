@@ -323,7 +323,7 @@ void AFightingCharacter::HandleRotation()
 		{
 			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
 
-			if (Enemy->GetCharacterMovement()->IsFalling() || GetCharacterMovement()->IsFalling())
+			if (GetCharacterMovement()->IsFalling())
 			{
 				return;
 			}
