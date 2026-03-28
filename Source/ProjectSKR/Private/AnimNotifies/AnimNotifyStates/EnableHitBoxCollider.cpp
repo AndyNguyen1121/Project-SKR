@@ -35,8 +35,6 @@ void UEnableHitBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimS
 			{
 				HitBox->Server_ChangeDebugColor(FColor::Red);
 			}
-			DEBUG_LOG("hu")
-			Character->bHitOpponent = false;
 		}
 	}
 	
