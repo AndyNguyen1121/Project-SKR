@@ -17,6 +17,7 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "UI/BattleUI.h"
+#include "Misc/EnumClassFlags.h"
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -383,7 +384,6 @@ void AFightingCharacter::HandleStunDuration()
 		{
 			//StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
 			Multicast_CancelAnimMontage();
-			DEBUG_ERR("Stopped")
 		}
 		
 	}
@@ -394,7 +394,12 @@ bool AFightingCharacter::CheckIfAttackBlocked(EHitBoxType HitBoxType)
 	return (HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
 		HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
 		HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
-		HitBoxType == EHitBoxType::EHBT_OverHead && BlockState == EBlockBoxType::EBBT_High);
+		HitBoxType == EHitBoxType::EHBT_Overhead && BlockState == EBlockBoxType::EBBT_High);
+}
+
+bool AFightingCharacter::HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute)
+{
+	return (FlagList & static_cast<int32>(SpecialAttribute)) != 0;
 }
 
 UCharacterInputManager* AFightingCharacter::GetInputManager()
@@ -476,12 +481,15 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	ActivateAttackMovement(ModifiedKnockbackDuration, KnockBackDir);
 
 	// Handle Damage
-	if (!AttackIsBlocked || (AttackAttributes.bIsSpecial))
+	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
+	{
 		Server_ApplyDamage(AttackAttributes.Damage);
+	}
+		
 
 	// Handle Knockup
-	if (AttackAttributes.KnockupPower > 0)	
-		Knockup(AttackAttributes.KnockupPower);
+	if (AttackAttributes.AttributesAgainstGrounded.NormalKnockUp > 0)	
+		Knockup(AttackAttributes.AttributesAgainstGrounded.NormalKnockUp);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

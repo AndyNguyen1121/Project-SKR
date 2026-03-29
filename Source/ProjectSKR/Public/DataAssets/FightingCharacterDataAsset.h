@@ -32,12 +32,15 @@ struct FNormalAttributes
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere)
+	float NormalKnockUp;
+
+	UPROPERTY(EditAnywhere)
 	int NormalStunDuration;
 
 	UPROPERTY(EditAnywhere)
 	float NormalKnockbackDistance;
 
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, meta=(Units="s"))
 	float NormalKnockbackDuration;
 };
 
@@ -46,13 +49,16 @@ struct FBlockAttributes
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere)
+	float BlockKnockUp;
+
 	UPROPERTY(EditAnywhere, Category=Block)
 	int BlockStunDuration;
 
 	UPROPERTY(EditAnywhere, Category=Block)
 	float BlockingKnockbackDistance;
 
-	UPROPERTY(EditAnywhere, Category=Block)
+	UPROPERTY(EditAnywhere, Category=Block, meta=(Units="s"))
 	float BlockingKnockbackDuration;
 };
 
@@ -61,17 +67,20 @@ struct FAerialAttributes
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere)
+	float AerialKnockUp;
+
 	UPROPERTY(EditAnywhere, Category=Block)
 	int AerialStunDuration;
 
 	UPROPERTY(EditAnywhere, Category=Block)
 	float AerialKnockbackDistance;
 
-	UPROPERTY(EditAnywhere, Category=Block)
+	UPROPERTY(EditAnywhere, Category=Block, meta=(Units="s"))
 	float AerialKnockbackDuration;
 };
 
-USTRUCT()
+USTRUCT(BlueprintType)
 struct FAttackAttributes
 {
 	GENERATED_BODY()
@@ -82,8 +91,8 @@ struct FAttackAttributes
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<UDamageType> DamageType;
 
-	UPROPERTY(EditAnywhere)
-	bool bIsSpecial;
+	UPROPERTY(EditAnywhere, meta=(Bitmask, BitmaskEnum = ESpecialAttributes))
+	int32 Attributes;
 
 	UPROPERTY(EditAnywhere)
 	float Damage;
@@ -93,9 +102,6 @@ struct FAttackAttributes
 
 	UPROPERTY(EditAnywhere)
 	int ComboStarter;
-
-	UPROPERTY(EditAnywhere)
-	float KnockupPower;
 
 	UPROPERTY(EditAnywhere)
 	FNormalAttributes AttributesAgainstGrounded;

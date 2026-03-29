@@ -7,6 +7,7 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
 
+enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
 enum class EBlockBoxType : uint8;
 
@@ -240,6 +241,8 @@ private:
 	void HandleStunDuration();
 
 	bool CheckIfAttackBlocked(EHitBoxType HitBoxType);
+
+	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
 
 	void FixedUpdate();
 

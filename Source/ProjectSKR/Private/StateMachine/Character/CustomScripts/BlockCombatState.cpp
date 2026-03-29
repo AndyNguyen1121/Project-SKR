@@ -37,11 +37,11 @@ void UBlockCombatState::UpdateState(UStateMachineManager* StateMachineManager)
 		}
 	}
 	
-	if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->bIsBlocking)
+	/*if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->bIsBlocking)
 	{
 		DEBUG_LOG("Unblocking")
 		CombatStateMachine->SwitchToIdle();
-	}
+	}*/
 }
 
 void UBlockCombatState::ExitState(UStateMachineManager* StateMachineManager)

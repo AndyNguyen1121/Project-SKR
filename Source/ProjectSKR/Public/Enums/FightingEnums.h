@@ -15,7 +15,7 @@ enum class EHitBoxType : uint8
 {
 	EHBT_High UMETA(DisplayName = "High"),
 	EHBT_Low UMETA(DisplayName = "Low"),
-	EHBT_OverHead UMETA(DisplayName = "Overhead")
+	EHBT_Overhead UMETA(DisplayName = "Overhead")
 };
 
 UENUM(BlueprintType)
@@ -41,3 +41,14 @@ enum class EBlockState : uint8
 	EBS_High UMETA(DisplayName = "High"),
 	EBS_Low UMETA(DisplayName = "Low")
 };
+
+UENUM(BlueprintType, meta=(Bitflags, UseEnumValuesAsMaskValuesInEditor = "true"))
+enum class ESpecialAttributes : uint8
+{
+	ESA_None = 0 UMETA(Hidden),
+	ESA_Special = 1 << 0 UMETA(DisplayName = "Special"), 
+	ESA_OTG = 1 << 1 UMETA(DisplayName = "OTG"), 
+	ESA_Sweep = 1 << 2 UMETA(DisplayName = "Sweep"),  
+	ESA_Launcher = 1 << 3 UMETA(DisplayName = "Launcher"), 
+};
+ENUM_CLASS_FLAGS(ESpecialAttributes);
