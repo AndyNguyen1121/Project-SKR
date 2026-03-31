@@ -8,7 +8,7 @@
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
 
-void UBlockCombatState::EnterState(UStateMachineManager* StateMachineManager)
+void UBlockCombatState::EnterState()
 {
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
@@ -21,11 +21,15 @@ void UBlockCombatState::EnterState(UStateMachineManager* StateMachineManager)
 	}
 }
 
-void UBlockCombatState::UpdateState(UStateMachineManager* StateMachineManager)
+void UBlockCombatState::UpdateState()
 {
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
 	if (CombatStateMachine)
 	{
-		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)
+		TArray<UCombatStateDataAsset*> TransitionStates = CombatStateMachine->GetCurrentTransitionStates();
+		for (UCombatStateDataAsset* TransitionState : TransitionStates)
 		{
 			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
 			{
@@ -37,14 +41,13 @@ void UBlockCombatState::UpdateState(UStateMachineManager* StateMachineManager)
 		}
 	}
 	
-	/*if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->bIsBlocking)
+	if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->bIsBlocking)
 	{
-		DEBUG_LOG("Unblocking")
 		CombatStateMachine->SwitchToIdle();
-	}*/
+	}
 }
 
-void UBlockCombatState::ExitState(UStateMachineManager* StateMachineManager)
+void UBlockCombatState::ExitState()
 {
 	FightingCharacter->CancelAnimMontage();
 }

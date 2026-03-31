@@ -21,7 +21,7 @@ public:
 	virtual void Tick(float DeltaTime) override;
 
 	UFUNCTION(Server, Reliable)
-	void SetBoxSize(FVector Size);
+	void Server_SetBoxSize(FVector Size);
 	
 	UFUNCTION(BlueprintCallable)
 	virtual void InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset);

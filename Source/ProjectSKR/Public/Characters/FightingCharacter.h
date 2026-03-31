@@ -157,7 +157,7 @@ public:
 	TSubclassOf<UUserWidget> PlayerUI;
 
 	// Flags
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	bool bIsPerformingAction;
 	UPROPERTY(VisibleAnywhere)
 	bool bIsPerformingSpecial;

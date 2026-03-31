@@ -14,6 +14,7 @@ AFightingGameCamera::AFightingGameCamera()
 	PrimaryActorTick.bCanEverTick = true;
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	SetRootComponent(Camera);
 }
 
 // Called when the game starts or when spawned

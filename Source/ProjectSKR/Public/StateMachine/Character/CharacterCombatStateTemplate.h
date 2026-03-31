@@ -16,8 +16,8 @@ class PROJECTSKR_API UCharacterCombatStateTemplate : public UCharacterCombatBase
 {
 	GENERATED_BODY()
 public:
-	virtual void EnterState(UStateMachineManager* StateMachineManager) override;
-	virtual void UpdateState(UStateMachineManager* StateMachineManager) override;
-	virtual void ExitState(UStateMachineManager* StateMachineManager) override;
+	virtual void EnterState() override;
+	virtual void UpdateState() override;
+	virtual void ExitState() override;
 	
 };

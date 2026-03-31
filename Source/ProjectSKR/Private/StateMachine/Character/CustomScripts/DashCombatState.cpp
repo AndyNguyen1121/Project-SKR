@@ -7,7 +7,7 @@
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
 
-void UDashCombatState::EnterState(UStateMachineManager* StateMachineManager)
+void UDashCombatState::EnterState()
 {
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
@@ -23,11 +23,15 @@ void UDashCombatState::EnterState(UStateMachineManager* StateMachineManager)
 	}
 }
 
-void UDashCombatState::UpdateState(UStateMachineManager* StateMachineManager)
+void UDashCombatState::UpdateState()
 {
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
 	if (CombatStateMachine)
 	{
-		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)
+		TArray<UCombatStateDataAsset*> TransitionStates = CombatStateMachine->GetCurrentTransitionStates();
+		for (UCombatStateDataAsset* TransitionState : TransitionStates)
 		{
 			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
 			{
@@ -40,7 +44,7 @@ void UDashCombatState::UpdateState(UStateMachineManager* StateMachineManager)
 	}
 }
 
-void UDashCombatState::ExitState(UStateMachineManager* StateMachineManager)
+void UDashCombatState::ExitState()
 {
 	
 }

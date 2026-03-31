@@ -52,7 +52,7 @@ void UCharacterInputManager::HandleMovementInput()
 	Input.X = LeftInputValue + RightInputValue;
 	Input.Y = UpInputValue + DownInputValue;
 	RawMovementInput = Input;
-	SetRawInput(Input);
+	Server_SetRawInput(Input);
 	
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	FVector2D NormalizedMovementInput = RawMovementInput.GetSafeNormal();
@@ -77,11 +77,12 @@ void UCharacterInputManager::HandleMovementInput()
 	{
 		ClampedVertical = -1.0f;
 	}
-
-	ClampedMovementDirection = FVector2D(ClampedHorizontal, ClampedVertical);
+	FVector2D CalculatedClampedDirection(ClampedHorizontal, ClampedVertical);
+	ClampedMovementDirection = CalculatedClampedDirection;
+	Server_SetClampedMovementDirection(CalculatedClampedDirection);
+	
 	float CalculatedMoveAmount = FMath::Clamp(FMath::Abs(ClampedHorizontal), 0, 1);
 	
-
 	// Get local direction
 	FVector WorldDirection = Camera->GetActorRightVector() * RawMovementInput.X;
 	WorldDirection += FVector::UpVector * RawMovementInput.Y;
@@ -103,9 +104,8 @@ void UCharacterInputManager::HandleMovementInput()
 	}
 	
 	LocalMovementDirection = CalculatedLocalMovementDirection;
-	SetLocalInputDirection(CalculatedLocalMovementDirection);
-	CalculatedMoveAmount = CalculatedMoveAmount;
-	SetMoveAmount(CalculatedMoveAmount);
+	Server_SetLocalInputDirection(CalculatedLocalMovementDirection);
+	Server_SetMoveAmount(CalculatedMoveAmount);
 }
 
 void UCharacterInputManager::EnableBlock(const FInputActionValue& Value)
@@ -114,7 +114,7 @@ void UCharacterInputManager::EnableBlock(const FInputActionValue& Value)
 		return;
 	
 	FightingCharacter->bIsBlocking = true;
-	SetBlockInput(true);
+	Server_SetBlockInput(true);
 }
 
 void UCharacterInputManager::DisableBlock(const FInputActionValue& Value)
@@ -123,7 +123,7 @@ void UCharacterInputManager::DisableBlock(const FInputActionValue& Value)
 		return;
 	
 	FightingCharacter->bIsBlocking = false;
-	SetBlockInput(false);
+	Server_SetBlockInput(false);
 }
 
 void UCharacterInputManager::HandleLightAttackInput(const FInputActionValue& Value)
@@ -296,7 +296,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	PlayerInput->BindActionInstanceLambda(BlockAction, ETriggerEvent::Completed,
 	[this](const FInputActionInstance& Instance)
 	{
-		SetBlockInput(false);
+		Server_SetBlockInput(false);
 	});
 	
 	APlayerCameraManager* Camera = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
@@ -321,6 +321,7 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
+	DOREPLIFETIME(UCharacterInputManager, ClampedMovementDirection)
 }
 
 void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
@@ -332,6 +333,11 @@ void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 			InputBuffer.RemoveAt(i);
 		}
 	}
+}
+
+void UCharacterInputManager::Server_SetClampedMovementDirection_Implementation(FVector2D Direction)
+{
+	ClampedMovementDirection = Direction;
 }
 
 bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset)
@@ -454,23 +460,31 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	return false;
 }
 
-void UCharacterInputManager::SetBlockInput_Implementation(bool IsBlocking)
+void UCharacterInputManager::Server_SetBlockInput_Implementation(bool IsBlocking)
 {
 	FightingCharacter->bIsBlocking = IsBlocking;
 }
 
-void UCharacterInputManager::SetRawInput_Implementation(FVector2D Input)
+void UCharacterInputManager::Server_SetRawInput_Implementation(FVector2D Input)
 {
 	RawMovementInput = Input;
 }
 
-void UCharacterInputManager::SetMoveAmount_Implementation(float Value)
+void UCharacterInputManager::Server_SetMoveAmount_Implementation(float Value)
 {
 	MoveAmount = Value;
 }
 
-void UCharacterInputManager::SetLocalInputDirection_Implementation(FVector2D Input)
+void UCharacterInputManager::Server_SetLocalInputDirection_Implementation(FVector2D Input)
 {
 	LocalMovementDirection = Input;
 }
 
+
+void UCharacterInputManager::DebugAttack()
+{
+#if !UE_BUILD_SHIPPING
+	const FInputActionValue Value;
+	HandleLightAttackInput(Value);
+#endif
+}

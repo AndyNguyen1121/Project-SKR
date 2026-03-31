@@ -53,7 +53,7 @@ void ABoxBase::Tick(float DeltaTime)
 }
 
 
-void ABoxBase::SetBoxSize_Implementation(FVector Size)
+void ABoxBase::Server_SetBoxSize_Implementation(FVector Size)
 {
 	BoxExtents = Size;
 	OnRep_BoxExtents();
@@ -73,7 +73,8 @@ void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 	
 	CurrentDataAsset = DataAsset;
 	// Set Location and Size
-	SetBoxSize(BoxInfo.BoxSize);
+	if (FightingCharacter->HasAuthority())
+		Server_SetBoxSize(BoxInfo.BoxSize);
 
 	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
 	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
@@ -153,9 +154,9 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 			LastBoneOffset = LocalOffset;
 		}
 		
-		if (BoxExtents != DebugBoxInfo.BoxSize)
+		if (BoxExtents != DebugBoxInfo.BoxSize && FightingCharacterOwner->HasAuthority())
 		{
-			SetBoxSize(DebugBoxInfo.BoxSize);
+			Server_SetBoxSize(DebugBoxInfo.BoxSize);
 		}
 	}
 

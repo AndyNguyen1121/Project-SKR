@@ -38,7 +38,7 @@ void UStateMachineManager::TickComponent(float DeltaTime, ELevelTick TickType, F
 
 	if (CurrentState)
 	{
-		CurrentState->UpdateState(this);
+		CurrentState->UpdateState();
 	}
 }
 

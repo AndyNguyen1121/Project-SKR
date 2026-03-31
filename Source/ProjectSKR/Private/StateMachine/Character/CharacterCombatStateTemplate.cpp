@@ -9,7 +9,7 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 
-void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachineManager)
+void UCharacterCombatStateTemplate::EnterState()
 {
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
@@ -22,14 +22,15 @@ void UCharacterCombatStateTemplate::EnterState(UStateMachineManager* StateMachin
 	}
 }
 
-void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachineManager)
+void UCharacterCombatStateTemplate::UpdateState()
 {
 	if (!FightingCharacter->IsLocallyControlled())
 		return;
 	
 	if (CombatStateMachine)
 	{
-		for (UCombatStateDataAsset* TransitionState : CombatStateMachine->GetCurrentTransitionStates())
+		TArray<UCombatStateDataAsset*> TransitionStates = CombatStateMachine->GetCurrentTransitionStates();
+		for (UCombatStateDataAsset* TransitionState : TransitionStates)
 		{
 			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
 			{
@@ -43,7 +44,7 @@ void UCharacterCombatStateTemplate::UpdateState(UStateMachineManager* StateMachi
 	
 }
 
-void UCharacterCombatStateTemplate::ExitState(UStateMachineManager* StateMachineManager)
+void UCharacterCombatStateTemplate::ExitState()
 {
 	if (CombatStateMachine)
 		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->SetAllHitBoxDamageActive(false);

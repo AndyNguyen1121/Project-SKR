@@ -20,7 +20,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Combat")
 	UCombatStateDataAsset* StateInformation;
 	
-	virtual void EnterState(UStateMachineManager* StateMachineManager) PURE_VIRTUAL(UCombatBaseState::EnterState, );
-	virtual void UpdateState(UStateMachineManager* StateMachineManager) PURE_VIRTUAL(UCombatBaseState::UpdateState, );
-	virtual void ExitState(UStateMachineManager* StateMachineManager) PURE_VIRTUAL(UCombatBaseState::ExitState, );
+	virtual void EnterState() PURE_VIRTUAL(UCombatBaseState::EnterState, );
+	virtual void UpdateState() PURE_VIRTUAL(UCombatBaseState::UpdateState, );
+	virtual void ExitState() PURE_VIRTUAL(UCombatBaseState::ExitState, );
 };

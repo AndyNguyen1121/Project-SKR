@@ -5,7 +5,7 @@
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
 
-void UJumpCombatState::EnterState(UStateMachineManager* StateMachineManager)
+void UJumpCombatState::EnterState()
 {
 
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
@@ -23,11 +23,15 @@ void UJumpCombatState::EnterState(UStateMachineManager* StateMachineManager)
 	}
 }
 
-void UJumpCombatState::UpdateState(UStateMachineManager* StateMachineManager)
+void UJumpCombatState::UpdateState()
 {
+	if (!FightingCharacter->IsLocallyControlled())
+		return;
+	
 	if (CombatStateMachine)
 	{
-		for (UCombatStateDataAsset* TransitionState : StateInformation->TransitionStates)
+		TArray<UCombatStateDataAsset*> TransitionStates = CombatStateMachine->GetCurrentTransitionStates();
+		for (UCombatStateDataAsset* TransitionState : TransitionStates)
 		{
 			if (UFightingCharacterDataAsset* CombatState = Cast<UFightingCharacterDataAsset>(TransitionState))
 			{
@@ -40,7 +44,7 @@ void UJumpCombatState::UpdateState(UStateMachineManager* StateMachineManager)
 	}
 }
 
-void UJumpCombatState::ExitState(UStateMachineManager* StateMachineManager)
+void UJumpCombatState::ExitState()
 {
 	
 }

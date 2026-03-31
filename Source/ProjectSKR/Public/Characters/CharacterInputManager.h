@@ -38,16 +38,19 @@ public:
 	void CleanupExpiredInputs(int MaxFrames);
 	
 	UFUNCTION(Server, Reliable)
-	void SetMoveAmount(float Value);
+	void Server_SetMoveAmount(float Value);
 
 	UFUNCTION(Server, Reliable)
-	void SetLocalInputDirection(FVector2D Input);
+	void Server_SetLocalInputDirection(FVector2D Input);
 
 	UFUNCTION(Server, Reliable)
-	void SetRawInput(FVector2D Input);
+	void Server_SetRawInput(FVector2D Input);
 
 	UFUNCTION(Server, Reliable)
-	void SetBlockInput(bool IsBlocking);
+	void Server_SetBlockInput(bool IsBlocking);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetClampedMovementDirection(FVector2D Direction);
 
 	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
@@ -61,6 +64,8 @@ public:
 	// -1 left, 0 none, 1 right
 	int GetCameraInputDir() const;
 
+	UFUNCTION(BlueprintCallable)
+	void DebugAttack();
 public:
 	AFightingCharacter* FightingCharacter;
 	
@@ -95,7 +100,7 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D LocalMovementDirection;
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
+	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	FVector2D ClampedMovementDirection;
 
 	UPROPERTY(VisibleAnywhere)
@@ -109,6 +114,8 @@ public:
 
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
 	float MoveAmount;
+
+	
 
 protected:
 	// Called when the game starts

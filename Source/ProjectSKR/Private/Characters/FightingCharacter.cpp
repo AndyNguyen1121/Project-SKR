@@ -175,7 +175,6 @@ void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerfo
 		DEBUG_ERR("Invalid Montage");
 		return;
 	}
-	
 	Server_PlayAnimMontage(Montage);
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
@@ -187,12 +186,16 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 {
 	bIsPerformingAction = IsPerformingAction;
 	bCanMove = CanMove;
-	Server_SetJumpBool(CanJump);
+
+	if (IsLocallyControlled())
+	{
+		Server_SetJumpBool(CanJump);
+		Server_SetCanRotate(CanRotate);
+	}
 
 	if (SwitchToIdle)
 		StateMachineManager->SwitchToIdle();
-
-	Server_SetCanRotate(CanRotate);
+	
 	bHitOpponent = false;
 }
 
@@ -471,7 +474,20 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	if (ModifiedStunDuration > 0)
 	{
 		this->StunDuration = ModifiedStunDuration;
-		StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
+
+		if (!AttackIsBlocked)
+		{
+			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
+		}
+		else if (AttackIsBlocked && GetInputManager()->ClampedMovementDirection.Y < 0)
+		{
+			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_BlockFlinchCrouch"));
+			DEBUG_LOG("SUCCESSFUL BLOCK")
+		}
+		else
+		{
+			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_BlockFlinchStanding"));
+		}
 	}
 
 	// Handle Knockback

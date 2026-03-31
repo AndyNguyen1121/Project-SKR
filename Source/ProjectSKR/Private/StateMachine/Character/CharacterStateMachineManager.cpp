@@ -33,7 +33,7 @@ void UCharacterStateMachineManager::BeginPlay()
 	if (DefaultDataAsset)
 	{
 		CurrentState = CombatStateMap[DefaultDataAsset];
-		CurrentState->EnterState(this);
+		CurrentState->EnterState();
 	}
 	else
 	{
@@ -69,7 +69,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		}
 
 		// Blocking criteria
-		if (DataAsset->bRequireBlocking != FightingCharacter->bIsBlocking)
+		if (DataAsset->bRequireBlocking && !FightingCharacter->bIsBlocking)
 		{
 			return false;
 		}
@@ -162,9 +162,9 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	}
 
 	FightingCharacter->bHitOpponent = false;
-	CurrentState->ExitState(this);
+	CurrentState->ExitState();
 	CurrentState = CombatStateMap[NextState];
-	CurrentState->EnterState(this);
+	CurrentState->EnterState();
 	CurrentDataAsset = NextState;
 	
 	
