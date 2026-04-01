@@ -44,6 +44,8 @@ public:
 protected:
 	void RetrieveStates(UCombatStateDataAsset* State, TArray<UCombatStateDataAsset*>& StateList);
 
+	void RetrieveReactionStates(UCombatDefaultDataAsset* State, TArray<UCombatStateDataAsset*>& StateList);
+
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess = "true"), Category="Combat States")
 	TArray<UCombatStateDataAsset*> CombatStateList;
 

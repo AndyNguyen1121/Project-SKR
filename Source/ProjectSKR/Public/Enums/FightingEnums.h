@@ -34,14 +34,6 @@ enum class EGrabBoxType : uint8
 	EGBT_CmdGrab UMETA(DisplayName = "CmdGrab")
 };
 
-UENUM(BlueprintType)
-enum class EBlockState : uint8
-{
-	EBS_None UMETA(DisplayName = "None"),
-	EBS_High UMETA(DisplayName = "High"),
-	EBS_Low UMETA(DisplayName = "Low")
-};
-
 UENUM(BlueprintType, meta=(Bitflags, UseEnumValuesAsMaskValuesInEditor = "true"))
 enum class ESpecialAttributes : uint8
 {
@@ -52,3 +44,12 @@ enum class ESpecialAttributes : uint8
 	ESA_Launcher = 1 << 3 UMETA(DisplayName = "Launcher"), 
 };
 ENUM_CLASS_FLAGS(ESpecialAttributes);
+
+UENUM(BlueprintType)
+enum class EReactionState : uint8
+{
+	ERS_StunL UMETA(DisplayName = "StunL"),
+	ERS_StunH UMETA(DisplayName = "StunH"),
+	ERS_BlockFlinchCrouch UMETA(DisplayName = "BlockFlinchCrouch"),
+	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding")
+};

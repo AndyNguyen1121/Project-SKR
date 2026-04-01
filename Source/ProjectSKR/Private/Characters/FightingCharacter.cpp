@@ -475,18 +475,21 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	{
 		this->StunDuration = ModifiedStunDuration;
 
-		if (!AttackIsBlocked)
+		if (!AttackIsBlocked && AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low)
 		{
-			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_Stun_L"));
+			StateMachineManager->PlayReactionState(EReactionState::ERS_StunL);
+		}
+		else if (!AttackIsBlocked && AttackAttributes.HitBoxType == EHitBoxType::EHBT_High)
+		{
+			StateMachineManager->PlayReactionState(EReactionState::ERS_StunH);
 		}
 		else if (AttackIsBlocked && GetInputManager()->ClampedMovementDirection.Y < 0)
 		{
-			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_BlockFlinchCrouch"));
-			DEBUG_LOG("SUCCESSFUL BLOCK")
+			StateMachineManager->PlayReactionState(EReactionState::ERS_StunL);
 		}
 		else
 		{
-			StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_BlockFlinchStanding"));
+			StateMachineManager->PlayReactionState(EReactionState::ERS_BlockFlinchStanding);
 		}
 	}
 

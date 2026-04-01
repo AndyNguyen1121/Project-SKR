@@ -149,6 +149,25 @@ const TArray<UCombatStateDataAsset*>& UCharacterStateMachineManager::GetCurrentT
 	return CurrentTransitionStatesSet;
 }
 
+void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionState)
+{
+	switch (ReactionState)
+	{
+	case EReactionState::ERS_StunL:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunL);
+		break;
+	case EReactionState::ERS_StunH:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunH);
+		break;
+	case EReactionState::ERS_BlockFlinchCrouch:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchCrouch);
+		break;
+	case EReactionState::ERS_BlockFlinchStanding:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchStanding);
+		break;
+	};
+}
+
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 {
 	return FightingCharacter;

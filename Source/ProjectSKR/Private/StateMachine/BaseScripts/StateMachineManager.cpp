@@ -63,6 +63,8 @@ void UStateMachineManager::RetrieveStates(UCombatStateDataAsset* State, TArray<U
 		{
 			RetrieveStates(DataAsset, StateList);
 		}
+
+		RetrieveReactionStates(DefaultStateData, StateList);
 	}
 	
 	for (UCombatStateDataAsset* DataAsset : State->TransitionStates)
@@ -70,5 +72,34 @@ void UStateMachineManager::RetrieveStates(UCombatStateDataAsset* State, TArray<U
 		RetrieveStates(DataAsset, StateList);
 	}
 }
+
+void UStateMachineManager::RetrieveReactionStates(UCombatDefaultDataAsset* State,
+	TArray<UCombatStateDataAsset*>& StateList)
+{
+	if (!State)
+	{
+		UE_LOG(LogTemp, Error, TEXT("RetrieveReactionStates: State is null"));
+		return;
+	}
+
+	auto AddIfValid = [&StateList](UCombatStateDataAsset* InState, const TCHAR* Name)
+	{
+		if (InState)
+		{
+			StateList.Add(InState);
+		}
+		else
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Missing state: %s"), Name);
+		}
+	};
+
+	AddIfValid(State->ReactionStates.StunL, TEXT("StunL"));
+	AddIfValid(State->ReactionStates.StunH, TEXT("StunH"));
+	AddIfValid(State->ReactionStates.BlockFlinchCrouch, TEXT("BlockFlinchCrouch"));
+	AddIfValid(State->ReactionStates.BlockFlinchStanding, TEXT("BlockFlinchStanding"));
+}
+
+
 
 

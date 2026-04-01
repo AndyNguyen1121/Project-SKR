@@ -11,6 +11,7 @@
  */
 
 
+enum class EReactionState : uint8;
 class UFightingCharacterDataAsset;
 class AFightingCharacter;
 
@@ -45,6 +46,8 @@ public:
 	void InitializeStates();
 
 	const TArray<UCombatStateDataAsset*>& GetCurrentTransitionStates();
+
+	void PlayReactionState(EReactionState ReactionState);
 	
 private:
 	UPROPERTY()
