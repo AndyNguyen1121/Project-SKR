@@ -192,6 +192,9 @@ public:
 	
 	UPROPERTY(EditAnywhere, Category="For DefaultDataAsset Only", meta=(ToolTip="Only DefaultDataAsset requires this component.", EditCondition = "AnimMontage == nullptr", EditConditionHides))
 	USkeleton* SkeletalMesh;
+
+	UPROPERTY(EditAnywhere)
+	int32 HitstopFrames;
 	
 	UFUNCTION()
 	TArray<FString> GetBoneNames()
@@ -221,7 +224,6 @@ public:
 		
 		return BoneNames;
 	}
-
 	
 };
 

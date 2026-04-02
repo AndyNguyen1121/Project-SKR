@@ -102,6 +102,26 @@ void AFightingCharacter::FixedUpdate()
 {
 	HandleStunDuration();
 	HandleAttackMovement();
+	HandleHitstopDuration();
+}
+
+void AFightingCharacter::HandleHitstopDuration()
+{
+	if (HitstopDuration > 0)
+	{
+		GetMesh()->GetAnimInstance()->Montage_Pause();
+	}
+	else
+	{
+		GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
+	}
+	
+	if (HasAuthority() && HitstopDuration > 0)
+	{
+		--HitstopDuration;
+		DEBUG_LOG(FString::SanitizeFloat(HitstopDuration))
+	}
+	
 }
 
 void AFightingCharacter::HandleAttackMovement()
@@ -160,6 +180,23 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+}
+
+void AFightingCharacter::SetHitstunDuration(int32 StunFrames)
+{
+	if (HasAuthority())
+	{
+		HitstopDuration = StunFrames;
+	}
+	else
+	{
+		Server_SetHitstunDuration(StunFrames);
+	}
+}
+
+void AFightingCharacter::Server_SetHitstunDuration_Implementation(int32 StunFrames)
+{
+	SetHitstunDuration(StunFrames);
 }
 
 void AFightingCharacter::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)
@@ -296,6 +333,7 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
 	DOREPLIFETIME(AFightingCharacter, BlockState)
+	DOREPLIFETIME(AFightingCharacter, HitstopDuration)
 }
 
 

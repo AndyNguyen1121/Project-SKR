@@ -134,6 +134,12 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_SetBlockState(EBlockBoxType NewBlockState);
 
+	UFUNCTION()
+	void SetHitstunDuration(int32 StunFrames);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetHitstunDuration(int32 StunFrames);
+
 public:
 
 	UPROPERTY(EditAnywhere)
@@ -180,8 +186,6 @@ public:
 	
 	UPROPERTY()
 	FVector DirToEnemy;
-
-	
 
 protected:
 	
@@ -246,6 +250,8 @@ private:
 
 	void FixedUpdate();
 
+	void HandleHitstopDuration();
+
 private:
 	
 	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
@@ -274,8 +280,11 @@ private:
 	int32 MaxStunFrames;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	
 	int32 RecoveryAnimFrames;
+
+	// Hitstop
+	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
+	int32 HitstopDuration;
 
 	// Fixed Update
 	float FixedUpdateInterval = 1.0f / 60.0f;
