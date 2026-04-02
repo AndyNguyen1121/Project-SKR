@@ -504,7 +504,6 @@ void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActo
 
 void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
 {
-	DEBUG_LOG("Damage processed")
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
 
 	// Handle Stun
@@ -513,23 +512,26 @@ void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes A
 	{
 		this->StunDuration = ModifiedStunDuration;
 
-		if (!AttackIsBlocked && AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low)
+		if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
 		{
 			StateMachineManager->PlayReactionState(EReactionState::ERS_StunL);
 		}
-		else if (!AttackIsBlocked && AttackAttributes.HitBoxType == EHitBoxType::EHBT_High)
+		else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
 		{
 			StateMachineManager->PlayReactionState(EReactionState::ERS_StunH);
 		}
 		else if (AttackIsBlocked && GetInputManager()->ClampedMovementDirection.Y < 0)
 		{
-			StateMachineManager->PlayReactionState(EReactionState::ERS_StunL);
+			StateMachineManager->PlayReactionState(EReactionState::ERS_BlockFlinchCrouch);
 		}
-		else
+		else if (AttackIsBlocked)
 		{
 			StateMachineManager->PlayReactionState(EReactionState::ERS_BlockFlinchStanding);
 		}
 	}
+
+	if (!AttackIsBlocked)
+			DEBUG_LOG("ATTACK NOT BLOCKED")
 
 	// Handle Knockback
 	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
