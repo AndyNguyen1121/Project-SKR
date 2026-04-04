@@ -4,6 +4,7 @@
 #include "Characters/CharacterInputManager.h"
 
 #include "EnhancedInputComponent.h"
+#include "Characters/CharacterCombatManager.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
@@ -21,7 +22,7 @@ UCharacterInputManager::UCharacterInputManager()
 	SetIsReplicatedByDefault(true);
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
-		FightingCharacter = Character;
+		FightingCharacterOwner = Character;
 		//Character->LandedDelegate.AddDynamic(this, &UCharacterInputManager::ClearBufferOnLanded);
 	}
 	else
@@ -38,14 +39,14 @@ void UCharacterInputManager::BeginPlay()
 	CachedPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	CachedCamera =  UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	CachedPawn = CachedPC->GetPawn();
-	AddTickPrerequisiteActor(FightingCharacter);
+	AddTickPrerequisiteActor(FightingCharacterOwner);
 }
 
 void UCharacterInputManager::HandleMovementInput()
 {
 	if (!IsValid(GetWorld()) ||
 		!IsValid(UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)) ||
-		!FightingCharacter->IsLocallyControlled())
+		!FightingCharacterOwner->IsLocallyControlled())
 		return;
 
 	FVector2D Input(FVector2D::ZeroVector);
@@ -110,19 +111,19 @@ void UCharacterInputManager::HandleMovementInput()
 
 void UCharacterInputManager::EnableBlock(const FInputActionValue& Value)
 {
-	if (!FightingCharacter->IsLocallyControlled())
+	if (!FightingCharacterOwner->IsLocallyControlled())
 		return;
 	
-	FightingCharacter->bIsBlocking = true;
+	FightingCharacterOwner->GetCombatManager()->bIsBlocking = true;
 	Server_SetBlockInput(true);
 }
 
 void UCharacterInputManager::DisableBlock(const FInputActionValue& Value)
 {
-	if (!FightingCharacter->IsLocallyControlled())
+	if (!FightingCharacterOwner->IsLocallyControlled())
 		return;
 	
-	FightingCharacter->bIsBlocking = false;
+	FightingCharacterOwner->GetCombatManager()->bIsBlocking = false;
 	Server_SetBlockInput(false);
 }
 
@@ -192,11 +193,11 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	{
 		*Value = InputValue.Get<float>();
 		
-		if (!CachedPawn || !CachedCamera || !FightingCharacter)
+		if (!CachedPawn || !CachedCamera || !FightingCharacterOwner)
 			return;
 		
 		FVector DotA = FVector::ZeroVector;
-		FVector DotB = FightingCharacter->DirToEnemy;
+		FVector DotB = FightingCharacterOwner->DirToEnemy;
 		
 		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
 		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);
@@ -342,7 +343,7 @@ void UCharacterInputManager::Server_SetClampedMovementDirection_Implementation(F
 
 bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset)
 {
-	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled() || !DataAsset)
+	if (!FightingCharacterOwner || !FightingCharacterOwner->IsLocallyControlled() || !DataAsset)
 		return false;
 
 	// If input exemption is part of buffer, return false
@@ -462,7 +463,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 
 void UCharacterInputManager::Server_SetBlockInput_Implementation(bool IsBlocking)
 {
-	FightingCharacter->bIsBlocking = IsBlocking;
+	FightingCharacterOwner->GetCombatManager()->bIsBlocking = IsBlocking;
 }
 
 void UCharacterInputManager::Server_SetRawInput_Implementation(FVector2D Input)

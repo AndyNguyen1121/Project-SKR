@@ -2,6 +2,8 @@
 
 
 #include "AnimNotifies/AnimNotifyStates/AttackMovement.h"
+
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -32,7 +34,7 @@ void UAttackMovement::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenc
 				Character->GetActorRightVector() * MoveY +
 				Character->GetActorUpVector() * MoveZ;
 
-			Character->ActivateAttackMovement(TotalDuration, DesiredDistance, Easing);
+			Character->GetCombatManager()->ActivateAttackMovement(TotalDuration, DesiredDistance, Easing);
 		}
 	}
 	

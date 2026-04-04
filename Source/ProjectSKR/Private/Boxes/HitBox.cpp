@@ -4,6 +4,7 @@
 #include "Boxes/HitBox.h"
 
 #include "Characters/CharacterBoxManager.h"
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "DamageTypes/LightDamage.h"
@@ -82,14 +83,14 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 {
 	if ((GetInstigator() == OtherActor->GetInstigator())
 		|| !IsValid(FightingCharacterOwner)
-		|| FightingCharacterOwner->bHitOpponent
+		|| FightingCharacterOwner->GetCombatManager()->bHitOpponent
 		|| !FightingCharacterOwner->IsLocallyControlled())
 		return;
 
 	if (FightingCharacterOwner->HasAuthority())
 		DEBUG_WARN("CAUGHT YOU")
 	
-	FightingCharacterOwner->RegisterSuccessfulHit(); // register successful hit
+	FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(); // register successful hit
 	BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 
 	TArray<AActor*> ActorsToIgnore;
@@ -113,14 +114,14 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	}
 
 	Server_DealDamage(OtherActor);
-	FightingCharacterOwner->SetHitstunDuration(CurrentDataAsset->HitstopFrames);
+	FightingCharacterOwner->GetCombatManager()->SetHitstunDuration(CurrentDataAsset->HitstopFrames);
 }
 
 void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
 {
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		EnemyCharacter->ProcessDamage(CurrentBoxInfo.AttackAttributes, GetOwner());
+		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(CurrentBoxInfo.AttackAttributes, GetOwner());
 		DEBUG_LOG("DOUBLE??")
 	}
 }

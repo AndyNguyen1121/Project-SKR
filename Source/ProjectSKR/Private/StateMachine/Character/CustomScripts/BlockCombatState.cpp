@@ -3,6 +3,7 @@
 
 #include "StateMachine/Character/CustomScripts/BlockCombatState.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
@@ -41,7 +42,7 @@ void UBlockCombatState::UpdateState()
 		}
 	}
 	
-	if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->bIsBlocking)
+	if (FightingCharacter->IsLocallyControlled() && !FightingCharacter->GetCombatManager()->bIsBlocking)
 	{
 		CombatStateMachine->SwitchToIdle();
 	}

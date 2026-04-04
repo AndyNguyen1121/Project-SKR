@@ -37,7 +37,7 @@ protected:
 	virtual void BeginPlay() override;
 
 	UPROPERTY()
-	AFightingCharacter* FightingCharacter;
+	AFightingCharacter* FightingCharacterOwner;
 
 public:
 	// Called every frame

@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/AnimNotifies/ResetAttack.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 
 void UResetAttack::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
@@ -18,6 +19,6 @@ void UResetAttack::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* A
 		if (!FightingCharacter->IsLocallyControlled())
 			return;
 
-		FightingCharacter->bHitOpponent = false;
+		FightingCharacter->GetCombatManager()->bHitOpponent = false;
 	}
 }

@@ -67,7 +67,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void DebugAttack();
 public:
-	AFightingCharacter* FightingCharacter;
+	AFightingCharacter* FightingCharacterOwner;
 	
 	// Input Actions
 	UPROPERTY(EditAnywhere)
