@@ -3,6 +3,7 @@
 
 #include "StateMachine/Character/CustomScripts/BlockStunCombatState.h"
 #include "Characters/FightingCharacter.h"
+#include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 
 void UBlockStunCombatState::EnterState()

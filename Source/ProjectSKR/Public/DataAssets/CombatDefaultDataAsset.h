@@ -23,6 +23,21 @@ struct FReactionStates
 	UCombatStateDataAsset* StunH;
 
 	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
+	UCombatStateDataAsset* StunOH;
+
+	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
+	UCombatStateDataAsset* AirStunL;
+
+	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
+	UCombatStateDataAsset* AirStunH;
+
+	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
+	UCombatStateDataAsset* KnockDown;
+
+	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
+	UCombatStateDataAsset* KnockDownReco;
+
+	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")
 	UCombatStateDataAsset* BlockFlinchCrouch;
 
 	UPROPERTY(EditAnywhere, Category="REQUIRED REACTION STATES")

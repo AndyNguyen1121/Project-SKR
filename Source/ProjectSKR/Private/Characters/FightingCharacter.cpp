@@ -103,6 +103,11 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
 
+bool AFightingCharacter::IsGrounded()
+{
+	return GetMovementComponent()->IsMovingOnGround();
+}
+
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
 	if (!IsValid(Montage))

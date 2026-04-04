@@ -86,9 +86,6 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 		|| FightingCharacterOwner->GetCombatManager()->bHitOpponent
 		|| !FightingCharacterOwner->IsLocallyControlled())
 		return;
-
-	if (FightingCharacterOwner->HasAuthority())
-		DEBUG_WARN("CAUGHT YOU")
 	
 	FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(); // register successful hit
 	BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
@@ -122,7 +119,6 @@ void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
 		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(CurrentBoxInfo.AttackAttributes, GetOwner());
-		DEBUG_LOG("DOUBLE??")
 	}
 }
 

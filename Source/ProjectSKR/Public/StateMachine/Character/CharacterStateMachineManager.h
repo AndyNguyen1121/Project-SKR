@@ -48,6 +48,8 @@ public:
 	const TArray<UCombatStateDataAsset*>& GetCurrentTransitionStates();
 
 	void PlayReactionState(EReactionState ReactionState);
+
+	EReactionState GetCurrentReactionState();
 	
 private:
 	UPROPERTY()
@@ -55,4 +57,6 @@ private:
 
 	UPROPERTY(EditAnywhere)
 	TArray<UCombatStateDataAsset*> CurrentTransitionStatesSet;
+
+	EReactionState CurrentReactionState;
 };

@@ -96,6 +96,12 @@ void UStateMachineManager::RetrieveReactionStates(UCombatDefaultDataAsset* State
 
 	AddIfValid(State->ReactionStates.StunL, TEXT("StunL"));
 	AddIfValid(State->ReactionStates.StunH, TEXT("StunH"));
+	AddIfValid(State->ReactionStates.StunOH, TEXT("StunOH"));
+	AddIfValid(State->ReactionStates.AirStunH, TEXT("AirStunH"));
+	AddIfValid(State->ReactionStates.AirStunL, TEXT("AirStunL"));
+	AddIfValid(State->ReactionStates.KnockDown, TEXT("KnockDown"));
+	AddIfValid(State->ReactionStates.KnockDownReco, TEXT("KnockDownReco"));
+	AddIfValid(State->ReactionStates.AirStunL, TEXT("AirStunL"));
 	AddIfValid(State->ReactionStates.BlockFlinchCrouch, TEXT("BlockFlinchCrouch"));
 	AddIfValid(State->ReactionStates.BlockFlinchStanding, TEXT("BlockFlinchStanding"));
 }

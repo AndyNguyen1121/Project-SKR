@@ -3,6 +3,8 @@
 
 #include "Characters/CharacterCombatManager.h"
 
+#include "Boxes/HitBox.h"
+#include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
@@ -99,21 +101,34 @@ void UCharacterCombatManager::HandleStunDuration()
 	{
 		--StunDuration;
 
+		if ((FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
+			FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_AirStunL)
+			&& FightingCharacterOwner->IsGrounded())
+		{
+			FightingCharacterOwner->StateMachineManager->PlayReactionState(EReactionState::ERS_KnockDown);
+		}
+
 		if (RecoveryAnimFrames == StunDuration)
 		{
-			//StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
-			FightingCharacterOwner->Multicast_CancelAnimMontage();
+			if (FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
+			{
+				FightingCharacterOwner->StateMachineManager->PlayReactionState(EReactionState::ERS_KnockDownReco);
+			}
+			else
+			{
+				FightingCharacterOwner->Multicast_CancelAnimMontage();
+			}
 		}
 		
 	}
 }
 
-bool UCharacterCombatManager::CheckIfAttackBlocked(EHitBoxType HitBoxType)
+bool UCharacterCombatManager::CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes)
 {
-	return (HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
-	HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
-	HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
-	HitBoxType == EHitBoxType::EHBT_Overhead && BlockState == EBlockBoxType::EBBT_High);
+	return (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
+	HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_High);
 }
 
 bool UCharacterCombatManager::HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute)
@@ -155,7 +170,7 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 
 void UCharacterCombatManager::HandleAttackMovement()
 {
-	if ((AttackMoveElapsedTime / AttackMoveDuration) >= 1)
+	if (AttackMoveDuration == 0 || (AttackMoveElapsedTime / AttackMoveDuration) >= 1)
 	{
 		return;
 	}
@@ -201,51 +216,99 @@ void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(float
 
 void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
 {
-	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
+	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
+	float FinalKnockbackDuration;
+	float FinalKnockbackDistance;
 	
-	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
-	float ModifiedKnockbackDistance =  AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDistance : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDistance;
-	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * ModifiedKnockbackDistance;
-	ActivateAttackMovement(ModifiedKnockbackDuration, KnockBackDir);
+	if (FightingCharacterOwner->IsGrounded())
+	{
+		// Modify block knockback if the player is blocking
+		FinalKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
+		FinalKnockbackDistance =  AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDistance : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDistance;
+	}
+	else
+	{
+		FinalKnockbackDuration = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDuration;
+		FinalKnockbackDistance = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDistance;
+	}
+	
+	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * FinalKnockbackDistance;
+
+	// Apply knockback
+	if (FinalKnockbackDuration != 0 && !KnockBackDir.IsNearlyZero())
+		ActivateAttackMovement(FinalKnockbackDuration, KnockBackDir);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
 {
-	if (AttackAttributes.AttributesAgainstGrounded.NormalKnockUp > 0)	
-		Knockup(AttackAttributes.AttributesAgainstGrounded.NormalKnockUp);
+	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
+	float FinalKnockupForce;
+	
+	if (FightingCharacterOwner->IsGrounded())
+	{
+		FinalKnockupForce = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockKnockUp : AttackAttributes.AttributesAgainstGrounded.NormalKnockUp;
+	}
+	else
+	{
+		FinalKnockupForce = AttackAttributes.AttributesAgainstAerials.AerialKnockUp;
+	}
+		
+	if (FinalKnockupForce > 0)	
+		Knockup(FinalKnockupForce);
 }
 
 void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes)
 {
-	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
+	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	
 	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockStunDuration : AttackAttributes.AttributesAgainstGrounded.NormalStunDuration;
 	if (ModifiedStunDuration > 0)
 	{
 		this->StunDuration = ModifiedStunDuration;
 
-		if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
+		if (FightingCharacterOwner->IsGrounded())
 		{
-			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunL);
+			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunOH);
+			}
+			else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunL);
+			}
+			else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunH);
+			}
+			else if (AttackIsBlocked && FightingCharacterOwner->GetInputManager()->ClampedMovementDirection.Y < 0)
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_BlockFlinchCrouch);
+			}
+			else if (AttackIsBlocked)
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_BlockFlinchStanding);
+			}
 		}
-		else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
+		else
 		{
-			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunH);
+			if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunL);
+			}
+			else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunH);
+				DEBUG_LOG("JLKJEDKLEREREW")
+			}
 		}
-		else if (AttackIsBlocked && FightingCharacterOwner->GetInputManager()->ClampedMovementDirection.Y < 0)
-		{
-			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_BlockFlinchCrouch);
-		}
-		else if (AttackIsBlocked)
-		{
-			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_BlockFlinchStanding);
-		}
+
+		FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
 {
-	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
+	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{

@@ -8,6 +8,7 @@
 #include "CharacterCombatManager.generated.h"
 
 
+struct FHitBoxInfo;
 struct FAttackAttributes;
 enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
@@ -114,7 +115,7 @@ private:
 
 	void HandleStunDuration();
 
-	bool CheckIfAttackBlocked(EHitBoxType HitBoxType);
+	bool CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes);
 
 	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
 

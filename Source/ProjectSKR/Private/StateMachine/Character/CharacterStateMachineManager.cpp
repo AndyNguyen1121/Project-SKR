@@ -46,6 +46,7 @@ void UCharacterStateMachineManager::BeginPlay()
 
 bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset)
 {
+	
 	UCharacterInputManager* InputManager = FightingCharacter->GetInputManager();
 	
 	if (FightingCharacter && DataAsset)
@@ -58,7 +59,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		}
 
 		// Grounded Criteria
-		const bool bIsGrounded = !FightingCharacter->GetMovementComponent()->IsFalling();
+		const bool bIsGrounded = FightingCharacter->IsGrounded();
 		if (DataAsset->bRequireGrounded != bIsGrounded)
 		{
 			return false;
@@ -75,7 +76,6 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		{
 			return false;
 		}
-		
 	}
 	else
 	{
@@ -161,13 +161,35 @@ void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionSta
 	case EReactionState::ERS_StunH:
 		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunH);
 		break;
+	case EReactionState::ERS_AirStunL:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.AirStunL);
+		break;
+	case EReactionState::ERS_AirStunH:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.AirStunH);
+		break;
+	case EReactionState::ERS_KnockDown:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.KnockDown);
+		break;
+	case EReactionState::ERS_KnockDownReco:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.KnockDownReco);
+		break;
 	case EReactionState::ERS_BlockFlinchCrouch:
 		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchCrouch);
 		break;
 	case EReactionState::ERS_BlockFlinchStanding:
 		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchStanding);
 		break;
+	case EReactionState::ERS_StunOH:
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunOH);
+		break;
 	};
+
+	CurrentReactionState = ReactionState;
+}
+
+EReactionState UCharacterStateMachineManager::GetCurrentReactionState()
+{
+	return CurrentReactionState;
 }
 
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
@@ -195,7 +217,6 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		if (FightingCharacter->IsLocallyControlled())
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
-			DEBUG_ERR(CharacterDataAsset->GetName())
 		}
 	}
 	CurrentTransitionStatesSet = NextState->TransitionStates;

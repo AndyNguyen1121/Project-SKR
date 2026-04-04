@@ -108,6 +108,8 @@ public:
 	void UpdateDirToEnemy();
 
 	virtual void PossessedBy(AController* NewController) override;
+
+	bool IsGrounded();
 	
 public:
 	UPROPERTY(EditAnywhere)

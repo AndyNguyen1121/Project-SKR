@@ -14,8 +14,7 @@ UENUM(BlueprintType)
 enum class EHitBoxType : uint8
 {
 	EHBT_High UMETA(DisplayName = "High"),
-	EHBT_Low UMETA(DisplayName = "Low"),
-	EHBT_Overhead UMETA(DisplayName = "Overhead")
+	EHBT_Low UMETA(DisplayName = "Low")
 };
 
 UENUM(BlueprintType)
@@ -41,7 +40,8 @@ enum class ESpecialAttributes : uint8
 	ESA_Special = 1 << 0 UMETA(DisplayName = "Special"), 
 	ESA_OTG = 1 << 1 UMETA(DisplayName = "OTG"), 
 	ESA_Sweep = 1 << 2 UMETA(DisplayName = "Sweep"),  
-	ESA_Launcher = 1 << 3 UMETA(DisplayName = "Launcher"), 
+	ESA_Launcher = 1 << 3 UMETA(DisplayName = "Launcher"),
+	ESA_Overhead = 1 << 4 UMETA(DisplayName = "Overhead"), 
 };
 ENUM_CLASS_FLAGS(ESpecialAttributes);
 
@@ -50,6 +50,11 @@ enum class EReactionState : uint8
 {
 	ERS_StunL UMETA(DisplayName = "StunL"),
 	ERS_StunH UMETA(DisplayName = "StunH"),
+	ERS_StunOH UMETA(DisplayName = "StunOH"),
+	ERS_AirStunL UMETA(DisplayName = "AirStunL"),
+	ERS_AirStunH UMETA(DisplayName = "AirStunH"),
+	ERS_KnockDown UMETA(DisplayName = "KnockDown"),
+	ERS_KnockDownReco UMETA(DisplayName = "KnockDownReco"),
 	ERS_BlockFlinchCrouch UMETA(DisplayName = "BlockFlinchCrouch"),
 	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding")
 };
