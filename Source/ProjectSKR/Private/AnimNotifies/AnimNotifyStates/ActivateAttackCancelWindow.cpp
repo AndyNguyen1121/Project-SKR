@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/AnimNotifyStates/ActivateAttackCancelWindow.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 
 void UActivateAttackCancelWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
@@ -17,7 +18,7 @@ void UActivateAttackCancelWindow::NotifyBegin(USkeletalMeshComponent* MeshComp, 
 	{
 		if (FightingCharacter->IsLocallyControlled())
 		{
-			FightingCharacter->bAttackCancelWindowActive = true;
+			FightingCharacter->GetCombatManager()->bAttackCancelWindowActive = true;
 		}
 	}
 }
@@ -40,7 +41,7 @@ void UActivateAttackCancelWindow::NotifyEnd(USkeletalMeshComponent* MeshComp, UA
 	{
 		if (FightingCharacter->IsLocallyControlled())
 		{
-			FightingCharacter->bAttackCancelWindowActive = false;
+			FightingCharacter->GetCombatManager()->bAttackCancelWindowActive = false;
 		}
 	}
 }

@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterBoxManager.h"
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
@@ -27,14 +28,19 @@ AFightingCharacter::AFightingCharacter()
 	InputManager = CreateDefaultSubobject<UCharacterInputManager>(FName("CharacterInputManager"));
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
+	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
 	SetCanBeDamaged(true);
-	bHitOpponent = false;
 }
 
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (CombatManager)
+	{
+		CombatManager->bHitOpponent = false;
+	}
 	
 	// Initialize health
 	if (HasAuthority())
@@ -88,92 +94,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 	HandleRotation();
 	UpdateDirToEnemy();
 	TimeSinceLastJumped += DeltaTime;
-
-	// Process Fixed Update
-	while (FixedUpdateAccumulator >= FixedUpdateInterval)
-	{
-		FixedUpdate();
-		FixedUpdateAccumulator -= FixedUpdateInterval;
-	}
-	FixedUpdateAccumulator += DeltaTime;
-}
-
-void AFightingCharacter::FixedUpdate()
-{
-	HandleStunDuration();
-	HandleAttackMovement();
-	HandleHitstopDuration();
-}
-
-void AFightingCharacter::HandleHitstopDuration()
-{
-	if (HitstopDuration > 0)
-	{
-		GetMesh()->GetAnimInstance()->Montage_Pause();
-	}
-	else
-	{
-		GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
-	}
 	
-	if (HasAuthority() && HitstopDuration > 0)
-	{
-		--HitstopDuration;
-		DEBUG_LOG(FString::SanitizeFloat(HitstopDuration))
-	}
-	
-}
-
-void AFightingCharacter::HandleAttackMovement()
-{
-	if ((AttackMoveElapsedTime / AttackMoveDuration) >= 1)
-	{
-		return;
-	}
-	
-	float Alpha = FEasing::ApplyEasing(AttackMoveEasing, AttackMoveElapsedTime / AttackMoveDuration);
-	FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), AttackMoveDesiredDistance, Alpha);
-		
-	MoveDistance -= AttackMoveDistanceTravelled;
-	if (HasAuthority())
-	{
-		
-		AttackMoveDistanceTravelled += MoveDistance;
-		AttackMoveElapsedTime += GetWorld()->GetDeltaSeconds();
-		FHitResult Hit;
-		GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, GetActorRotation(), true, Hit);
-	}
-	else
-	{
-		Client_AddActorOffset(MoveDistance);
-	}
-}
-
-void AFightingCharacter::ActivateAttackMovement(float Duration, FVector DesiredDistance,
-	TEnumAsByte<EEasingFunc::Type> Easing)
-{
-	if (HasAuthority())
-	{
-		AttackMoveDuration = Duration;
-		AttackMoveElapsedTime = 0;
-		AttackMoveStartingLocation = GetActorLocation();
-		AttackMoveDesiredDistance = DesiredDistance;
-		AttackMoveDistanceTravelled = FVector::Zero();
-	}
-	else 
-	{
-		Server_SetAttackMoveDuration(Duration);
-		Server_SetAttackMoveElapsedTime(0.f);
-		Server_SetAttackMoveStartingLocation(GetActorLocation());
-		Server_SetAttackMoveDesiredDistance(DesiredDistance);
-		Server_SetAttackMoveDistanceTravelled(FVector::Zero());
-	}
-}
-
-void AFightingCharacter::RegisterSuccessfulHit()
-{
-	StateMachineManager->SetCurrentTransitionStatesSetToIdle();
-	bHitOpponent = true;
 }
 
 void AFightingCharacter::PossessedBy(AController* NewController)
@@ -181,29 +102,6 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
-
-void AFightingCharacter::SetHitstunDuration(int32 StunFrames)
-{
-	if (HasAuthority())
-	{
-		HitstopDuration = StunFrames;
-	}
-	else
-	{
-		Server_SetHitstunDuration(StunFrames);
-	}
-}
-
-void AFightingCharacter::Server_SetHitstunDuration_Implementation(int32 StunFrames)
-{
-	SetHitstunDuration(StunFrames);
-}
-
-void AFightingCharacter::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)
-{
-	this->BlockState = NewBlockState;
-}
-
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
@@ -213,16 +111,16 @@ void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerfo
 		return;
 	}
 	Server_PlayAnimMontage(Montage);
-	bIsPerformingAction = IsPerformingAction;
-	bCanMove = CanMove;
+	CombatManager->bIsPerformingAction = IsPerformingAction;
+	CombatManager->bCanMove = CanMove;
 	Server_SetJumpBool(CanJump);
 	Server_SetCanRotate(CanRotate);
 }
 
 void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate)
 {
-	bIsPerformingAction = IsPerformingAction;
-	bCanMove = CanMove;
+	CombatManager->bIsPerformingAction = IsPerformingAction;
+	CombatManager->bCanMove = CanMove;
 
 	if (IsLocallyControlled())
 	{
@@ -233,7 +131,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	if (SwitchToIdle)
 		StateMachineManager->SwitchToIdle();
 	
-	bHitOpponent = false;
+	CombatManager->bHitOpponent = false;
 }
 
 void AFightingCharacter::Multicast_CancelAnimMontage_Implementation()
@@ -279,7 +177,7 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	{
 		DesiredDistance = DirToEnemy * DashDistance;
 	}
-	ActivateAttackMovement(Duration, DesiredDistance);
+	CombatManager->ActivateAttackMovement(Duration, DesiredDistance);
 }
 
 void AFightingCharacter::CancelAnimMontage()
@@ -321,19 +219,9 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	DOREPLIFETIME(AFightingCharacter, bCanJump)
-	DOREPLIFETIME(AFightingCharacter, AttackMoveElapsedTime)
-	DOREPLIFETIME(AFightingCharacter, AttackMoveDuration)
-	DOREPLIFETIME(AFightingCharacter, AttackMoveDesiredDistance)
-	DOREPLIFETIME(AFightingCharacter, AttackMoveDistanceTravelled)
-	DOREPLIFETIME(AFightingCharacter, AttackMoveStartingLocation)
-	DOREPLIFETIME(AFightingCharacter, bCanRotate)
-	DOREPLIFETIME(AFightingCharacter, bIsBlocking)
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
-	DOREPLIFETIME(AFightingCharacter, BlockState)
-	DOREPLIFETIME(AFightingCharacter, HitstopDuration)
+	
 }
 
 
@@ -342,7 +230,7 @@ void AFightingCharacter::HandleMovement()
 	if (!IsLocallyControlled())
 		return;
 	
-	if (InputManager->MoveAmount == 0 || !bCanMove)
+	if (InputManager->MoveAmount == 0 || !CombatManager->bCanMove)
 		return;
 
 	if (InputManager->LocalMovementDirection.Y < 0.0f)
@@ -357,7 +245,7 @@ void AFightingCharacter::HandleMovement()
 
 void AFightingCharacter::HandleRotation()
 {
-	if (!bCanRotate)
+	if (!CombatManager->bCanRotate)
 		return;
 	
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
@@ -395,54 +283,6 @@ void AFightingCharacter::Server_Heal_Implementation(float HealAmount)
 	Health = FMath::Min(Health + HealAmount, MaxHealth);
 }
 
-void AFightingCharacter::Knockup(float KnockUpForce)
-{
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	LaunchCharacter(LaunchVelocity, false, true);
-
-	if (HasAuthority() && !IsLocallyControlled())
-	{
-		Multicast_Knockup(KnockUpForce);
-	}
-}
-
-void AFightingCharacter::Multicast_Knockup_Implementation(float KnockUpForce)
-{
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	LaunchCharacter(LaunchVelocity, false, true);
-}
-
-void AFightingCharacter::HandleStunDuration()
-{
-	if (!HasAuthority())
-		return;
-	
-	if (StunDuration > 0)
-	{
-		--StunDuration;
-
-		if (RecoveryAnimFrames == StunDuration)
-		{
-			//StateMachineManager->Multicast_SwitchStateWithString(FName("FDA_Zura_StunLReco"));
-			Multicast_CancelAnimMontage();
-		}
-		
-	}
-}
-
-bool AFightingCharacter::CheckIfAttackBlocked(EHitBoxType HitBoxType)
-{
-	return (HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
-		HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
-		HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
-		HitBoxType == EHitBoxType::EHBT_Overhead && BlockState == EBlockBoxType::EBBT_High);
-}
-
-bool AFightingCharacter::HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute)
-{
-	return (FlagList & static_cast<int32>(SpecialAttribute)) != 0;
-}
-
 UCharacterInputManager* AFightingCharacter::GetInputManager()
 {
 	return InputManager;
@@ -458,6 +298,11 @@ UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
 	return StateMachineManager;
 }
 
+UCharacterCombatManager* AFightingCharacter::GetCombatManager()
+{
+	return CombatManager;
+}
+
 float AFightingCharacter::GetHealth()
 {
 	return Health;
@@ -470,7 +315,7 @@ float AFightingCharacter::GetMaxHealth()
 
 void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
 {
-	bCanRotate = CanRotate;
+	CombatManager->bCanRotate = CanRotate;
 }
 
 void AFightingCharacter::Server_HandleJumpInput_Implementation(int Direction)
@@ -497,89 +342,10 @@ void AFightingCharacter::UpdateDirToEnemy()
 	}
 }
 
-void AFightingCharacter::ProcessDamage(FAttackAttributes AttackAttributes, AActor* EnemyActor)
-{
-	Server_ProcessDamage(AttackAttributes, EnemyActor);
-}
-
-void AFightingCharacter::Server_ProcessDamage_Implementation(FAttackAttributes AttackAttributes, AActor* EnemyActor)
-{
-	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes.HitBoxType);
-
-	// Handle Stun
-	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockStunDuration : AttackAttributes.AttributesAgainstGrounded.NormalStunDuration;
-	if (ModifiedStunDuration > 0)
-	{
-		this->StunDuration = ModifiedStunDuration;
-
-		if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
-		{
-			StateMachineManager->PlayReactionState(EReactionState::ERS_StunL);
-		}
-		else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
-		{
-			StateMachineManager->PlayReactionState(EReactionState::ERS_StunH);
-		}
-		else if (AttackIsBlocked && GetInputManager()->ClampedMovementDirection.Y < 0)
-		{
-			StateMachineManager->PlayReactionState(EReactionState::ERS_BlockFlinchCrouch);
-		}
-		else if (AttackIsBlocked)
-		{
-			StateMachineManager->PlayReactionState(EReactionState::ERS_BlockFlinchStanding);
-		}
-	}
-
-	if (!AttackIsBlocked)
-			DEBUG_LOG("ATTACK NOT BLOCKED")
-
-	// Handle Knockback
-	float ModifiedKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
-	float ModifiedKnockbackDistance =  AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDistance : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDistance;
-	FVector KnockBackDir = -DirToEnemy * ModifiedKnockbackDistance;
-	ActivateAttackMovement(ModifiedKnockbackDuration, KnockBackDir);
-
-	// Handle Damage
-	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
-	{
-		Server_ApplyDamage(AttackAttributes.Damage);
-	}
-		
-
-	// Handle Knockup
-	if (AttackAttributes.AttributesAgainstGrounded.NormalKnockUp > 0)	
-		Knockup(AttackAttributes.AttributesAgainstGrounded.NormalKnockUp);
-}
-
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)
 {
 	FHitResult Hit;
 	GetCharacterMovement()->SafeMoveUpdatedComponent(Delta, GetActorRotation(), true, Hit);
-}
-
-void AFightingCharacter::Server_SetAttackMoveElapsedTime_Implementation(float NewElapsedTime)
-{
-	AttackMoveElapsedTime = NewElapsedTime;
-}
-
-void AFightingCharacter::Server_SetAttackMoveDuration_Implementation(float NewDuration)
-{
-	AttackMoveDuration = NewDuration;
-}
-
-void AFightingCharacter::Server_SetAttackMoveDesiredDistance_Implementation(const FVector& NewDistance)
-{
-	AttackMoveDesiredDistance = NewDistance;
-}
-
-void AFightingCharacter::Server_SetAttackMoveDistanceTravelled_Implementation(const FVector& NewDistanceTravelled)
-{
-	AttackMoveDistanceTravelled = NewDistanceTravelled;
-}
-
-void AFightingCharacter::Server_SetAttackMoveStartingLocation_Implementation(const FVector& NewLocation)
-{
-	AttackMoveStartingLocation = NewLocation;
 }
 
 void AFightingCharacter::Server_AddActorWorldOffset_Implementation(FVector Offset)
@@ -589,6 +355,6 @@ void AFightingCharacter::Server_AddActorWorldOffset_Implementation(FVector Offse
 
 void AFightingCharacter::Server_SetJumpBool_Implementation(bool CanJump)
 {
-	bCanJump = CanJump;
+	CombatManager->bCanJump = CanJump;
 }
 

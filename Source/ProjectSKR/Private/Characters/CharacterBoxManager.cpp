@@ -7,6 +7,7 @@
 #include "Boxes/BoxBase.h"
 #include "Boxes/HitBox.h"
 #include "Boxes/HurtBox.h"
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
@@ -30,7 +31,7 @@ void UCharacterBoxManager::BeginPlay()
 	
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
-		FightingCharacter = Character;
+		FightingCharacterOwner = Character;
 	}
 	else
 	{
@@ -93,7 +94,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 
 	if (CurrentBlockBoxIndex == 0)
 	{
-		FightingCharacter->Server_SetBlockState(EBlockBoxType::EBBT_None);
+		FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
 	}
 	
 }
@@ -118,14 +119,14 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 		if (!BlockBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = BlockBoxPool[IndexInInfo];
 		
-		FightingCharacter->Server_SetBlockState(BoxInfo.BlockBoxType);
+		FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(BoxInfo.BlockBoxType);
 	}
 
 	if (!Box)
 		return;
 	
-	Box->InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
-	Multicast_InitializeBox(Box, BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
+	Box->InitializeBox(BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
+	Multicast_InitializeBox(Box, BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
 	
 }
 
@@ -239,7 +240,7 @@ TArray<AActor*> UCharacterBoxManager::RetrieveBoxActors(const EBoxType BoxType)
 
 void UCharacterBoxManager::ChangeCurrentBoxSetIndex(int NewIndex)
 {
-	if (!IsValid(FightingCharacter) || !CurrentDataAsset || !CurrentDataAsset->BoxSets.IsValidIndex(NewIndex))
+	if (!IsValid(FightingCharacterOwner) || !CurrentDataAsset || !CurrentDataAsset->BoxSets.IsValidIndex(NewIndex))
 		return;
 
 	Server_InitializeBoxes(CurrentDataAsset, NewIndex);

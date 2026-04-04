@@ -9,6 +9,7 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "GameFramework/PawnMovementComponent.h"
 #include "Characters/CharacterBoxManager.h"
+#include "Characters/CharacterCombatManager.h"
 #include "StateMachine/Character/CharacterCombatBaseState.h"
 
 
@@ -50,7 +51,8 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 	if (FightingCharacter && DataAsset)
 	{
 		// Check if currently doing something or attack window open
-		if (FightingCharacter->bIsPerformingAction && !(FightingCharacter->bHitOpponent && FightingCharacter->bAttackCancelWindowActive))
+		if (FightingCharacter->GetCombatManager()->bIsPerformingAction &&
+			!(FightingCharacter->GetCombatManager()->bHitOpponent && FightingCharacter->GetCombatManager()->bAttackCancelWindowActive))
 		{
 			return false;
 		}
@@ -69,7 +71,7 @@ bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingChara
 		}
 
 		// Blocking criteria
-		if (DataAsset->bRequireBlocking && !FightingCharacter->bIsBlocking)
+		if (DataAsset->bRequireBlocking && !FightingCharacter->GetCombatManager()->bIsBlocking)
 		{
 			return false;
 		}
@@ -180,7 +182,7 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		return false;
 	}
 
-	FightingCharacter->bHitOpponent = false;
+	FightingCharacter->GetCombatManager()->bHitOpponent = false;
 	CurrentState->ExitState();
 	CurrentState = CombatStateMap[NextState];
 	CurrentState->EnterState();
