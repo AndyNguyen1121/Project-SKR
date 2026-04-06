@@ -56,5 +56,8 @@ enum class EReactionState : uint8
 	ERS_KnockDown UMETA(DisplayName = "KnockDown"),
 	ERS_KnockDownReco UMETA(DisplayName = "KnockDownReco"),
 	ERS_BlockFlinchCrouch UMETA(DisplayName = "BlockFlinchCrouch"),
-	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding")
+	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding"),
+
+	Count UMETA(Hidden)
 };
+ENUM_RANGE_BY_COUNT(EReactionState, EReactionState::Count)
