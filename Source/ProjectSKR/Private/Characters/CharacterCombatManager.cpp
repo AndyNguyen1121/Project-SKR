@@ -101,11 +101,31 @@ void UCharacterCombatManager::HandleStunDuration()
 	{
 		--StunDuration;
 
-		if ((FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
-			FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_AirStunL)
+		UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
+		
+		// if stunned in air, knockdown
+		if ((StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
+			StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL)
 			&& FightingCharacterOwner->IsGrounded())
 		{
-			FightingCharacterOwner->StateMachineManager->PlayReactionState(EReactionState::ERS_KnockDown);
+			StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
+		}
+
+		// if in grounded stun and now in air, switch to air stun
+		if (!FightingCharacterOwner->IsGrounded())
+		{
+			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
+			{
+				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+			}
+			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
+			{
+				StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
+			}
+			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
+			{
+				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+			}
 		}
 
 		if (RecoveryAnimFrames == StunDuration)
@@ -291,6 +311,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 		}
 		else
 		{
+			FightingCharacterOwner->RotateTowardsEnemy();
 			if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
 			{
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunL);
@@ -298,7 +319,6 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 			else if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High))
 			{
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunH);
-				DEBUG_LOG("JLKJEDKLEREREW")
 			}
 		}
 

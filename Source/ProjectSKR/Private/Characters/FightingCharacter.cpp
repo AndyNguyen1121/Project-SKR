@@ -108,6 +108,11 @@ bool AFightingCharacter::IsGrounded()
 	return GetMovementComponent()->IsMovingOnGround();
 }
 
+void AFightingCharacter::RotateTowardsEnemy()
+{
+	SetActorRotation(DirToEnemy.Rotation());
+}
+
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
 	if (!IsValid(Montage))
@@ -259,11 +264,11 @@ void AFightingCharacter::HandleRotation()
 		{
 			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
 
-			if (GetCharacterMovement()->IsFalling())
+			if (GetCharacterMovement()->IsMovingOnGround())
 			{
-				return;
+				RotateTowardsEnemy();
 			}
-			SetActorRotation(DirToEnemy.Rotation());
+			
 		}
 	}
 }

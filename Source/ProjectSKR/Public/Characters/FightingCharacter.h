@@ -110,6 +110,8 @@ public:
 	virtual void PossessedBy(AController* NewController) override;
 
 	bool IsGrounded();
+
+	void RotateTowardsEnemy();
 	
 public:
 	UPROPERTY(EditAnywhere)
