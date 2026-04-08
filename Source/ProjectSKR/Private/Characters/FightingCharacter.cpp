@@ -187,7 +187,7 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	{
 		DesiredDistance = DirToEnemy * DashDistance;
 	}
-	CombatManager->ActivateAttackMovement(Duration, DesiredDistance);
+	CombatManager->ActivateAttackMovement(DesiredDistance);
 }
 
 void AFightingCharacter::CancelAnimMontage()

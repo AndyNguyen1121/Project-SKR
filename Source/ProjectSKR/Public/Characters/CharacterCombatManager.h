@@ -45,12 +45,13 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor);
 
-	void HandleAttackMovement();
+	void ActivateAttackMovement(const FVector& Distance);
 
-	void ActivateAttackMovement(float Duration, FVector DesiredDistance, EEasingFunc::Type Easing = EEasingFunc::Linear);
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ActivateAttackMovement(const FVector& Distance);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ActivateAttackMovement(float Duration, FVector DesiredDistance, EEasingFunc::Type Easing = EEasingFunc::Linear);
+	void Server_ActivateAttackMovement(const FVector& Distance);
 
 	void ProcessKnockback(const FAttackAttributes& AttackAttributes);
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
@@ -90,20 +91,6 @@ public:
 	bool bIsBlocking;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackCancelWindowActive;
-
-	// Attack Movement
-	UPROPERTY(Replicated)
-	float AttackMoveElapsedTime;
-	UPROPERTY(Replicated)
-	float AttackMoveDuration;
-	UPROPERTY(Replicated)
-	FVector AttackMoveDesiredDistance;
-	UPROPERTY(Replicated)
-	FVector AttackMoveDistanceTravelled;
-	UPROPERTY(Replicated)
-	FVector AttackMoveStartingLocation;
-	UPROPERTY(Replicated)
-	TEnumAsByte<EEasingFunc::Type> AttackMoveEasing;
 
 private:
 	void FixedUpdate();

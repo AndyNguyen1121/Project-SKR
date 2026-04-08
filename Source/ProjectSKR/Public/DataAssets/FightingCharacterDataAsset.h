@@ -35,13 +35,10 @@ struct FNormalAttributes
 	float NormalKnockUp;
 
 	UPROPERTY(EditAnywhere)
-	int NormalStunDuration;
-
-	UPROPERTY(EditAnywhere)
 	float NormalKnockbackDistance;
 
-	UPROPERTY(EditAnywhere, meta=(Units="s"))
-	float NormalKnockbackDuration;
+	UPROPERTY(EditAnywhere)
+	int NormalStunDuration;
 };
 
 USTRUCT()
@@ -53,13 +50,10 @@ struct FBlockAttributes
 	float BlockKnockUp;
 
 	UPROPERTY(EditAnywhere, Category=Block)
-	int BlockStunDuration;
-
-	UPROPERTY(EditAnywhere, Category=Block)
 	float BlockingKnockbackDistance;
-
-	UPROPERTY(EditAnywhere, Category=Block, meta=(Units="s"))
-	float BlockingKnockbackDuration;
+	
+	UPROPERTY(EditAnywhere, Category=Block)
+	int BlockStunDuration;
 };
 
 USTRUCT()
@@ -71,13 +65,10 @@ struct FAerialAttributes
 	float AerialKnockUp;
 
 	UPROPERTY(EditAnywhere, Category=Block)
-	int AerialStunDuration;
-
-	UPROPERTY(EditAnywhere, Category=Block)
 	float AerialKnockbackDistance;
 
-	UPROPERTY(EditAnywhere, Category=Block, meta=(Units="s"))
-	float AerialKnockbackDuration;
+	UPROPERTY(EditAnywhere, Category=Block)
+	int AerialStunDuration;
 };
 
 USTRUCT(BlueprintType)

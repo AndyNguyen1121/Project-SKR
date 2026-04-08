@@ -42,11 +42,6 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UCharacterCombatManager, bCanJump)
-	DOREPLIFETIME(UCharacterCombatManager, AttackMoveElapsedTime)
-	DOREPLIFETIME(UCharacterCombatManager, AttackMoveDuration)
-	DOREPLIFETIME(UCharacterCombatManager, AttackMoveDesiredDistance)
-	DOREPLIFETIME(UCharacterCombatManager, AttackMoveDistanceTravelled)
-	DOREPLIFETIME(UCharacterCombatManager, AttackMoveStartingLocation)
 	DOREPLIFETIME(UCharacterCombatManager, bCanRotate)
 	DOREPLIFETIME(UCharacterCombatManager, bIsBlocking)
 	DOREPLIFETIME(UCharacterCombatManager, BlockState)
@@ -71,14 +66,13 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 void UCharacterCombatManager::FixedUpdate()
 {
 	HandleStunDuration();
-	HandleAttackMovement();
 	HandleHitstopDuration();
 }
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
 {
 	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	FightingCharacterOwner->LaunchCharacter(LaunchVelocity, false, true);
+	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
 
 	if (FightingCharacterOwner->HasAuthority() && !FightingCharacterOwner->IsLocallyControlled())
 	{
@@ -89,7 +83,7 @@ void UCharacterCombatManager::Knockup(float KnockUpForce)
 void UCharacterCombatManager::Multicast_Knockup_Implementation(float KnockUpForce)
 {
 	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	FightingCharacterOwner->LaunchCharacter(LaunchVelocity, false, true);
+	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
 }
 
 void UCharacterCombatManager::HandleStunDuration()
@@ -188,75 +182,49 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	ProcessDamage(AttackAttributes);
 }
 
-void UCharacterCombatManager::HandleAttackMovement()
+void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance)
 {
-	if (AttackMoveDuration == 0 || (AttackMoveElapsedTime / AttackMoveDuration) >= 1)
-	{
-		return;
-	}
-	
-	float Alpha = FEasing::ApplyEasing(AttackMoveEasing, AttackMoveElapsedTime / AttackMoveDuration);
-	FVector MoveDistance = UKismetMathLibrary::VLerp(FVector::Zero(), AttackMoveDesiredDistance, Alpha);
-		
-	MoveDistance -= AttackMoveDistanceTravelled;
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		
-		AttackMoveDistanceTravelled += MoveDistance;
-		AttackMoveElapsedTime += GetWorld()->GetDeltaSeconds();
-		FHitResult Hit;
-		FightingCharacterOwner->GetCharacterMovement()->SafeMoveUpdatedComponent(MoveDistance, FightingCharacterOwner->GetActorRotation(), true, Hit);
+		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
+		Multicast_ActivateAttackMovement(Distance);
 	}
 	else
 	{
-		FightingCharacterOwner->Client_AddActorOffset(MoveDistance);
+		Server_ActivateAttackMovement(Distance);
 	}
 }
 
-void UCharacterCombatManager::ActivateAttackMovement(float Duration, FVector DesiredDistance, EEasingFunc::Type Easing)
+void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance)
 {
-	if (FightingCharacterOwner->HasAuthority())
-	{
-		AttackMoveDuration = Duration;
-		AttackMoveElapsedTime = 0;
-		AttackMoveStartingLocation = FightingCharacterOwner->GetActorLocation();
-		AttackMoveDesiredDistance = DesiredDistance;
-		AttackMoveDistanceTravelled = FVector::Zero();
-	}
-	else 
-	{
-		Server_ActivateAttackMovement(Duration, DesiredDistance, Easing);
-	}
+	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
 }
 
-void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(float Duration, FVector DesiredDistance, EEasingFunc::Type Easing)
+void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance)
 {
-	ActivateAttackMovement(Duration, DesiredDistance, Easing);
+	ActivateAttackMovement(Distance);
 }
 
 void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
-	float FinalKnockbackDuration;
 	float FinalKnockbackDistance;
 	
 	if (FightingCharacterOwner->IsGrounded())
 	{
 		// Modify block knockback if the player is blocking
-		FinalKnockbackDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDuration : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDuration;
 		FinalKnockbackDistance =  AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockingKnockbackDistance : AttackAttributes.AttributesAgainstGrounded.NormalKnockbackDistance;
 	}
 	else
 	{
-		FinalKnockbackDuration = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDuration;
 		FinalKnockbackDistance = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDistance;
 	}
 	
 	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * FinalKnockbackDistance;
 
 	// Apply knockback
-	if (FinalKnockbackDuration != 0 && !KnockBackDir.IsNearlyZero())
-		ActivateAttackMovement(FinalKnockbackDuration, KnockBackDir);
+	if (!KnockBackDir.IsNearlyZero())
+		ActivateAttackMovement(KnockBackDir);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
@@ -322,7 +290,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 		}
 
 		FightingCharacterOwner->RotateTowardsEnemy();
-		FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+		//FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
 }
 
