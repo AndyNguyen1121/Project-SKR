@@ -116,16 +116,18 @@ void AFightingCharacter::HandleTimeSinceLastGrounded()
 	if (!IsGrounded())
 	{
 		TimeSinceLastGrounded += GetWorld()->GetDeltaSeconds();
+		DEBUG_LOG(FString::SanitizeFloat(TimeSinceLastGrounded))
 	}
-	else
+	else if (TimeSinceLastGrounded > 0)
 	{
+		OnCharacterLanded.Broadcast();
 		TimeSinceLastGrounded = 0;
 	}
 }
 
 bool AFightingCharacter::IsGrounded()
 {
-	return GetMovementComponent()->IsMovingOnGround();
+	return !GetMovementComponent()->IsFalling();
 }
 
 void AFightingCharacter::RotateTowardsEnemy()

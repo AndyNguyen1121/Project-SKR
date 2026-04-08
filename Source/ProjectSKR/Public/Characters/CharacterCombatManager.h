@@ -108,6 +108,9 @@ private:
 
 	void HandleHitstopDuration();
 
+	UFUNCTION()
+	void HandleKnockdownTransitions();
+
 private:
 	AFightingCharacter* FightingCharacterOwner;
 	

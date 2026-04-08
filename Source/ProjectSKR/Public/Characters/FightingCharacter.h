@@ -6,17 +6,12 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
 
 class UCharacterCombatManager;
 enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
 enum class EBlockBoxType : uint8;
-
-namespace EEasingFunc
-{
-	enum Type : int;
-}
-
 class FEasing;
 class UBattleUI;
 struct FAttackAttributes;
@@ -137,6 +132,8 @@ public:
 	
 	UPROPERTY()
 	FVector DirToEnemy;
+
+	FOnCharacterLanded OnCharacterLanded;
 
 protected:
 	

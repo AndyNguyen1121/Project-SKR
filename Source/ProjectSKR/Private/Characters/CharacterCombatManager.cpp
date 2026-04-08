@@ -36,6 +36,10 @@ UCharacterCombatManager::UCharacterCombatManager()
 void UCharacterCombatManager::BeginPlay()
 {
 	Super::BeginPlay();
+	if (IsValid(FightingCharacterOwner))
+	{
+		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
+	}
 }
 
 void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -96,31 +100,6 @@ void UCharacterCombatManager::HandleStunDuration()
 		--StunDuration;
 
 		UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
-		
-		// if stunned in air, knockdown
-		if ((StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
-			StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL)
-			&& FightingCharacterOwner->IsGrounded())
-		{
-			StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
-		}
-
-		// if in grounded stun and now in air, switch to air stun
-		if (!FightingCharacterOwner->IsGrounded())
-		{
-			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-		}
 
 		if (RecoveryAnimFrames == StunDuration)
 		{
@@ -164,6 +143,36 @@ void UCharacterCombatManager::HandleHitstopDuration()
 	if (FightingCharacterOwner->HasAuthority() && HitstopDuration > 0)
 	{
 		--HitstopDuration;
+	}
+}
+
+void UCharacterCombatManager::HandleKnockdownTransitions()
+{
+	UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
+	
+	// if stunned in air, knockdown
+	if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
+		StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL ||
+		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.05f))
+	{
+		StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
+	}
+
+	// if in grounded stun and now in air, switch to air stun
+	if (!FightingCharacterOwner->IsGrounded())
+	{
+		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
 	}
 }
 
@@ -256,7 +265,11 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 
 		if (FightingCharacterOwner->IsGrounded())
 		{
-			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
+			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
+			{
+				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunLaunch);
+			}
+			else if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
 			{
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunOH);
 			}

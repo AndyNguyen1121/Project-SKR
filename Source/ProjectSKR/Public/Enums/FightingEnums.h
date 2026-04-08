@@ -55,6 +55,7 @@ enum class EReactionState : uint8
 	ERS_AirStunH UMETA(DisplayName = "AirStunH"),
 	ERS_KnockDown UMETA(DisplayName = "KnockDown"),
 	ERS_KnockDownReco UMETA(DisplayName = "KnockDownReco"),
+	ERS_StunLaunch UMETA(DisplayName = "StunLaunch"),
 	ERS_BlockFlinchCrouch UMETA(DisplayName = "BlockFlinchCrouch"),
 	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding"),
 
