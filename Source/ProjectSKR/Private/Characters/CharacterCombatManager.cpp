@@ -311,7 +311,6 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 		}
 		else
 		{
-			FightingCharacterOwner->RotateTowardsEnemy();
 			if (!AttackIsBlocked && (AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low))
 			{
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunL);
@@ -322,6 +321,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 			}
 		}
 
+		FightingCharacterOwner->RotateTowardsEnemy();
 		FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
 }
