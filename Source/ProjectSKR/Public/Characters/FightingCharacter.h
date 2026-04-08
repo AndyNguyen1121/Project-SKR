@@ -46,22 +46,24 @@ public:
 		bool CanRotate = false);
 	
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterInputManager* GetInputManager();
+	FORCEINLINE UCharacterInputManager* GetInputManager() const { return InputManager; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterBoxManager* GetBoxManager();
+	FORCEINLINE UCharacterBoxManager* GetBoxManager() const { return BoxManager; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterStateMachineManager* GetStateMachineManager();
+	FORCEINLINE UCharacterStateMachineManager* GetStateMachineManager() const { return StateMachineManager; }
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
-	UCharacterCombatManager* GetCombatManager();
+	FORCEINLINE UCharacterCombatManager* GetCombatManager() const { return CombatManager; }
 
 	UFUNCTION()
-	float GetHealth();
+	FORCEINLINE float GetHealth() const  { return Health; }
 
 	UFUNCTION()
-	float GetMaxHealth();
+	FORCEINLINE float GetMaxHealth() const { return MaxHealth; }
+
+	FORCEINLINE float GetTimeSinceLastGrounded() const { return TimeSinceLastGrounded; }
 
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
@@ -109,6 +111,8 @@ public:
 
 	virtual void PossessedBy(AController* NewController) override;
 
+	void HandleTimeSinceLastGrounded();
+
 	bool IsGrounded();
 
 	void RotateTowardsEnemy();
@@ -144,6 +148,8 @@ protected:
 	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	
+	void SetCollisionLayerBasedOnGroundedState();
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterInputManager* InputManager;
@@ -191,5 +197,8 @@ private:
 	// Dash
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess), Category=Movement)
 	float DashDistance;
+
+	// Time above ground
+	float TimeSinceLastGrounded;
 	
 };

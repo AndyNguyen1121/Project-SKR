@@ -74,12 +74,26 @@ void AFightingCharacter::BeginPlay()
 	}
 }
 
+
 // Called every frame
 void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
 	// Change physics profile when grounded/not grounded
+	SetCollisionLayerBasedOnGroundedState();
+
+	// Movement logic
+	HandleMovement();
+	HandleRotation();
+	UpdateDirToEnemy();
+	HandleTimeSinceLastGrounded();
+	TimeSinceLastJumped += DeltaTime;
+	
+}
+
+void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
+{
 	if (GetCharacterMovement() -> IsFalling())
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
@@ -88,19 +102,25 @@ void AFightingCharacter::Tick(float DeltaTime)
 	{
 		GetCapsuleComponent() -> SetCollisionProfileName("Grounded");
 	}
-
-	// Movement logic
-	HandleMovement();
-	HandleRotation();
-	UpdateDirToEnemy();
-	TimeSinceLastJumped += DeltaTime;
-	
 }
+
 
 void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+}
+
+void AFightingCharacter::HandleTimeSinceLastGrounded()
+{
+	if (!IsGrounded())
+	{
+		TimeSinceLastGrounded += GetWorld()->GetDeltaSeconds();
+	}
+	else
+	{
+		TimeSinceLastGrounded = 0;
+	}
 }
 
 bool AFightingCharacter::IsGrounded()
@@ -291,36 +311,6 @@ void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)
 {
 	Health = FMath::Min(Health + HealAmount, MaxHealth);
-}
-
-UCharacterInputManager* AFightingCharacter::GetInputManager()
-{
-	return InputManager;
-}
-
-UCharacterBoxManager* AFightingCharacter::GetBoxManager()
-{
-	return BoxManager;
-}
-
-UCharacterStateMachineManager* AFightingCharacter::GetStateMachineManager()
-{
-	return StateMachineManager;
-}
-
-UCharacterCombatManager* AFightingCharacter::GetCombatManager()
-{
-	return CombatManager;
-}
-
-float AFightingCharacter::GetHealth()
-{
-	return Health;
-}
-
-float AFightingCharacter::GetMaxHealth()
-{
-	return MaxHealth;
 }
 
 void AFightingCharacter::Server_SetCanRotate_Implementation(bool CanRotate)
