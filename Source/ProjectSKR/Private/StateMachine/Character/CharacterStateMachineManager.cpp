@@ -153,38 +153,16 @@ const TArray<UCombatStateDataAsset*>& UCharacterStateMachineManager::GetCurrentT
 
 void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionState)
 {
-	switch (ReactionState)
+	if (DefaultDataAsset->ReactionStates.Contains(ReactionState) && DefaultDataAsset->ReactionStates[ReactionState])
 	{
-	case EReactionState::ERS_StunL:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunL);
-		break;
-	case EReactionState::ERS_StunH:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunH);
-		break;
-	case EReactionState::ERS_AirStunL:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.AirStunL);
-		break;
-	case EReactionState::ERS_AirStunH:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.AirStunH);
-		break;
-	case EReactionState::ERS_KnockDown:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.KnockDown);
-		break;
-	case EReactionState::ERS_KnockDownReco:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.KnockDownReco);
-		break;
-	case EReactionState::ERS_BlockFlinchCrouch:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchCrouch);
-		break;
-	case EReactionState::ERS_BlockFlinchStanding:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.BlockFlinchStanding);
-		break;
-	case EReactionState::ERS_StunOH:
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates.StunOH);
-		break;
-	};
-
-	CurrentReactionState = ReactionState;
+		Multicast_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
+		CurrentReactionState = ReactionState;
+	}
+	else
+	{
+		CONSOLE_ERR(FString::Printf(TEXT("%s does not exist"), *UEnum::GetValueAsString(ReactionState)));
+	}
+	
 }
 
 EReactionState UCharacterStateMachineManager::GetCurrentReactionState()

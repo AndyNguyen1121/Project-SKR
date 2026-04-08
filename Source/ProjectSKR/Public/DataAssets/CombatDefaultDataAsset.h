@@ -11,6 +11,8 @@
  * 
  */
 
+class UCharacterCombatDataAsset;
+
 USTRUCT()
 struct FReactionStates
 {
@@ -52,8 +54,15 @@ class PROJECTSKR_API UCombatDefaultDataAsset : public UFightingCharacterDataAsse
 public:
 	UPROPERTY(EditAnywhere)
 	TArray<UCombatStateDataAsset*> AdditionalStates;
-
+	
 	UPROPERTY(EditAnywhere)
-	FReactionStates ReactionStates;
+	TMap<EReactionState, UCombatStateDataAsset*> ReactionStates;
+
+	void SyncReactions();
+	
+	virtual void PostLoad() override;
+	
+	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
+
 	
 };
