@@ -263,13 +263,14 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	{
 		this->StunDuration = ModifiedStunDuration;
 
+		if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
+		{
+			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunLaunch);
+		}
+
 		if (FightingCharacterOwner->IsGrounded())
 		{
-			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
-			{
-				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunLaunch);
-			}
-			else if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
+			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
 			{
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunOH);
 			}
