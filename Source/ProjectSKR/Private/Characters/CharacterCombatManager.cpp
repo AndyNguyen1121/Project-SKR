@@ -76,11 +76,10 @@ void UCharacterCombatManager::FixedUpdate()
 void UCharacterCombatManager::Knockup(float KnockUpForce)
 {
 	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
-
-	if (FightingCharacterOwner->HasAuthority() && !FightingCharacterOwner->IsLocallyControlled())
+	
+	if (FightingCharacterOwner->HasAuthority())
 	{
-		Multicast_Knockup(KnockUpForce);
+		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
 	}
 }
 
