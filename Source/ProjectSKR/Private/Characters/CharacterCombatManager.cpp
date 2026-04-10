@@ -267,8 +267,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 		{
 			FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_StunLaunch);
 		}
-
-		if (FightingCharacterOwner->IsGrounded())
+		else if (FightingCharacterOwner->IsGrounded())
 		{
 			if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead))
 			{
