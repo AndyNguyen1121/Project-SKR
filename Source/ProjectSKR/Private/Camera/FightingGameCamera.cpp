@@ -78,7 +78,7 @@ void AFightingGameCamera::Tick(float DeltaTime)
 	if (bIsFlipped)
 		Side = -Side;
 
-	float VerticalFOV = FMath::DegreesToRadians(30.f);
+	float VerticalFOV = FMath::DegreesToRadians(Camera->FieldOfView / 2);
 	float HalfFOV = VerticalFOV * 0.5f;
 
 	float FOVDistance = (FlatBetweenMagnitude * ZoomSpeed) / FMath::Tan(HalfFOV);
