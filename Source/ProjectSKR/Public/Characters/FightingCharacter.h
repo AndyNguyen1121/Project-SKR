@@ -90,17 +90,14 @@ public:
 	void Client_AddActorOffset(const FVector& Delta);
 
 	UFUNCTION(Server, Reliable)
-	void Server_SetJumpBool(bool CanJump);
-
-	UFUNCTION(Server, Reliable)
-	void Server_SetCanRotate(bool CanRotate);
-
-	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetMovementMode(EMovementMode MovementMode);
 
+	UFUNCTION(Server, Reliable)
+	void Server_SetCanRotate(bool CanRotate);
+	
 	UFUNCTION()
 	void UpdateDirToEnemy();
 
@@ -134,6 +131,8 @@ public:
 	FVector DirToEnemy;
 
 	FOnCharacterLanded OnCharacterLanded;
+
+	bool CanDamageCharacter(FAttackAttributes AttackAttributes);
 
 protected:
 	
@@ -174,6 +173,9 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetJumpBool(bool CanJump);
 
 private:
 	

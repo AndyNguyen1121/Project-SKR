@@ -69,6 +69,8 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_SetHitstunDuration(int32 StunFrames);
 
+	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
+
 public:
 	// Flags
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -91,6 +93,8 @@ public:
 	bool bIsBlocking;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackCancelWindowActive;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	bool bIsKnockedDown;
 
 private:
 	void FixedUpdate();
@@ -103,9 +107,7 @@ private:
 	void HandleStunDuration();
 
 	bool CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes);
-
-	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
-
+	
 	void HandleHitstopDuration();
 
 	UFUNCTION()

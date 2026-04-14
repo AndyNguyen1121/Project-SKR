@@ -84,10 +84,25 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	if ((GetInstigator() == OtherActor->GetInstigator())
 		|| !IsValid(FightingCharacterOwner)
 		|| FightingCharacterOwner->GetCombatManager()->bHitOpponent
-		|| !FightingCharacterOwner->IsLocallyControlled())
+		|| !FightingCharacterOwner->IsLocallyControlled() )
 		return;
+
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
+	{
+		if (EnemyCharacter->CanDamageCharacter(CurrentBoxInfo.AttackAttributes))
+		{
+			FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(); // register successful hit
+		}
+		else
+		{
+			return;
+		}
+	}
+	else
+	{
+		return;
+	}
 	
-	FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(); // register successful hit
 	BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 
 	TArray<AActor*> ActorsToIgnore;

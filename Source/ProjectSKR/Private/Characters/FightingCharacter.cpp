@@ -258,6 +258,20 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 }
 
 
+bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
+{
+	// TODO: Account for invincibility (not yet implemented)
+
+	// Return false if OTG and not knocked down
+	if ((CombatManager->bIsKnockedDown && CombatManager->HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_OTG))
+		|| !CombatManager->bIsKnockedDown)
+	{
+		return true;
+	}
+
+	return false;
+}
+
 void AFightingCharacter::HandleMovement()
 {
 	if (!IsLocallyControlled())

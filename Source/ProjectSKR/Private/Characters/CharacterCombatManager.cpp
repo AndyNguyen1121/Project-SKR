@@ -50,6 +50,7 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, bIsBlocking)
 	DOREPLIFETIME(UCharacterCombatManager, BlockState)
 	DOREPLIFETIME(UCharacterCombatManager, HitstopDuration)
+	DOREPLIFETIME(UCharacterCombatManager, bIsKnockedDown)
 }
 
 
