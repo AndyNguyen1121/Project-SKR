@@ -104,13 +104,14 @@ void UCharacterCombatManager::HandleStunDuration()
 
 		if (RecoveryAnimFrames == StunDuration)
 		{
-			if (FightingCharacterOwner->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
+			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
 			{
-				FightingCharacterOwner->StateMachineManager->PlayReactionState(EReactionState::ERS_KnockDownReco);
+				StateMachine->PlayReactionState(EReactionState::ERS_KnockDownReco);
 			}
 			else
 			{
 				FightingCharacterOwner->Multicast_CancelAnimMontage();
+				StateMachine->SetReactionStateToNone();
 			}
 		}
 
@@ -260,7 +261,17 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	
-	float ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockStunDuration : AttackAttributes.AttributesAgainstGrounded.NormalStunDuration;
+	float ModifiedStunDuration;
+
+	if (!FightingCharacterOwner->IsGrounded())
+	{
+		ModifiedStunDuration = AttackAttributes.AttributesAgainstAerials.AerialStunDuration;
+	}
+	else
+	{
+		ModifiedStunDuration = AttackIsBlocked ? AttackAttributes.AttributesAgainstBlocks.BlockStunDuration : AttackAttributes.AttributesAgainstGrounded.NormalStunDuration;
+	}
+	
 	if (ModifiedStunDuration > 0)
 	{
 		this->StunDuration = ModifiedStunDuration;

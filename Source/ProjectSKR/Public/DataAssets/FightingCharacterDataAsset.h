@@ -78,11 +78,8 @@ struct FAttackAttributes
 	
 	UPROPERTY(EditAnywhere)
 	EHitBoxType HitBoxType;
-	
-	UPROPERTY(EditAnywhere)
-	TSubclassOf<UDamageType> DamageType;
 
-	UPROPERTY(EditAnywhere, meta=(Bitmask, BitmaskEnum = ESpecialAttributes))
+	UPROPERTY(EditAnywhere, meta=(Bitmask, BitmaskEnum = "/Script/ProjectSKR.ESpecialAttributes"))
 	int32 Attributes;
 
 	UPROPERTY(EditAnywhere)

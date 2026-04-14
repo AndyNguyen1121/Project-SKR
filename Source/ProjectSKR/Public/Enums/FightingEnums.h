@@ -48,6 +48,7 @@ ENUM_CLASS_FLAGS(ESpecialAttributes);
 UENUM(BlueprintType)
 enum class EReactionState : uint8
 {
+	
 	ERS_StunL UMETA(DisplayName = "StunL"),
 	ERS_StunH UMETA(DisplayName = "StunH"),
 	ERS_StunOH UMETA(DisplayName = "StunOH"),
@@ -59,6 +60,7 @@ enum class EReactionState : uint8
 	ERS_BlockFlinchCrouch UMETA(DisplayName = "BlockFlinchCrouch"),
 	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding"),
 
-	Count UMETA(Hidden)
+	Count UMETA(Hidden),
+	ERS_None UMETA(Hidden),
 };
 ENUM_RANGE_BY_COUNT(EReactionState, EReactionState::Count)

@@ -50,6 +50,8 @@ public:
 	void PlayReactionState(EReactionState ReactionState);
 
 	EReactionState GetCurrentReactionState();
+
+	void SetReactionStateToNone();
 	
 private:
 	UPROPERTY()

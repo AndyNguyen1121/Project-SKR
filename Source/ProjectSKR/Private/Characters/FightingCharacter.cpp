@@ -116,7 +116,6 @@ void AFightingCharacter::HandleTimeSinceLastGrounded()
 	if (!IsGrounded())
 	{
 		TimeSinceLastGrounded += GetWorld()->GetDeltaSeconds();
-		DEBUG_LOG(FString::SanitizeFloat(TimeSinceLastGrounded))
 	}
 	else if (TimeSinceLastGrounded > 0)
 	{
@@ -176,13 +175,15 @@ void AFightingCharacter::Multicast_PlayAnimMontage_Implementation(UAnimMontage* 
 	if (!IsValid(Montage))
 	{
 		DEBUG_ERR("Tried to multicast invalid anim montage");
+		return;
 	}
+	
 	if (IsValid(GetMesh()))
 	{
 		GetMesh()->GetAnimInstance()->RootMotionMode = ERootMotionMode::Type::NoRootMotionExtraction;
 	}
 	StopAnimMontage();
-	PlayAnimMontage(Montage);
+	GetMesh()->GetAnimInstance()->Montage_Play(Montage);
 	
 }
 

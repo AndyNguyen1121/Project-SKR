@@ -160,6 +160,7 @@ void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionSta
 	}
 	else
 	{
+		CurrentReactionState = EReactionState::ERS_None;
 		CONSOLE_ERR(FString::Printf(TEXT("%s does not exist"), *UEnum::GetValueAsString(ReactionState)));
 	}
 	
@@ -168,6 +169,11 @@ void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionSta
 EReactionState UCharacterStateMachineManager::GetCurrentReactionState()
 {
 	return CurrentReactionState;
+}
+
+void UCharacterStateMachineManager::SetReactionStateToNone()
+{
+	CurrentReactionState = EReactionState::ERS_None;
 }
 
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
