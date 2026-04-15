@@ -97,6 +97,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetCanRotate(bool CanRotate);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetIsKnockedDown(bool IsKnocked);
 	
 	UFUNCTION()
 	void UpdateDirToEnemy();

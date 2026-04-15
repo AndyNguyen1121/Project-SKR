@@ -19,7 +19,7 @@ void UKnockDownCombatState::EnterState()
 			CombatInformation->bCanRotate);
 	}
 
-	Server_SetIsKnockedDown(true);
+	FightingCharacter->Server_SetIsKnockedDown(true);
 }
 
 void UKnockDownCombatState::UpdateState()
@@ -45,10 +45,6 @@ void UKnockDownCombatState::UpdateState()
 
 void UKnockDownCombatState::ExitState()
 {
-	Server_SetIsKnockedDown(false);
+	FightingCharacter->Server_SetIsKnockedDown(false);
 }
 
-void UKnockDownCombatState::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
-{
-	FightingCharacter->GetCombatManager()->bIsKnockedDown = IsKnocked;
-}

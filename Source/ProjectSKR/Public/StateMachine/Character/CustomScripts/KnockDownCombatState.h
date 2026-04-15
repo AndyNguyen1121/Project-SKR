@@ -18,7 +18,4 @@ public:
 	virtual void EnterState() override;
 	virtual void UpdateState() override;
 	virtual void ExitState() override;
-
-	UFUNCTION(Server, Reliable)
-	void Server_SetIsKnockedDown(bool IsKnocked);
 };

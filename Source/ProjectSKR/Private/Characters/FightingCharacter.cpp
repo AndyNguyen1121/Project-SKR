@@ -345,6 +345,11 @@ void AFightingCharacter::Server_SetMovementMode_Implementation(EMovementMode Mov
 	GetCharacterMovement()->SetMovementMode(MovementMode);
 }
 
+void AFightingCharacter::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
+{
+	CombatManager->bIsKnockedDown = IsKnocked;
+}
+
 void AFightingCharacter::UpdateDirToEnemy()
 {
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
