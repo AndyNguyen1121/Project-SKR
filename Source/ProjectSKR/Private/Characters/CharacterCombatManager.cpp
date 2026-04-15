@@ -180,6 +180,11 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	}
 }
 
+void UCharacterCombatManager::Server_StopMovement_Implementation()
+{
+	FightingCharacterOwner->GetCharacterMovement()->StopMovementImmediately();
+}
+
 
 void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor)
 {
@@ -335,6 +340,13 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 {
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 	bHitOpponent = true;
+
+	if (bStopMovementOnHit)
+	{
+		Server_StopMovement();
+		FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+		DEBUG_LOG("Stop Movement")
+	}
 }
 
 void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)

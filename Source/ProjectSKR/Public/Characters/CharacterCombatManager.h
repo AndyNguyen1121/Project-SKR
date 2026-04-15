@@ -95,6 +95,10 @@ public:
 	bool bAttackCancelWindowActive;
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsKnockedDown;
+	UPROPERTY(VisibleAnywhere)
+	bool bStopMovementOnHit;
+	UPROPERTY(VisibleAnywhere)
+	bool bStoppedMovement;
 
 private:
 	void FixedUpdate();
@@ -112,6 +116,9 @@ private:
 
 	UFUNCTION()
 	void HandleKnockdownTransitions();
+
+	UFUNCTION(Server, Reliable)
+	void Server_StopMovement();
 
 private:
 	AFightingCharacter* FightingCharacterOwner;

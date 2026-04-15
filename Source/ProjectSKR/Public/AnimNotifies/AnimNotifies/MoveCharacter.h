@@ -22,4 +22,7 @@ public:
 	float MoveY;
 	UPROPERTY(EditAnywhere)
 	float MoveZ;
+
+	UPROPERTY(EditAnywhere)
+	bool bStopOnHit;
 };

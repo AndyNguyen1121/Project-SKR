@@ -23,7 +23,7 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		if (Character->IsLocallyControlled())
+		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bStoppedMovement)
 		{
 			FVector DesiredDistance =
 				Character->GetActorForwardVector() * MoveX +
@@ -31,6 +31,7 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				Character->GetActorUpVector() * MoveZ;
 
 			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
+			Character->GetCombatManager()->bStopMovementOnHit = bStopOnHit;
 		}
 	}
 }
