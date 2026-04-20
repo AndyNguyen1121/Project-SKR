@@ -320,10 +320,8 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 				FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(EReactionState::ERS_AirStunH);
 			}
 		}
-
-		FightingCharacterOwner->RotateTowardsEnemy();
-		//FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
+	FightingCharacterOwner->RotateTowardsEnemy();
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
