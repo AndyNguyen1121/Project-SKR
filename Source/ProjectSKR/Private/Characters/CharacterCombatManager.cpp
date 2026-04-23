@@ -78,7 +78,7 @@ void UCharacterCombatManager::Knockup(float KnockUpForce)
 {
 	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = 0;
 	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	
+	FightingCharacterOwner->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	if (FightingCharacterOwner->HasAuthority())
 	{
 		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
@@ -180,9 +180,23 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	}
 }
 
+void UCharacterCombatManager::StopAttackMovementOnHurtBoxCollision()
+{
+	if (bStopMovementOnPushBoxCollision)
+	{
+		StopAttackMovement();
+	}
+}
+
+void UCharacterCombatManager::StopAttackMovement()
+{
+	Server_StopMovement();
+	FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+}
+
 void UCharacterCombatManager::Server_StopMovement_Implementation()
 {
-	FightingCharacterOwner->GetCharacterMovement()->StopMovementImmediately();
+	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
 }
 
 
@@ -336,10 +350,9 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 	bHitOpponent = true;
 
-	if (bStopMovementOnHit)
+	if (bStopAttackMovementOnHit)
 	{
-		Server_StopMovement();
-		FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+		StopAttackMovement();
 		DEBUG_LOG("Stop Movement")
 	}
 }

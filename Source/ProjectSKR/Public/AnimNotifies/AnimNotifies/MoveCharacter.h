@@ -25,4 +25,7 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	bool bStopOnHit;
+
+	UPROPERTY(EditAnywhere)
+	bool bStopOnPushBoxCollision;
 };

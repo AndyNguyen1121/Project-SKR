@@ -6,8 +6,9 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+class UBoxComponent;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
-
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
 class UCharacterCombatManager;
 enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
@@ -92,6 +93,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
 
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_AddActorWorldOffset(FVector Offset);
+	
 	UFUNCTION(Server, Reliable)
 	void Server_SetMovementMode(EMovementMode MovementMode);
 
@@ -135,7 +139,11 @@ public:
 
 	FOnCharacterLanded OnCharacterLanded;
 
+	FOnPushBoxCollision OnPushBoxCollided;
+
 	bool CanDamageCharacter(FAttackAttributes AttackAttributes);
+	
+	bool bIsOverlapping;
 
 protected:
 	
@@ -161,8 +169,13 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterCombatManager* CombatManager;
+
+	UPROPERTY(VisibleAnywhere, Instanced)
+	UBoxComponent* PushBox;
 	
 	float TimeSinceLastJumped;
+
+	AFightingCharacter* Enemy;
 private:
 	
 	UFUNCTION()
@@ -179,6 +192,12 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetJumpBool(bool CanJump);
+
+	UFUNCTION()
+	void HandlePushCollisions(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void HandlePushCollisionsEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
 private:
 	
@@ -202,5 +221,7 @@ private:
 
 	// Time above ground
 	float TimeSinceLastGrounded;
+
+	
 	
 };

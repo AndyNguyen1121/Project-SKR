@@ -8,6 +8,7 @@
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
+#include "Components/BoxComponent.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
@@ -30,6 +31,11 @@ AFightingCharacter::AFightingCharacter()
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
 	SetCanBeDamaged(true);
+
+	
+	PushBox = CreateDefaultSubobject<UBoxComponent>(FName("PushBox"));
+	PushBox->SetCollisionProfileName(FName("PushBox"));
+	PushBox->SetupAttachment(RootComponent);
 }
 
 // Called when the game starts or when spawned
@@ -72,6 +78,9 @@ void AFightingCharacter::BeginPlay()
 		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
 		BattleUI->AddToViewport();
 	}
+
+	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::HandlePushCollisions);
+	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::HandlePushCollisionsEnd);
 }
 
 
@@ -89,6 +98,29 @@ void AFightingCharacter::Tick(float DeltaTime)
 	UpdateDirToEnemy();
 	HandleTimeSinceLastGrounded();
 	TimeSinceLastJumped += DeltaTime;
+
+	if (bIsOverlapping && Enemy && HasAuthority())
+	{
+		AFightingCharacter* EnemyCharacter = Enemy;
+		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
+		FlatEnemyPosition.Z = 0;
+
+		FVector FlatPlayerPosition = GetActorLocation();
+		FlatPlayerPosition.Z = 0;
+
+		float Distance = FVector::Dist(FlatEnemyPosition, FlatPlayerPosition);
+		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
+		float DistanceToCover = CombinedExtent - Distance;
+		FVector DirectionToGo = (FlatPlayerPosition - FlatEnemyPosition).GetSafeNormal();
+
+
+		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
+		FVector DesiredDistance = FMath::VInterpConstantTo(GetActorLocation(), TargetLocation, DeltaTime, 500.f);
+		FVector Delta = DesiredDistance - GetActorLocation();
+		Server_AddActorWorldOffset(DirectionToGo * DistanceToCover);
+	}
+
+	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
 	
 }
 
@@ -158,7 +190,8 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	{
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
-		CombatManager->bStopMovementOnHit = false;
+		CombatManager->bStopAttackMovementOnHit = false;
+		CombatManager->bStopAttackMovementOnHit = false;
 		CombatManager->bStoppedMovement = false;
 	}
 
@@ -257,7 +290,6 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
-	
 }
 
 
@@ -302,7 +334,7 @@ void AFightingCharacter::HandleRotation()
 	{
 		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
-			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
+			Enemy = GameState->GetEnemyPlayer(this);
 
 			if (GetCharacterMovement()->IsMovingOnGround())
 			{
@@ -321,6 +353,31 @@ void AFightingCharacter::OnRep_SetHealth(float Value)
 void AFightingCharacter::OnRep_SetMaxHealth(float Value)
 {
 	// TODO: update UI
+}
+
+void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (!HasAuthority())
+		return;
+	
+	
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
+	{
+		bIsOverlapping = true;
+		OnPushBoxCollided.Broadcast();
+	}
+}
+
+void AFightingCharacter::HandlePushCollisionsEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (!HasAuthority())
+		return;
+	
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
+	{
+		bIsOverlapping = false;
+	}
 }
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
@@ -353,6 +410,11 @@ void AFightingCharacter::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
 	CombatManager->bIsKnockedDown = IsKnocked;
 }
 
+void AFightingCharacter::Multicast_AddActorWorldOffset_Implementation(FVector Offset)
+{
+	AddActorWorldOffset(Offset, true);
+}
+
 void AFightingCharacter::UpdateDirToEnemy()
 {
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
@@ -360,7 +422,7 @@ void AFightingCharacter::UpdateDirToEnemy()
 		FVector savedDirToEnemy = DirToEnemy;
 		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
-			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
+			Enemy = GameState->GetEnemyPlayer(this);
 			DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
 			DirToEnemy.Z = 0;
 			DirToEnemy.Normalize();
@@ -382,7 +444,7 @@ void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Del
 
 void AFightingCharacter::Server_AddActorWorldOffset_Implementation(FVector Offset)
 {
-	AddActorWorldOffset(Offset, true);
+	Multicast_AddActorWorldOffset(Offset);
 }
 
 void AFightingCharacter::Server_SetJumpBool_Implementation(bool CanJump)

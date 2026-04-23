@@ -71,6 +71,10 @@ public:
 
 	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
 
+	UFUNCTION()
+	void StopAttackMovement();
+
+
 public:
 	// Flags
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -96,9 +100,11 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsKnockedDown;
 	UPROPERTY(VisibleAnywhere)
-	bool bStopMovementOnHit;
+	bool bStopAttackMovementOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bStoppedMovement;
+	UPROPERTY(VisibleAnywhere)
+	bool bStopMovementOnPushBoxCollision;
 
 private:
 	void FixedUpdate();
@@ -119,6 +125,9 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
+
+	UFUNCTION()
+	void StopAttackMovementOnHurtBoxCollision();
 
 private:
 	AFightingCharacter* FightingCharacterOwner;

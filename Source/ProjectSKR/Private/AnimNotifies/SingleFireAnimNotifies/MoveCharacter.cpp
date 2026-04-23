@@ -5,6 +5,7 @@
 
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
+#include "ProjectSKR/DebugMacros.h"
 
 void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                             const FAnimNotifyEventReference& EventReference)
@@ -23,15 +24,24 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
+		
 		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bStoppedMovement)
 		{
+			if (Character->bIsOverlapping && bStopOnPushBoxCollision)
+			{
+				DEBUG_LOG("Dont move")
+				return;
+			}
+			
 			FVector DesiredDistance =
 				Character->GetActorForwardVector() * MoveX +
 				Character->GetActorRightVector() * MoveY +
 				Character->GetActorUpVector() * MoveZ;
 
 			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
-			Character->GetCombatManager()->bStopMovementOnHit = bStopOnHit;
+			Character->GetCombatManager()->bStopAttackMovementOnHit = bStopOnHit;
+			Character->GetCombatManager()->bStopMovementOnPushBoxCollision = bStopOnPushBoxCollision;
+			
 		}
 	}
 }
