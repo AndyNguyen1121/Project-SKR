@@ -142,8 +142,12 @@ public:
 	FOnPushBoxCollision OnPushBoxCollided;
 
 	bool CanDamageCharacter(FAttackAttributes AttackAttributes);
-	
+
+	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsOverlapping;
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetIsOverlapping(bool active);
 
 protected:
 	

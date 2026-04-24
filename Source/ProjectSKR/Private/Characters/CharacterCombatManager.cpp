@@ -39,6 +39,7 @@ void UCharacterCombatManager::BeginPlay()
 	if (IsValid(FightingCharacterOwner))
 	{
 		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
+		FightingCharacterOwner->OnPushBoxCollided.AddDynamic(this, &UCharacterCombatManager::StopAttackMovementOnHurtBoxCollision);
 	}
 }
 
@@ -218,7 +219,6 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance)
 {
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
 		Multicast_ActivateAttackMovement(Distance);
 	}
 	else

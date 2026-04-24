@@ -29,8 +29,11 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 		{
 			if (Character->bIsOverlapping && bStopOnPushBoxCollision)
 			{
-				DEBUG_LOG("Dont move")
 				return;
+			}
+			else
+			{
+				DEBUG_LOG("Something is wrong here")
 			}
 			
 			FVector DesiredDistance =

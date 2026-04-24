@@ -99,7 +99,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 	HandleTimeSinceLastGrounded();
 	TimeSinceLastJumped += DeltaTime;
 
-	if (bIsOverlapping && Enemy && HasAuthority())
+	if (bIsOverlapping && Enemy)
 	{
 		AFightingCharacter* EnemyCharacter = Enemy;
 		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
@@ -115,9 +115,9 @@ void AFightingCharacter::Tick(float DeltaTime)
 
 
 		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
-		FVector DesiredDistance = FMath::VInterpConstantTo(GetActorLocation(), TargetLocation, DeltaTime, 500.f);
+		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, DeltaTime, 500.f);
 		FVector Delta = DesiredDistance - GetActorLocation();
-		Server_AddActorWorldOffset(DirectionToGo * DistanceToCover);
+		Server_AddActorWorldOffset((DirectionToGo * DistanceToCover) * 1.25f);
 	}
 
 	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
@@ -307,6 +307,11 @@ bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
 	return false;
 }
 
+void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
+{
+	bIsOverlapping = active;
+}
+
 void AFightingCharacter::HandleMovement()
 {
 	if (!IsLocallyControlled())
@@ -363,7 +368,7 @@ void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedCom
 	
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
 	{
-		bIsOverlapping = true;
+		Server_SetIsOverlapping(true);
 		OnPushBoxCollided.Broadcast();
 	}
 }
@@ -376,6 +381,7 @@ void AFightingCharacter::HandlePushCollisionsEnd(UPrimitiveComponent* Overlapped
 	
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
 	{
+		Server_SetIsOverlapping(false);
 		bIsOverlapping = false;
 	}
 }
