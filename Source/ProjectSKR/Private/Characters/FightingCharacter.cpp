@@ -36,7 +36,7 @@ AFightingCharacter::AFightingCharacter()
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-
+	
 	if (CombatManager)
 	{
 		CombatManager->bHitOpponent = false;
@@ -108,6 +108,7 @@ void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
 void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
+
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
 
@@ -356,12 +357,19 @@ void AFightingCharacter::UpdateDirToEnemy()
 {
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
 	{
+		FVector savedDirToEnemy = DirToEnemy;
 		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
 			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
 			DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
 			DirToEnemy.Z = 0;
 			DirToEnemy.Normalize();
+		}
+
+		// if direction is near zero, then revert direction back to last direction
+		if (DirToEnemy.IsNearlyZero())
+		{
+			DirToEnemy = savedDirToEnemy;
 		}
 	}
 }

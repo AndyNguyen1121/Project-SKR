@@ -64,10 +64,10 @@ public:
 	void Server_SetBlockState(EBlockBoxType NewBlockState);
 
 	UFUNCTION()
-	void SetHitstunDuration(int32 StunFrames);
+	void SetHitstopDuration(int32 StunFrames);
 
 	UFUNCTION(Server, Reliable)
-	void Server_SetHitstunDuration(int32 StunFrames);
+	void Server_SetHitstopDuration(int32 StunFrames);
 
 	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
 

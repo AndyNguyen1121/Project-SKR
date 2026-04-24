@@ -239,10 +239,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * FinalKnockbackDistance;
-
-	// Apply knockback
-	if (!KnockBackDir.IsNearlyZero())
-		ActivateAttackMovement(KnockBackDir);
+	ActivateAttackMovement(KnockBackDir);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
@@ -352,7 +349,7 @@ void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType 
 	this->BlockState = NewBlockState;
 }
 
-void UCharacterCombatManager::SetHitstunDuration(int32 StunFrames)
+void UCharacterCombatManager::SetHitstopDuration(int32 StunFrames)
 {
 	if (FightingCharacterOwner->HasAuthority())
 	{
@@ -360,13 +357,13 @@ void UCharacterCombatManager::SetHitstunDuration(int32 StunFrames)
 	}
 	else
 	{
-		Server_SetHitstunDuration(StunFrames);
+		Server_SetHitstopDuration(StunFrames);
 	}
 }
 
-void UCharacterCombatManager::Server_SetHitstunDuration_Implementation(int32 StunFrames)
+void UCharacterCombatManager::Server_SetHitstopDuration_Implementation(int32 StunFrames)
 {
-	SetHitstunDuration(StunFrames);
+	SetHitstopDuration(StunFrames);
 }
 
 

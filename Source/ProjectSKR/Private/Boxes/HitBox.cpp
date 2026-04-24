@@ -126,7 +126,7 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	}
 
 	Server_DealDamage(OtherActor);
-	FightingCharacterOwner->GetCombatManager()->SetHitstunDuration(CurrentDataAsset->HitstopFrames);
+	FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
 }
 
 void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
