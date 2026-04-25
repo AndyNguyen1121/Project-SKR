@@ -175,8 +175,6 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	{
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
-		CombatManager->bStopAttackMovementOnHit = false;
-		CombatManager->bStoppedMovement = false;
 	}
 
 	if (SwitchToIdle)
@@ -322,12 +320,14 @@ void AFightingCharacter::HandlePushBoxCollision()
 		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
 		float DistanceToCover = CombinedExtent - Distance;
 		FVector DirectionToGo = -GetCharacterCameraFacingDirection();
-
-
 		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
-		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), 100.f);
+
+		float InterpSpeed = IsGrounded() ? 100.f : 500.f;
+		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
-		Server_AddActorWorldOffset(Delta);
+
+		if (!GetCombatManager()->bAttackMoveIsActive)
+			Server_AddActorWorldOffset(Delta);
 	}
 
 	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
@@ -392,7 +392,6 @@ void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedCom
 	{
 		Server_SetIsOverlapping(true);
 		OnPushBoxCollided.Broadcast();
-		DEBUG_LOG("Collided")
 	}
 }
 

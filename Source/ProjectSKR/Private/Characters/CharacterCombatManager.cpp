@@ -72,9 +72,9 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 
 void UCharacterCombatManager::FixedUpdate()
 {
+	ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
-	ResolveAttackMovementCollision();
 }
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
@@ -183,10 +183,10 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	}
 }
 
-void UCharacterCombatManager::ResolveAttackMovementCollision()
+bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || bStoppedMovement || !bAttackMoveIsActive)
-		return;
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled())
+		return false;
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
 	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
@@ -216,13 +216,16 @@ void UCharacterCombatManager::ResolveAttackMovementCollision()
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
 		FVector DesiredDistance = Location - FightingCharacterOwner->GetActorLocation();
 		FightingCharacterOwner->Server_AddActorWorldOffset(DesiredDistance);
+		DEBUG_LOG("Crash")
+		return true;
 	}
+
+	return false;
 }
 
 void UCharacterCombatManager::StopAttackMovement()
 {
 	Server_StopMovement();
-	//FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
 	bAttackMoveIsActive = false;
 }
 
@@ -381,11 +384,11 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 	bHitOpponent = true;
 
-	if (bStopAttackMovementOnHit)
+	/*if (bStopAttackMovementOnHit)
 	{
 		StopAttackMovement();
 		DEBUG_LOG("Stop Movement")
-	}
+	}*/
 }
 
 void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)

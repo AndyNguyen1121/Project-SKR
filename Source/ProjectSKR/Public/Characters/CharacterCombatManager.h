@@ -74,7 +74,8 @@ public:
 	UFUNCTION()
 	void StopAttackMovement();
 
-
+	bool ResolveAttackMovementCollision();
+	
 public:
 	// Flags
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -101,10 +102,6 @@ public:
 	bool bIsKnockedDown;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveIsActive;
-	UPROPERTY(VisibleAnywhere)
-	bool bStopAttackMovementOnHit;
-	UPROPERTY(VisibleAnywhere)
-	bool bStoppedMovement;
 
 private:
 	void FixedUpdate();
@@ -126,7 +123,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
 
-	void ResolveAttackMovementCollision();
+	
 
 private:
 	AFightingCharacter* FightingCharacterOwner;
