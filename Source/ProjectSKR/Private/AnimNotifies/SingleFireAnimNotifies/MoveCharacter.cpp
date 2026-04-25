@@ -27,23 +27,16 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 		
 		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bStoppedMovement)
 		{
-			if (Character->bIsOverlapping && bStopOnPushBoxCollision)
-			{
-				return;
-			}
-			else
-			{
-				DEBUG_LOG("Something is wrong here")
-			}
-			
 			FVector DesiredDistance =
 				Character->GetActorForwardVector() * MoveX +
 				Character->GetActorRightVector() * MoveY +
 				Character->GetActorUpVector() * MoveZ;
 
-			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
+
 			Character->GetCombatManager()->bStopAttackMovementOnHit = bStopOnHit;
-			Character->GetCombatManager()->bStopMovementOnPushBoxCollision = bStopOnPushBoxCollision;
+			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
+
+			Character->GetCombatManager()->bAttackMoveIsActive = true;
 			
 		}
 	}

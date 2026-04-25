@@ -7,6 +7,7 @@
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
+#include "Components/BoxComponent.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/Easing.h"
@@ -39,7 +40,6 @@ void UCharacterCombatManager::BeginPlay()
 	if (IsValid(FightingCharacterOwner))
 	{
 		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
-		FightingCharacterOwner->OnPushBoxCollided.AddDynamic(this, &UCharacterCombatManager::StopAttackMovementOnHurtBoxCollision);
 	}
 }
 
@@ -67,12 +67,14 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
 	FixedUpdateAccumulator += DeltaTime;
+	
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
 	HandleStunDuration();
 	HandleHitstopDuration();
+	ResolveAttackMovementCollision();
 }
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
@@ -181,18 +183,47 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	}
 }
 
-void UCharacterCombatManager::StopAttackMovementOnHurtBoxCollision()
+void UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (bStopMovementOnPushBoxCollision)
+	if (!IsValid(FightingCharacterOwner) || bStoppedMovement || !bAttackMoveIsActive)
+		return;
+
+	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
+	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+	FVector NextLocation = CurrentLocation + (Velocity * GetWorld()->GetDeltaSeconds());
+
+	// Sweep from current to next position looking for push boxes
+	FHitResult Hit;
+	FCollisionShape BoxShape = FCollisionShape::MakeBox(FightingCharacterOwner->PushBox->GetUnscaledBoxExtent());
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(FightingCharacterOwner);
+	Params.AddIgnoredComponent(FightingCharacterOwner->PushBox);
+
+	bool bHit = GetWorld()->SweepSingleByChannel(
+	Hit,
+	CurrentLocation,
+	NextLocation,
+	FightingCharacterOwner->GetActorQuat(),
+	ECC_GameTraceChannel7,
+	BoxShape,
+	Params);
+
+	if (bHit)
 	{
 		StopAttackMovement();
+		FVector Location = Hit.Location;
+		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
+		FVector DesiredDistance = Location - FightingCharacterOwner->GetActorLocation();
+		FightingCharacterOwner->Server_AddActorWorldOffset(DesiredDistance);
 	}
 }
 
 void UCharacterCombatManager::StopAttackMovement()
 {
 	Server_StopMovement();
-	FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+	//FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+	bAttackMoveIsActive = false;
 }
 
 void UCharacterCombatManager::Server_StopMovement_Implementation()

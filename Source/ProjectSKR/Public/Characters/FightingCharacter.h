@@ -115,6 +115,15 @@ public:
 	bool IsGrounded();
 
 	void RotateTowardsEnemy();
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetIsOverlapping(bool active);
+
+	FVector GetCharacterCameraFacingDirection();
+
+	float GetDistanceToEnemy();
+	
+	void HandlePushBoxCollision();
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -145,9 +154,6 @@ public:
 
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsOverlapping;
-
-	UFUNCTION(Server, Reliable)
-	void Server_SetIsOverlapping(bool active);
 
 protected:
 	
@@ -203,6 +209,8 @@ private:
 	UFUNCTION()
 	void HandlePushCollisionsEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
+	void FixedUpdate();
+
 private:
 	
 	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
@@ -225,6 +233,12 @@ private:
 
 	// Time above ground
 	float TimeSinceLastGrounded;
+
+	// Fixed Update
+	float FixedUpdateInterval = 1.0f / 60.0f;
+	
+	float FixedUpdateAccumulator = 0.0f;
+
 
 	
 	

@@ -100,11 +100,11 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsKnockedDown;
 	UPROPERTY(VisibleAnywhere)
+	bool bAttackMoveIsActive;
+	UPROPERTY(VisibleAnywhere)
 	bool bStopAttackMovementOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bStoppedMovement;
-	UPROPERTY(VisibleAnywhere)
-	bool bStopMovementOnPushBoxCollision;
 
 private:
 	void FixedUpdate();
@@ -126,8 +126,7 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
 
-	UFUNCTION()
-	void StopAttackMovementOnHurtBoxCollision();
+	void ResolveAttackMovementCollision();
 
 private:
 	AFightingCharacter* FightingCharacterOwner;

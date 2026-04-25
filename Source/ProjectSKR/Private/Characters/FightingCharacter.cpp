@@ -36,6 +36,7 @@ AFightingCharacter::AFightingCharacter()
 	PushBox = CreateDefaultSubobject<UBoxComponent>(FName("PushBox"));
 	PushBox->SetCollisionProfileName(FName("PushBox"));
 	PushBox->SetupAttachment(RootComponent);
+	PushBox->SetUseCCD(true);
 }
 
 // Called when the game starts or when spawned
@@ -98,29 +99,13 @@ void AFightingCharacter::Tick(float DeltaTime)
 	UpdateDirToEnemy();
 	HandleTimeSinceLastGrounded();
 	TimeSinceLastJumped += DeltaTime;
-
-	if (bIsOverlapping && Enemy)
+	
+	while (FixedUpdateAccumulator >= FixedUpdateInterval)
 	{
-		AFightingCharacter* EnemyCharacter = Enemy;
-		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
-		FlatEnemyPosition.Z = 0;
-
-		FVector FlatPlayerPosition = GetActorLocation();
-		FlatPlayerPosition.Z = 0;
-
-		float Distance = FVector::Dist(FlatEnemyPosition, FlatPlayerPosition);
-		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
-		float DistanceToCover = CombinedExtent - Distance;
-		FVector DirectionToGo = (FlatPlayerPosition - FlatEnemyPosition).GetSafeNormal();
-
-
-		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
-		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, DeltaTime, 500.f);
-		FVector Delta = DesiredDistance - GetActorLocation();
-		Server_AddActorWorldOffset((DirectionToGo * DistanceToCover) * 1.25f);
+		FixedUpdate();
+		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
-
-	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
+	FixedUpdateAccumulator += DeltaTime;
 	
 }
 
@@ -190,7 +175,6 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	{
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
-		CombatManager->bStopAttackMovementOnHit = false;
 		CombatManager->bStopAttackMovementOnHit = false;
 		CombatManager->bStoppedMovement = false;
 	}
@@ -312,6 +296,43 @@ void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
 	bIsOverlapping = active;
 }
 
+FVector AFightingCharacter::GetCharacterCameraFacingDirection()
+{
+	const FVector CameraRight = CachedCamera->GetActorRightVector();
+	return CameraRight.Dot(DirToEnemy) < 0 ? -CameraRight : CameraRight;
+}
+
+float AFightingCharacter::GetDistanceToEnemy()
+{
+	return GetDistanceTo(Enemy);
+}
+
+void AFightingCharacter::HandlePushBoxCollision()
+{
+	if (bIsOverlapping && Enemy)
+	{
+		AFightingCharacter* EnemyCharacter = Enemy;
+		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
+		FlatEnemyPosition.Z = 0;
+
+		FVector FlatPlayerPosition = GetActorLocation();
+		FlatPlayerPosition.Z = 0;
+
+		float Distance = FVector::Dist(FlatEnemyPosition, FlatPlayerPosition);
+		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
+		float DistanceToCover = CombinedExtent - Distance;
+		FVector DirectionToGo = -GetCharacterCameraFacingDirection();
+
+
+		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
+		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), 100.f);
+		FVector Delta = DesiredDistance - GetActorLocation();
+		Server_AddActorWorldOffset(Delta);
+	}
+
+	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
+}
+
 void AFightingCharacter::HandleMovement()
 {
 	if (!IsLocallyControlled())
@@ -325,7 +346,7 @@ void AFightingCharacter::HandleMovement()
 
 	if (IsValid(GetWorld()))
 	{
-		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
+		const FVector CameraRight = CachedCamera->GetActorRightVector();
 		AddMovementInput(CameraRight, 1 * FMath::Sign(InputManager->RawMovementInput.X));
 	}
 }
@@ -341,9 +362,10 @@ void AFightingCharacter::HandleRotation()
 		{
 			Enemy = GameState->GetEnemyPlayer(this);
 
-			if (GetCharacterMovement()->IsMovingOnGround())
+			if (GetCharacterMovement()->IsMovingOnGround() && CachedCamera)
 			{
-				RotateTowardsEnemy();
+				const FVector CameraRight = CachedCamera->GetActorRightVector();
+				SetActorRotation(GetCharacterCameraFacingDirection().Rotation());
 			}
 			
 		}
@@ -370,6 +392,7 @@ void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedCom
 	{
 		Server_SetIsOverlapping(true);
 		OnPushBoxCollided.Broadcast();
+		DEBUG_LOG("Collided")
 	}
 }
 
@@ -384,6 +407,11 @@ void AFightingCharacter::HandlePushCollisionsEnd(UPrimitiveComponent* Overlapped
 		Server_SetIsOverlapping(false);
 		bIsOverlapping = false;
 	}
+}
+
+void AFightingCharacter::FixedUpdate()
+{
+	HandlePushBoxCollision();
 }
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)

@@ -4,6 +4,7 @@
 #include "StateMachine/Character/CharacterCombatStateTemplate.h"
 
 #include "Characters/CharacterBoxManager.h"
+#include "Characters/CharacterCombatManager.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -48,4 +49,6 @@ void UCharacterCombatStateTemplate::ExitState()
 {
 	if (CombatStateMachine)
 		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->SetAllHitBoxDamageActive(false);
+
+	FightingCharacter->GetCombatManager()->bAttackMoveIsActive = false;
 }
