@@ -114,6 +114,7 @@ void UCharacterStateMachineManager::SwitchToIdle()
 
 void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
 {
+	CurrentState->ExitState();
 	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
 }
 

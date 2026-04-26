@@ -3,6 +3,7 @@
 
 #include "StateMachine/Character/CustomScripts/DashCombatState.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
@@ -46,5 +47,5 @@ void UDashCombatState::UpdateState()
 
 void UDashCombatState::ExitState()
 {
-	
+	FightingCharacter->GetCombatManager()->bAttackMoveIsActive = false;
 }

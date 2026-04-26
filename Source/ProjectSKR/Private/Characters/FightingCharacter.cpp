@@ -325,7 +325,11 @@ void AFightingCharacter::HandlePushBoxCollision()
 		FVector DirectionToGo = -GetCharacterCameraFacingDirection();
 		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
 
-		float InterpSpeed = IsGrounded() || Enemy->IsGrounded() != IsGrounded() ? 100.f : 500.f;
+
+		bool BothPlayersInAir = !Enemy->IsGrounded() && !IsGrounded();
+		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
+		float InterpSpeed = (BothPlayersInAir && BothMovingSameVerticalDirection) ? 400.f : 100.f;
+		
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
 

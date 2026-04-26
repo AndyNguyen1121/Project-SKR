@@ -72,7 +72,6 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 
 void UCharacterCombatManager::FixedUpdate()
 {
-	
 	HandleStunDuration();
 	HandleHitstopDuration();
 }
