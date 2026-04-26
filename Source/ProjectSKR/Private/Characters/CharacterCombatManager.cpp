@@ -200,6 +200,13 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	Params.AddIgnoredActor(FightingCharacterOwner);
 	Params.AddIgnoredComponent(FightingCharacterOwner->PushBox);
 
+	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->DirToEnemy) < 0)
+	{
+		FVector Offset = -FightingCharacterOwner->DirToEnemy * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X;
+		CurrentLocation += Offset;
+		NextLocation += Offset;
+	}
+
 	bool bHit = GetWorld()->SweepSingleByChannel(
 	Hit,
 	CurrentLocation,
@@ -208,6 +215,29 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	ECC_GameTraceChannel7,
 	BoxShape,
 	Params);
+
+	DrawDebugBox(
+	  GetWorld(),
+	  CurrentLocation,
+	  BoxShape.GetExtent(),
+	  FightingCharacterOwner->GetActorQuat(),
+	  FColor::Blue,  
+	  false, -1.f, 0, 2.f);
+
+	DrawDebugBox(
+		GetWorld(),
+		NextLocation,
+		BoxShape.GetExtent(),
+		FightingCharacterOwner->GetActorQuat(),
+		Hit.bBlockingHit ? FColor::Red : FColor::Green,  
+		false, -1.f, 0, 2.f);
+
+	DrawDebugLine(
+		GetWorld(),
+		CurrentLocation,
+		NextLocation,
+		FColor::Yellow,
+		false, -1.f, 0, 1.f);
 
 	if (bHit)
 	{
@@ -244,8 +274,10 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	AActor* EnemyActor)
 {
 	ProcessStun(AttackAttributes);
-	ProcessKnockup(AttackAttributes);
+
+	// MAKE SURE KNOCKBACK GOES BEFORE KNOCKUP
 	ProcessKnockback(AttackAttributes);
+	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
 }
 
