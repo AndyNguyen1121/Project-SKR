@@ -56,13 +56,13 @@ void AFightingGameCamera::Tick(float DeltaTime)
 	float FlatBetweenMagnitude = FlatBetween.Size();
 	FlatBetween.Normalize();
 
-	if (FlatBetween.IsNearlyZero())
+	if (FlatBetweenMagnitude < 0.2f)
 		return;
 
 	float Dot = UKismetMathLibrary::Dot_VectorVector(FlatBetween, GetActorRightVector());
 	float CurrentSign = UKismetMathLibrary::SignOfFloat(Dot);
-
-	if (FMath::Abs(Dot) > 0.2f)
+	
+	if (FMath::Abs(Dot) > 0.1f)
 	{
 		if (LastDotSign != 0 && CurrentSign != LastDotSign)
 		{
