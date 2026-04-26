@@ -35,15 +35,18 @@ AFightingCharacter::AFightingCharacter()
 	
 	PushBox = CreateDefaultSubobject<UBoxComponent>(FName("PushBox"));
 	PushBox->SetCollisionProfileName(FName("PushBox"));
-	PushBox->SetupAttachment(RootComponent);
-	PushBox->SetUseCCD(true);
+	PushBox->SetupAttachment(GetRootComponent());
+	PushBox->SetIsReplicated(true);
+	
 }
 
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
+
+
+
 	if (CombatManager)
 	{
 		CombatManager->bHitOpponent = false;
@@ -80,8 +83,8 @@ void AFightingCharacter::BeginPlay()
 		BattleUI->AddToViewport();
 	}
 
-	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::HandlePushCollisions);
-	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::HandlePushCollisionsEnd);
+	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
+	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
 }
 
 
@@ -322,7 +325,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 		FVector DirectionToGo = -GetCharacterCameraFacingDirection();
 		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
 
-		float InterpSpeed = IsGrounded() ? 100.f : 500.f;
+		float InterpSpeed = IsGrounded() || Enemy->IsGrounded() != IsGrounded() ? 100.f : 500.f;
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
 
@@ -344,9 +347,19 @@ void AFightingCharacter::HandleMovement()
 	if (InputManager->LocalMovementDirection.Y < 0.0f)
 		return;
 
-	if (IsValid(GetWorld()))
+	if (IsValid(GetWorld()) && Enemy)
 	{
 		const FVector CameraRight = CachedCamera->GetActorRightVector();
+
+		float CombinedExtent  = Enemy->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
+		FVector PlayerMovementDirection = CameraRight * FMath::Sign(InputManager->RawMovementInput.X);
+
+		// if too close to enemy and both players are walking towards each other, stop movement
+		if (GetDistanceToEnemy() <= CombinedExtent - 15
+			&& (!Enemy->GetInputManager()->ClampedMovementDirection.IsNearlyZero() && !GetInputManager()->ClampedMovementDirection.IsNearlyZero())
+			&& PlayerMovementDirection.Dot(DirToEnemy) > 0)
+			return;
+
 		AddMovementInput(CameraRight, 1 * FMath::Sign(InputManager->RawMovementInput.X));
 	}
 }
@@ -382,7 +395,7 @@ void AFightingCharacter::OnRep_SetMaxHealth(float Value)
 	// TODO: update UI
 }
 
-void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+void AFightingCharacter::EnablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!HasAuthority())
 		return;
@@ -395,7 +408,7 @@ void AFightingCharacter::HandlePushCollisions(UPrimitiveComponent* OverlappedCom
 	}
 }
 
-void AFightingCharacter::HandlePushCollisionsEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+void AFightingCharacter::DisablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (!HasAuthority())

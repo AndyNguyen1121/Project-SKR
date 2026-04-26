@@ -67,12 +67,12 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
 	FixedUpdateAccumulator += DeltaTime;
-	
+	ResolveAttackMovementCollision();
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
-	ResolveAttackMovementCollision();
+	
 	HandleStunDuration();
 	HandleHitstopDuration();
 }
@@ -185,7 +185,7 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled())
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive)
 		return false;
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
