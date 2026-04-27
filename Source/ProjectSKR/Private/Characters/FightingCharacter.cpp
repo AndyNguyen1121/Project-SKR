@@ -359,7 +359,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
 
-		if (!GetCombatManager()->bAttackMoveIsActive)
+		//if (!GetCombatManager()->bAttackMoveIsActive)
 			Server_AddActorWorldOffset(Delta);
 	}
 

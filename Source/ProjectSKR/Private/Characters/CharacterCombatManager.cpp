@@ -67,11 +67,12 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
 	FixedUpdateAccumulator += DeltaTime;
-	ResolveAttackMovementCollision();
+	
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
+	ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
 }

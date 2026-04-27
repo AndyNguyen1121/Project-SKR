@@ -32,9 +32,15 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				DEBUG_LOG("cancelled")
 				return;
 			}
+
+			FVector ForwardDir = Character->GetDirectionToEnemy();
+			if (Character->GetDirectionToEnemy().Dot(Character->GetActorForwardVector()) < 0)
+			{
+				ForwardDir = -Character->GetDirectionToEnemy();
+			}
 			
 			FVector DesiredDistance =
-				Character->GetDirectionToEnemy() * MoveX +
+				ForwardDir * MoveX  +
 				Character->GetActorRightVector() * MoveY +
 				FVector::UpVector * MoveZ;
 
