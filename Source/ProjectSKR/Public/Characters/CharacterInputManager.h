@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "InputActionValue.h"
 #include "Components/ActorComponent.h"
+#include "Containers/CircularQueue.h"
+#include "Structs/BufferedInput.h"
 #include "CharacterInputManager.generated.h"
 
 
@@ -138,7 +140,7 @@ protected:
 
 protected:
 	// Input Buffer
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, Replicated)
 	TArray<FBufferedInput> InputBuffer;
 
 	UPROPERTY()
@@ -152,4 +154,6 @@ protected:
 
 	float FixedUpdateInterval = 1.0f / 60.0f; 
 	float FixedUpdateAccumulator = 0.0f;
+
+	FBufferedInput* HeldInput;
 };

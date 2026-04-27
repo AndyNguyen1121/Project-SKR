@@ -28,6 +28,8 @@ UCharacterInputManager::UCharacterInputManager()
 	{
 		DEBUG_ERR("No fighting character found for InputManager.")
 	}
+
+	HeldInput = nullptr;
 }
 
 
@@ -39,6 +41,8 @@ void UCharacterInputManager::BeginPlay()
 	CachedCamera =  UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
 	CachedPawn = CachedPC->GetPawn();
 	AddTickPrerequisiteActor(FightingCharacterOwner);
+
+	InputBuffer.Reserve(30);
 }
 
 void UCharacterInputManager::HandleMovementInput()
@@ -160,7 +164,10 @@ void UCharacterInputManager::TickInputBuffer()
 {
 	for (FBufferedInput& BufferedInput : InputBuffer)
 	{
-		BufferedInput.FramesElapsed++;
+		BufferedInput.FramesElapsedSincePressed++;
+
+		if (BufferedInput.bIsBeingHeld)
+			BufferedInput.FramesHeld++;
 	}
 }
 
@@ -170,15 +177,29 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
 		return;
 
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [Value, this, AxisType](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Started, [Value, this, AxisType](const FInputActionValue& InputValue)
 	{
 		*Value = InputValue.Get<float>();
-		this->InputBuffer.Add(FBufferedInput(AxisType));
+
+		FBufferedInput NewInput;
+		NewInput.Input = AxisType;
+		NewInput.bIsBeingHeld = true;
+		InputBuffer.Add(NewInput);
+		HeldInput = &NewInput;
+
 	});
 
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value, this](const FInputActionValue& InputValue)
 	{
 		*Value = 0;
+
+		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
+		{
+			return Input.bIsBeingHeld;
+		});
+		
+		if (PreviousHeld)
+			PreviousHeld->bIsBeingHeld = false;
 	});
 }
 
@@ -188,7 +209,7 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	if (!IsValid(InputComponent) || !IsValid(InputAction) || !Value)
 		return;
 	
-	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Triggered, [this, Direction, Value](const FInputActionValue& InputValue)
+	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Started, [this, Direction, Value](const FInputActionValue& InputValue)
 	{
 		*Value = InputValue.Get<float>();
 		
@@ -196,25 +217,32 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 			return;
 		
 		FVector DotA = FVector::ZeroVector;
-		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
+		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();\
+
+		if (HeldInput)
+			HeldInput->bIsBeingHeld = false;
 		
 		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
 		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);
-		if (DotProduct > 0)
-		{
-			this->InputBuffer.Add(FBufferedInput(EInputType::EIT_Forward));
-		}
-		else if (DotProduct < 0)
-		{
-			this->InputBuffer.Add(FBufferedInput(EInputType::EIT_Back));
-		}
-
 		
+		FBufferedInput NewInput;
+		NewInput.Input = DotProduct >= 0 ? EInputType::EIT_Forward : EInputType::EIT_Back;
+		NewInput.bIsBeingHeld = true;
+		InputBuffer.Add(NewInput);
+		HeldInput = &NewInput;
 	});
-
+	
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [this, Value, Direction](const FInputActionValue& InputValue)
 	{
 		*Value = 0;
+
+		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
+		{
+			return Input.bIsBeingHeld;
+		});
+		
+		if (PreviousHeld)
+			PreviousHeld->bIsBeingHeld = false;
 	});
 }
 
@@ -322,13 +350,14 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
 	DOREPLIFETIME(UCharacterInputManager, ClampedMovementDirection)
+	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
 void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 {
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		if (InputBuffer[i].FramesElapsed > MaxFrames)
+		if (InputBuffer[i].FramesElapsedSincePressed > MaxFrames && !InputBuffer[i].bIsBeingHeld)
 		{
 			InputBuffer.RemoveAt(i);
 		}
@@ -376,7 +405,7 @@ bool UCharacterInputManager::CheckInputExemptions(TArray<EInputType> Exemptions,
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
 		// ignore expired inputs
-		if (InputBuffer[i].FramesElapsed > FramesToCheck)
+		if (InputBuffer[i].FramesElapsedSincePressed > FramesToCheck)
 			break;
 		
 		InputsToCheck.Add(InputBuffer[i].Input);
@@ -430,7 +459,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 			RangeOfInputsToCheck.Add(InputBuffer[i - j].Input);
 
 			// ignore expired inputs
-			if (InputBuffer[i - j].FramesElapsed > FramesToCheck)
+			if (InputBuffer[i - j].FramesElapsedSincePressed > FramesToCheck)
 				return false;
 
 			// Prevent directional input if the player stopped
