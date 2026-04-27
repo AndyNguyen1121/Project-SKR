@@ -243,8 +243,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		StopAttackMovement();
 		FVector Location = Hit.Location;
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
-		FVector DesiredDistance = Location - FightingCharacterOwner->GetActorLocation();
-		FightingCharacterOwner->Server_AddActorWorldOffset(DesiredDistance);
+		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
+		FightingCharacterOwner->LaunchCharacter(Direction * 600, true, true);
 		DEBUG_LOG("Crash")
 		return true;
 	}
@@ -264,16 +264,16 @@ void UCharacterCombatManager::Server_StopMovement_Implementation()
 }
 
 
-void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor)
+void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames)
 {
-	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor);
+	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor, HitStopFrames);
 }
 
 void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
-	AActor* EnemyActor)
+                                                                            AActor* EnemyActor, int32 HitStunFrames)
 {
 	ProcessStun(AttackAttributes);
-
+	SetHitstopDuration(HitStunFrames);
 	// MAKE SURE KNOCKBACK GOES BEFORE KNOCKUP
 	ProcessKnockback(AttackAttributes);
 	ProcessKnockup(AttackAttributes);

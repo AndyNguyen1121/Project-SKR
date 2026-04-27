@@ -40,10 +40,10 @@ public:
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION()
-	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor);
+	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor);
+	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor, int32 HitStunFrames);
 
 	void ActivateAttackMovement(const FVector& Distance);
 

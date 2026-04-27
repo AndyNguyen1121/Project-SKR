@@ -133,7 +133,7 @@ void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
 {
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(CurrentBoxInfo.AttackAttributes, GetOwner());
+		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(CurrentBoxInfo.AttackAttributes, GetOwner(), CurrentDataAsset->HitstopFrames);
 	}
 }
 
