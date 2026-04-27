@@ -34,7 +34,9 @@ protected:
 	UFUNCTION(BlueprintPure)
 	UPlayerCharacterHover* GetHoverAtIndex(int Index) { return Index > Players.Num()-1 ? nullptr : Players[Index]; }
 
-	void CheckAllOverlap();
+	void CheckAllOverlap(int StartIndex = 0);
+
+	//UFUNCTION()
 	//UFUNCTION(BlueprintCallable)
 	//void MovePlayer1Hover(FVector2D MoveBy);
 
@@ -56,6 +58,9 @@ protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UGridPanel* CharacterGrid;
+
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UCharacterSelectDisplay* Character1Display;
 
 	//UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	//FVector2D P1Pos = {0,1};

@@ -46,6 +46,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void LoadCharacterHoverData(class UGridSlot* gridSlot, UTexture2D* normal, UTexture2D* overlap, FColor color);
 
+	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
+	int GetPlayerIndex() { return PlayerIndex; }
+
+	void SetPlayerIndex(int index) { PlayerIndex = index; }
+
 protected:
 	UPROPERTY(BlueprintReadOnly, BlueprintGetter = GetGridSlot)
 	class UGridSlot* GridSlot;
@@ -62,5 +67,7 @@ protected:
 	UPROPERTY(BlueprintReadWrite, BlueprintGetter = GetSelectedCharacter)
 	class UCharacterSelectButton* SelectCharacter = nullptr;
 
+	UPROPERTY(BlueprintReadOnly, BlueprintGetter = GetPlayerIndex)
+	int PlayerIndex = -1;
 
 };

@@ -7,6 +7,7 @@
 #include "UI/CharacterSelectButton.h"
 #include "UI/PlayerCharacterHover.h"
 #include "Blueprint/WidgetTree.h"
+#include "UI/CharacterSelectDisplay.h"
 
 void UCharacterSelectUI::NativeConstruct() {
 	Super::NativeConstruct();
@@ -57,6 +58,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		c->SetLayer(1);
 		hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
 		hover->MoveHover();
+		hover->SetPlayerIndex(i);
 	}
 	
 	CheckAllOverlap();
@@ -86,6 +88,10 @@ void UCharacterSelectUI::MoveHover(UPlayerCharacterHover* hover, FVector2D MoveB
 
 	CheckAllOverlap();
 
+	if (hover->GetPlayerIndex() == 0) {
+		Character1Display->LoadData(CharacterButtonList[hover->GetPosition()]->GetName());
+	}
+
 	//Player1Hover->CheckOverlap(Player2Hover);
 }
 
@@ -109,6 +115,10 @@ void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 	hover->MoveHover();
 
 	CheckAllOverlap();
+
+	if (PlayerIndex == 0) {
+		Character1Display->LoadData(CharacterButtonList[hover->GetPosition()]->GetName());
+	}
 }
 
 bool UCharacterSelectUI::SelectCharacter(UPlayerCharacterHover* hover, UCharacterSelectButton*& SelectedCharater)
@@ -117,6 +127,9 @@ bool UCharacterSelectUI::SelectCharacter(UPlayerCharacterHover* hover, UCharacte
 	if (CharacterButtonList.Contains(hover->GetPosition())) {
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
+		if (hover->GetPlayerIndex() == 0) {
+			Character1Display->SetLockedInStatus(true);
+		}
 		return true;
 	}
 	return false;
@@ -127,14 +140,17 @@ bool UCharacterSelectUI::DeselectCharacter(UPlayerCharacterHover* hover)
 	if (!hover->IsLockedIn()) { return false; }
 
 	hover->SetSelectedCharacter(nullptr);
+	if (hover->GetPlayerIndex() == 0) {
+		Character1Display->SetLockedInStatus(false);
+	}
 	return true;
 }
 
-void UCharacterSelectUI::CheckAllOverlap()
+void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
 {
-	if (Players.Num() > 1) {
+	if (Players.Num() > StartIndex+1) {
 		for (size_t i = 1; i < Players.Num(); i++) {
-			Players[0]->CheckOverlap(Players[i]);
+			Players[StartIndex]->CheckOverlap(Players[i]);
 		}
 	}
 }
