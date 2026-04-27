@@ -232,7 +232,11 @@ void AFightingCharacter::InitiateJump(int Direction)
 
 void AFightingCharacter::InitiateDash(int Direction, float Duration)
 {
-	FVector DesiredDistance = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * DashDistance;
+	float DirectionAdjustment = 1;
+	if (GetDirectionToEnemy().Dot(CachedCamera->GetActorRightVector()) < 0)
+		DirectionAdjustment = -1;
+	
+	FVector DesiredDistance = GetDirectionToEnemy() * DirectionAdjustment * FMath::Sign(Direction) * DashDistance;
 
 	// If no input, default to actor's forward dir
 	if (Direction == 0)
@@ -336,7 +340,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 
 		bool BothPlayersInAir = !Enemy->IsGrounded() && !IsGrounded();
 		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
-		float InterpSpeed = (BothPlayersInAir && BothMovingSameVerticalDirection) ? 400.f : 100.f;
+		float InterpSpeed = (BothPlayersInAir && BothMovingSameVerticalDirection) ? 400.f : 150.f;
 		
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
@@ -350,7 +354,8 @@ void AFightingCharacter::HandlePushBoxCollision()
 		PushBox->GetComponentLocation(),
 		PushBox->GetUnscaledBoxExtent(),
 		PushBox->GetComponentQuat(),  
-		FColor::Yellow);}
+		FColor::Yellow);
+}
 
 FVector AFightingCharacter::GetDirectionToEnemy()
 {
