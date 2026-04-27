@@ -313,7 +313,6 @@ void UCharacterInputManager::TickComponent(float DeltaTime, ELevelTick TickType,
 	{
 		FixedUpdate();
 		FixedUpdateAccumulator -= FixedUpdateInterval;
-		CleanupExpiredInputs(300);
 	}
 	FixedUpdateAccumulator += DeltaTime;
 	
@@ -373,6 +372,8 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 {
 	if (!FightingCharacterOwner || !FightingCharacterOwner->IsLocallyControlled() || !DataAsset)
 		return false;
+	
+	CleanupExpiredInputs(300);
 
 	// If input exemption is part of buffer, return false
 	if (CheckInputExemptions(DataAsset->InputExemptions, DataAsset->FrameInputWindow))
@@ -391,7 +392,6 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 				break;
 			}
 		}
-
 		return CombinationFound;
 	}
 
@@ -404,16 +404,8 @@ bool UCharacterInputManager::CheckInputExemptions(TArray<EInputType> Exemptions,
 	TArray<EInputType> InputsToCheck;
 	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
 	{
-		// ignore expired inputs
-		if (InputBuffer[i].FramesElapsedSincePressed > FramesToCheck)
-			break;
-		
-		InputsToCheck.Add(InputBuffer[i].Input);
-	}
-
-	for (EInputType Input : Exemptions)
-	{
-		if (InputsToCheck.Contains(Input))
+		if ((InputBuffer[i].FramesElapsedSincePressed < FramesToCheck || InputBuffer[i].bIsBeingHeld)
+			&& Exemptions.Contains(InputBuffer[i].Input))
 		{
 			return true;
 		}
@@ -446,40 +438,22 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	if (InputBuffer.Num() < NumInputsToCheck || InputBuffer.Num() == 0)
 		return false;
 	
-	for (int i = InputBuffer.Num() - 1; i >= 0; --i)
+	for (int i = 0; i < InputBuffer.Num(); ++i)
 	{
-		if (i < NumInputsToCheck - 1)
+		/*// Prevent directional input if the player stopped
+		if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && ClampedMovementDirection.IsNearlyZero())
+			return false;*/
+
+		if ((InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck || InputBuffer[i].bIsBeingHeld)
+			&& CopyOfInputsToSearch.Contains(InputBuffer[i].Input))
 		{
-			return false;
+			CopyOfInputsToSearch.Remove(InputBuffer[i].Input);
 		}
+
+		if (CopyOfInputsToSearch.Num() == 0)
 		
-		TSet<EInputType> RangeOfInputsToCheck;
-		for (int j = 0; j < NumInputsToCheck; ++j)
-		{
-			RangeOfInputsToCheck.Add(InputBuffer[i - j].Input);
-
-			// ignore expired inputs
-			if (InputBuffer[i - j].FramesElapsedSincePressed > FramesToCheck)
-				return false;
-
-			// Prevent directional input if the player stopped
-			if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && ClampedMovementDirection.IsNearlyZero())
-				return false;
-		}
-
-		// check if all inputs are there
-		bool bAllFound = true;
-		for (EInputType Input : CopyOfInputsToSearch)
-		{
-			if (!RangeOfInputsToCheck.Contains(Input))
-			{
-				bAllFound = false;
-				break;
-			}
-		}
-
 		// SUCCESS: consume inputs if check is successful
-		if (bAllFound)
+		if (CopyOfInputsToSearch.Num() == 0)
 		{
 			ConsumeInput(CopyOfInputsToSearch);
 			return true;

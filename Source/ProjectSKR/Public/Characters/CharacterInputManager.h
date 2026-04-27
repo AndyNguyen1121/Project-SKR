@@ -57,6 +57,7 @@ public:
 	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
+	/** Return true if an exemption is found. */
 	UFUNCTION()
 	bool CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck);
 
