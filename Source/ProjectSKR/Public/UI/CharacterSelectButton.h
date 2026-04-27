@@ -20,7 +20,7 @@ public:
 	//FVector2D GetGridPos() { return GridPos; }
 
 	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
-	virtual class AFightingCharacter* GetCharacter() { return ButtonCharacter; }
+	virtual TSubclassOf<class AFightingCharacter> GetCharacter() { return ButtonCharacter; }
 
 	//UFUNCTION(BlueprintCallable)
 	//void SetGridPos(FVector2D pos) { GridPos = }
@@ -36,5 +36,5 @@ protected:
 	FString CharacterName;
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacter)
-	class AFightingCharacter* ButtonCharacter;
+	TSubclassOf<class AFightingCharacter> ButtonCharacter;
 };
