@@ -12,6 +12,7 @@
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
+#include "Game/GameMode/FightingGameMode.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Misc/Easing.h"
@@ -45,8 +46,11 @@ void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-
-
+	if (AFightingGameState* GS = GetWorld()->GetGameState<AFightingGameState>())
+	{
+		CachedGameState = GS;
+	}
+	
 	if (CombatManager)
 	{
 		CombatManager->bHitOpponent = false;
@@ -99,7 +103,6 @@ void AFightingCharacter::Tick(float DeltaTime)
 	// Movement logic
 	HandleMovement();
 	HandleRotation();
-	UpdateDirToEnemy();
 	HandleTimeSinceLastGrounded();
 	TimeSinceLastJumped += DeltaTime;
 	
@@ -152,7 +155,7 @@ bool AFightingCharacter::IsGrounded()
 
 void AFightingCharacter::RotateTowardsEnemy()
 {
-	SetActorRotation(DirToEnemy.Rotation());
+	SetActorRotation(GetDirectionToEnemy().Rotation());
 }
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
@@ -212,7 +215,12 @@ void AFightingCharacter::InitiateJump(int Direction)
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	FVector LaunchVelocity = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * JumpForwardForce;
+
+	float DirectionAdjustment = 1;
+	if (GetDirectionToEnemy().Dot(CachedCamera->GetActorRightVector()) < 0)
+		DirectionAdjustment = -1;
+	
+    FVector LaunchVelocity = GetDirectionToEnemy() * DirectionAdjustment * FMath::Sign(Direction) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
 
@@ -229,7 +237,7 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	// If no input, default to actor's forward dir
 	if (Direction == 0)
 	{
-		DesiredDistance = DirToEnemy * DashDistance;
+		DesiredDistance = GetDirectionToEnemy() * DashDistance;
 	}
 	CombatManager->ActivateAttackMovement(DesiredDistance);
 }
@@ -300,7 +308,7 @@ void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
 FVector AFightingCharacter::GetCharacterCameraFacingDirection()
 {
 	const FVector CameraRight = CachedCamera->GetActorRightVector();
-	return CameraRight.Dot(DirToEnemy) < 0 ? -CameraRight : CameraRight;
+	return CameraRight.Dot(GetDirectionToEnemy()) < 0 ? -CameraRight : CameraRight;
 }
 
 float AFightingCharacter::GetDistanceToEnemy()
@@ -322,7 +330,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 		float Distance = FVector::Dist(FlatEnemyPosition, FlatPlayerPosition);
 		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
 		float DistanceToCover = CombinedExtent - Distance;
-		FVector DirectionToGo = -GetCharacterCameraFacingDirection();
+		FVector DirectionToGo = -GetDirectionToEnemy();
 		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
 
 
@@ -337,7 +345,16 @@ void AFightingCharacter::HandlePushBoxCollision()
 			Server_AddActorWorldOffset(Delta);
 	}
 
-	DrawDebugBox(GetWorld(), PushBox->GetComponentLocation(), PushBox->GetUnscaledBoxExtent(), FColor::Yellow);
+	DrawDebugBox(
+		GetWorld(),
+		PushBox->GetComponentLocation(),
+		PushBox->GetUnscaledBoxExtent(),
+		PushBox->GetComponentQuat(),  
+		FColor::Yellow);}
+
+FVector AFightingCharacter::GetDirectionToEnemy()
+{
+	return CachedGameState->GetDirectionToEnemy(this);
 }
 
 void AFightingCharacter::HandleMovement()
@@ -361,7 +378,7 @@ void AFightingCharacter::HandleMovement()
 		// if too close to enemy and both players are walking towards each other, stop movement
 		if (GetDistanceToEnemy() <= CombinedExtent - 15
 			&& (!Enemy->GetInputManager()->ClampedMovementDirection.IsNearlyZero() && !GetInputManager()->ClampedMovementDirection.IsNearlyZero())
-			&& PlayerMovementDirection.Dot(DirToEnemy) > 0)
+			&& PlayerMovementDirection.Dot(GetDirectionToEnemy()) > 0)
 			return;
 
 		AddMovementInput(CameraRight, 1 * FMath::Sign(InputManager->RawMovementInput.X));
@@ -382,7 +399,7 @@ void AFightingCharacter::HandleRotation()
 			if (GetCharacterMovement()->IsMovingOnGround() && CachedCamera)
 			{
 				const FVector CameraRight = CachedCamera->GetActorRightVector();
-				SetActorRotation(GetCharacterCameraFacingDirection().Rotation());
+				SetActorRotation(GetDirectionToEnemy().Rotation());
 			}
 			
 		}
@@ -463,27 +480,6 @@ void AFightingCharacter::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
 void AFightingCharacter::Multicast_AddActorWorldOffset_Implementation(FVector Offset)
 {
 	AddActorWorldOffset(Offset, true);
-}
-
-void AFightingCharacter::UpdateDirToEnemy()
-{
-	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
-	{
-		FVector savedDirToEnemy = DirToEnemy;
-		if (IsValid(GameState->GetEnemyPlayer(this)))
-		{
-			Enemy = GameState->GetEnemyPlayer(this);
-			DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
-			DirToEnemy.Z = 0;
-			DirToEnemy.Normalize();
-		}
-
-		// if direction is near zero, then revert direction back to last direction
-		if (DirToEnemy.IsNearlyZero())
-		{
-			DirToEnemy = savedDirToEnemy;
-		}
-	}
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

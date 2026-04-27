@@ -196,7 +196,7 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 			return;
 		
 		FVector DotA = FVector::ZeroVector;
-		FVector DotB = FightingCharacterOwner->DirToEnemy;
+		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
 		
 		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
 		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);

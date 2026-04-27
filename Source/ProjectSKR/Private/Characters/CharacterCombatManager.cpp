@@ -199,9 +199,9 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	Params.AddIgnoredActor(FightingCharacterOwner);
 	Params.AddIgnoredComponent(FightingCharacterOwner->PushBox);
 
-	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->DirToEnemy) < 0)
+	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->GetDirectionToEnemy()) < 0)
 	{
-		FVector Offset = -FightingCharacterOwner->DirToEnemy * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X;
+		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X;
 		CurrentLocation += Offset;
 		NextLocation += Offset;
 	}
@@ -317,7 +317,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 		FinalKnockbackDistance = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDistance;
 	}
 	
-	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * FinalKnockbackDistance;
+	FVector KnockBackDir = -FightingCharacterOwner->GetDirectionToEnemy() * FinalKnockbackDistance;
 	ActivateAttackMovement(KnockBackDir);
 }
 

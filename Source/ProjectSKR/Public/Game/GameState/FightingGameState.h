@@ -27,6 +27,8 @@ public:
 
 	AFightingCharacter* GetEnemyPlayer(const APawn* Player);
 
+	FVector GetDirectionToEnemy(const AFightingCharacter* Player);
+
 private:
 	
 	UFUNCTION()
@@ -45,8 +47,5 @@ private:
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
 	AFightingCharacter* Player2;
 
-	
-	
-
-	
+	FVector LastNonZeroDirectionToEnemy;
 };

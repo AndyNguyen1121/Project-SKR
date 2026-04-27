@@ -34,7 +34,7 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 			}
 			
 			FVector DesiredDistance =
-				Character->GetActorForwardVector() * MoveX +
+				Character->GetDirectionToEnemy() * MoveX +
 				Character->GetActorRightVector() * MoveY +
 				Character->GetActorUpVector() * MoveZ;
 

@@ -77,3 +77,21 @@ AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 		return Player1;
 	}
 }
+
+FVector AFightingGameState::GetDirectionToEnemy(const AFightingCharacter* Player)
+{
+	if (!IsValid(Player1) || !IsValid(Player2))
+		return LastNonZeroDirectionToEnemy;
+	
+	AFightingCharacter* EnemyPlayer = Player == Player1 ? Player2 : Player1;
+
+	FVector Direction = (EnemyPlayer->GetActorLocation() - Player->GetActorLocation());
+	Direction.Z = 0;
+	Direction.Normalize();
+
+	if (Direction.IsNearlyZero())
+		return LastNonZeroDirectionToEnemy;
+	
+	LastNonZeroDirectionToEnemy = Direction;
+	return Direction;
+}

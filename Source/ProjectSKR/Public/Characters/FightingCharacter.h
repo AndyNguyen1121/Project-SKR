@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+class AFightingGameState;
+class AFightingGameMode;
 class UBoxComponent;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
@@ -104,9 +106,6 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetIsKnockedDown(bool IsKnocked);
-	
-	UFUNCTION()
-	void UpdateDirToEnemy();
 
 	virtual void PossessedBy(AController* NewController) override;
 
@@ -124,6 +123,8 @@ public:
 	float GetDistanceToEnemy();
 	
 	void HandlePushBoxCollision();
+
+	FVector GetDirectionToEnemy();
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -142,9 +143,6 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UUserWidget> PlayerUI;
-	
-	UPROPERTY()
-	FVector DirToEnemy;
 
 	FOnCharacterLanded OnCharacterLanded;
 
@@ -154,6 +152,9 @@ public:
 
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsOverlapping;
+
+	UPROPERTY()
+	AFightingGameState* CachedGameState;
 
 protected:
 	
