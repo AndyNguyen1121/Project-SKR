@@ -51,6 +51,8 @@ public:
 
 	void SetPlayerIndex(int index) { PlayerIndex = index; }
 
+	void OverrideHoverLocation(FVector2D NewLocation);
+
 protected:
 	UPROPERTY(BlueprintReadOnly, BlueprintGetter = GetGridSlot)
 	class UGridSlot* GridSlot;

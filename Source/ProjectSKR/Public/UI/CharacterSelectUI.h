@@ -23,20 +23,20 @@ protected:
 	void NativeConstruct() override;
 	
 
-	UFUNCTION(BlueprintCallable)
-	void MoveHover(class UPlayerCharacterHover* hover, FVector2D MoveBy);
+	//UFUNCTION(BlueprintCallable)
+	//void MoveHover(class UPlayerCharacterHover* hover, FVector2D MoveBy);
 
 	UFUNCTION(BlueprintCallable)
 	void MoveHoverInt(int PlayerIndex, FVector2D MoveBy);
 
-	UFUNCTION(BlueprintCallable)
-	bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
+	//UFUNCTION(BlueprintCallable)
+	//bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
 
 	UFUNCTION(BlueprintCallable)
 	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
 
-	UFUNCTION(BlueprintCallable)
-	bool DeselectCharacter(class UPlayerCharacterHover* hover);
+	//UFUNCTION(BlueprintCallable)
+	//bool DeselectCharacter(class UPlayerCharacterHover* hover);
 
 	UFUNCTION(BlueprintCallable)
 	bool DeselectCharacterInt(int PlayerIndex);
@@ -52,6 +52,8 @@ protected:
 	void LoadPlayerDisplayData(int PlayerIndex);
 
 	void LockInCharacter(int PlayerIndex, bool IsLockedIn);
+
+	bool RandomSelect(class URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
 
 protected:
 

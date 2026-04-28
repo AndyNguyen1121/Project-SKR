@@ -7,6 +7,7 @@
 #include "UI/CharacterSelectButton.h"
 #include "UI/PlayerCharacterHover.h"
 #include "Blueprint/WidgetTree.h"
+#include "Kismet/KismetMathLibrary.h"
 #include "UI/CharacterSelectDisplay.h"
 
 void UCharacterSelectUI::NativeConstruct() {
@@ -51,29 +52,6 @@ void UCharacterSelectUI::NativeConstruct() {
 	CheckAllOverlap();
 }
 
-void UCharacterSelectUI::MoveHover(UPlayerCharacterHover* hover, FVector2D MoveBy)
-{
-	if (hover == nullptr) { GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Not Valid"))); return; }
-	if (hover->IsLockedIn()) { return; }
-
-	FVector2D comboPos = hover->GetPosition() + MoveBy;
-	if (comboPos.X > MaxGridPos.X || comboPos.Y > MaxGridPos.Y) {
-		hover->SetPosition({ comboPos.X > MaxGridPos.X ? MinGridPos.X : comboPos.X, comboPos.Y > MaxGridPos.Y ? MinGridPos.Y : comboPos.Y });
-	}
-	else if (comboPos.X < MinGridPos.X || comboPos.Y < MinGridPos.Y) {
-		hover->SetPosition({ comboPos.X < MinGridPos.X ? MaxGridPos.X : comboPos.X, comboPos.Y < MinGridPos.Y ? MaxGridPos.Y : comboPos.Y });
-	}
-	else {
-		hover->SetPosition(comboPos);
-	}
-
-	hover->MoveHover();
-
-	CheckAllOverlap();
-
-	LoadPlayerDisplayData(hover->GetPlayerIndex());
-}
-
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 {
 	UPlayerCharacterHover* hover = Players[PlayerIndex];
@@ -98,39 +76,22 @@ void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 	LoadPlayerDisplayData(PlayerIndex);
 }
 
-bool UCharacterSelectUI::SelectCharacter(UPlayerCharacterHover* hover, UCharacterSelectButton*& SelectedCharater)
-{
-	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
-	if (CharacterButtonList.Contains(hover->GetPosition())) {
-		SelectedCharater = CharacterButtonList[hover->GetPosition()];
-		hover->SetSelectedCharacter(SelectedCharater);
-		LockInCharacter(hover->GetPlayerIndex(), true);
-		return true;
-	}
-	return false;
-}
-
 bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectButton*& SelectedCharater)
 {
 	UPlayerCharacterHover* hover = Players[PlayerIndex];
 	if (hover == nullptr) { return false; }
 	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
 	if (CharacterButtonList.Contains(hover->GetPosition())) {
+		if (URandomSelectButton* rand = Cast<URandomSelectButton>(CharacterButtonList[hover->GetPosition()])) {
+			return RandomSelect(rand, hover->GetPosition(), PlayerIndex, SelectedCharater);
+		}
+
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
 		LockInCharacter(hover->GetPlayerIndex(), true);
 		return true;
 	}
 	return false;
-}
-
-bool UCharacterSelectUI::DeselectCharacter(UPlayerCharacterHover* hover)
-{
-	if (!hover->IsLockedIn()) { return false; }
-
-	hover->SetSelectedCharacter(nullptr);
-	LockInCharacter(hover->GetPlayerIndex(), false);
-	return true;
 }
 
 bool UCharacterSelectUI::DeselectCharacterInt(int PlayerIndex)
@@ -179,4 +140,24 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 	else if (PlayerIndex == 1) {
 		Character2Display->SetLockedInStatus(IsLockedIn);
 	}
+}
+
+bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater)
+{
+	FVector2D randLocation = {(float) UKismetMathLibrary::RandomIntegerInRange(MinGridPos.X, MaxGridPos.X), (float)UKismetMathLibrary::RandomIntegerInRange(MinGridPos.Y, MaxGridPos.Y) };
+
+	while (randLocation.X == location.X && randLocation.Y == location.Y)
+	{
+		randLocation = { (float)UKismetMathLibrary::RandomIntegerInRange(MinGridPos.X, MaxGridPos.X), (float)UKismetMathLibrary::RandomIntegerInRange(MinGridPos.Y, MaxGridPos.Y) };
+	}
+
+	Players[PlayerIndex]->OverrideHoverLocation(randLocation);
+	CheckAllOverlap();
+	LoadPlayerDisplayData(PlayerIndex);
+
+	SelectedCharater = CharacterButtonList[randLocation];
+	Players[PlayerIndex]->SetSelectedCharacter(SelectedCharater);
+	LockInCharacter(PlayerIndex, true);
+
+	return true;
 }

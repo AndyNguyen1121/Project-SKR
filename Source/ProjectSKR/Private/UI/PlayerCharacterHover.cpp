@@ -67,5 +67,12 @@ void UPlayerCharacterHover::LoadCharacterHoverData(UGridSlot* gridSlot, UTexture
 	SetBrush(NormalBrush);
 }
 
+void UPlayerCharacterHover::OverrideHoverLocation(FVector2D NewLocation)
+{
+	Position = NewLocation;
+
+	MoveHover();
+}
+
 
 
