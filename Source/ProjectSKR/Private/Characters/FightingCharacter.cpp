@@ -181,6 +181,8 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	{
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
+		CombatManager->bStopAttackMoveOnHit = false;
+		CombatManager->bAttackMoveCancelled = false;
 	}
 
 	if (SwitchToIdle)

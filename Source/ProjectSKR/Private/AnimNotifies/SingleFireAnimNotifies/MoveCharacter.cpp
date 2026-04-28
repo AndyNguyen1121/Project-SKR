@@ -25,7 +25,8 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
 		Character->GetCombatManager()->bAttackMoveIsActive = true;
-		if (Character->IsLocallyControlled())
+		Character->GetCombatManager()->bStopAttackMoveOnHit = true;
+		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bAttackMoveCancelled)
 		{
 			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
 			{

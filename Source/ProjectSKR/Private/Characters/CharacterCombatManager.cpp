@@ -416,11 +416,12 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 	bHitOpponent = true;
 
-	/*if (bStopAttackMovementOnHit)
+	if (bStopAttackMoveOnHit)
 	{
 		StopAttackMovement();
+		bAttackMoveCancelled = true;
 		DEBUG_LOG("Stop Movement")
-	}*/
+	}
 }
 
 void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)

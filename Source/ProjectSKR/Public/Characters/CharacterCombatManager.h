@@ -102,6 +102,10 @@ public:
 	bool bIsKnockedDown;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveIsActive;
+	UPROPERTY(VisibleAnywhere)
+	bool bStopAttackMoveOnHit;
+	UPROPERTY(VisibleAnywhere)
+	bool bAttackMoveCancelled;
 
 private:
 	void FixedUpdate();
@@ -123,7 +127,6 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
 
-	
 
 private:
 	AFightingCharacter* FightingCharacterOwner;

@@ -51,4 +51,5 @@ void UCharacterCombatStateTemplate::ExitState()
 		CombatStateMachine->GetFightingCharacter()->GetBoxManager()->SetAllHitBoxDamageActive(false);
 
 	FightingCharacter->GetCombatManager()->bAttackMoveIsActive = false;
+	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
 }
