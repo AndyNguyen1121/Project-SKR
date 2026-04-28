@@ -28,8 +28,6 @@ UCharacterInputManager::UCharacterInputManager()
 	{
 		DEBUG_ERR("No fighting character found for InputManager.")
 	}
-
-	HeldInput = nullptr;
 }
 
 
@@ -184,9 +182,8 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 		FBufferedInput NewInput;
 		NewInput.Input = AxisType;
 		NewInput.bIsBeingHeld = true;
+		NewInput.FramesHeld = 0;
 		InputBuffer.Add(NewInput);
-		HeldInput = &NewInput;
-
 	});
 
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [Value, this](const FInputActionValue& InputValue)
@@ -217,19 +214,12 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 			return;
 		
 		FVector DotA = FVector::ZeroVector;
-		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();\
-
-		if (HeldInput)
-			HeldInput->bIsBeingHeld = false;
-		
-		DotA = Direction == TEXT("Right") ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
-		float DotProduct = UKismetMathLibrary::Dot_VectorVector(DotA, DotB);
+		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
 		
 		FBufferedInput NewInput;
-		NewInput.Input = DotProduct >= 0 ? EInputType::EIT_Forward : EInputType::EIT_Back;
+		NewInput.Input = TEXT("Right") == Direction ? EInputType::EIT_Right : EInputType::EIT_Left;
 		NewInput.bIsBeingHeld = true;
 		InputBuffer.Add(NewInput);
-		HeldInput = &NewInput;
 	});
 	
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [this, Value, Direction](const FInputActionValue& InputValue)
@@ -270,8 +260,8 @@ void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemo
 	{
 		EInputType InputType = InputBuffer[i].Input;
 
-		if (InputType == EInputType::EIT_Back ||
-			InputType == EInputType::EIT_Forward ||
+		if (InputType == EInputType::EIT_Left ||
+			InputType == EInputType::EIT_Right ||
 			InputType == EInputType::EIT_Up ||
 			InputType == EInputType::EIT_Down ||
 			InputType == EInputType::EIT_Neutral)
@@ -399,6 +389,31 @@ bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsse
 	return CheckInputsInBuffer(DataAsset->RequiredInputs, DataAsset->FrameInputWindow, DataAsset);
 }
 
+EInputType UCharacterInputManager::GetDirectionalInputInBuffer(EInputType InputType)
+{
+	if (InputType != EInputType::EIT_Right && InputType != EInputType::EIT_Left)
+	{
+		DEBUG_ERR("PASSED IN INVALID INPUT TYPE TO CHECK DIRECTIONAL");
+		return EInputType::EIT_Forward;
+	}
+
+	FVector DotA = FVector::ZeroVector;
+	FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
+	DotA = InputType == EInputType::EIT_Right ? this->CachedCamera->GetActorRightVector() : -this->CachedCamera->GetActorRightVector();
+
+	float DotProduct = FVector::DotProduct(DotA, DotB);
+
+	if (DotProduct >= 0.f)
+	{
+		return EInputType::EIT_Forward;
+	}
+	else
+	{
+		return EInputType::EIT_Back;
+	}
+	
+}
+
 bool UCharacterInputManager::CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck)
 {
 	TArray<EInputType> InputsToCheck;
@@ -440,17 +455,23 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	
 	for (int i = 0; i < InputBuffer.Num(); ++i)
 	{
-		/*// Prevent directional input if the player stopped
-		if ((InputBuffer[i - j].Input == EInputType::EIT_Back || InputBuffer[i - j].Input == EInputType::EIT_Forward) && ClampedMovementDirection.IsNearlyZero())
-			return false;*/
 
-		if ((InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck || InputBuffer[i].bIsBeingHeld)
-			&& CopyOfInputsToSearch.Contains(InputBuffer[i].Input))
+		if (InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck || InputBuffer[i].bIsBeingHeld)
 		{
-			CopyOfInputsToSearch.Remove(InputBuffer[i].Input);
+			if (CopyOfInputsToSearch.Contains(InputBuffer[i].Input))
+			{
+				CopyOfInputsToSearch.Remove(InputBuffer[i].Input);
+			}
+			else if ((InputBuffer[i].Input == EInputType::EIT_Left || InputBuffer[i].Input == EInputType::EIT_Right))
+			{
+				EInputType DirectionalInput = GetDirectionalInputInBuffer(InputBuffer[i].Input);
+	
+				if (CopyOfInputsToSearch.Contains(DirectionalInput))
+				{
+					CopyOfInputsToSearch.Remove(DirectionalInput);
+				}
+			}
 		}
-
-		if (CopyOfInputsToSearch.Num() == 0)
 		
 		// SUCCESS: consume inputs if check is successful
 		if (CopyOfInputsToSearch.Num() == 0)

@@ -339,13 +339,27 @@ void AFightingCharacter::HandlePushBoxCollision()
 
 
 		bool BothPlayersInAir = !Enemy->IsGrounded() && !IsGrounded();
+		bool BothPlayersGrounded = Enemy->IsGrounded() && IsGrounded();
 		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
-		float InterpSpeed = (BothPlayersInAir && BothMovingSameVerticalDirection) ? 400.f : 150.f;
+		float InterpSpeed = 100.f;
+
+		if (BothPlayersGrounded)
+		{
+			InterpSpeed = 100.f;
+		}
+		else if (BothPlayersInAir && BothMovingSameVerticalDirection)
+		{
+			InterpSpeed = 400.f;
+		}
+		else if (BothPlayersInAir && !BothMovingSameVerticalDirection)
+		{
+			InterpSpeed = 125.f;
+		}
 		
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
 
-		if (!GetCombatManager()->bAttackMoveIsActive)
+		//if (!GetCombatManager()->bAttackMoveIsActive)
 			Server_AddActorWorldOffset(Delta);
 	}
 

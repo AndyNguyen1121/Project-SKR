@@ -57,6 +57,9 @@ public:
 	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
+	UFUNCTION()
+	EInputType GetDirectionalInputInBuffer(EInputType InputType);
+
 	/** Return true if an exemption is found. */
 	UFUNCTION()
 	bool CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck);
@@ -155,6 +158,4 @@ protected:
 
 	float FixedUpdateInterval = 1.0f / 60.0f; 
 	float FixedUpdateAccumulator = 0.0f;
-
-	FBufferedInput* HeldInput;
 };
