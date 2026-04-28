@@ -185,7 +185,7 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive)
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled())
 		return false;
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
