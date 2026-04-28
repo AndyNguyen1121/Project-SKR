@@ -183,6 +183,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 		Server_SetCanRotate(CanRotate);
 		CombatManager->bStopAttackMoveOnHit = false;
 		CombatManager->bAttackMoveCancelled = false;
+		CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
 	}
 
 	if (SwitchToIdle)

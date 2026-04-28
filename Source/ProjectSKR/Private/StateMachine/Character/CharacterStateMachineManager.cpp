@@ -115,6 +115,9 @@ void UCharacterStateMachineManager::SwitchToIdle()
 void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
 {
 	CurrentState->ExitState();
+	FightingCharacter->GetCombatManager()->bAttackMoveCancelled = false;
+	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
+	FightingCharacter->GetCombatManager()->CurrentAttackMoveVelocity = FVector::ZeroVector;
 	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
 }
 

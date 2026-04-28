@@ -25,12 +25,12 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
 		Character->GetCombatManager()->bAttackMoveIsActive = true;
-		Character->GetCombatManager()->bStopAttackMoveOnHit = true;
+		Character->GetCombatManager()->bStopAttackMoveOnHit = bStopOnHit;
 		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bAttackMoveCancelled)
 		{
+			// FORCE COLLISION CHECK
 			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
 			{
-				DEBUG_LOG("cancelled")
 				return;
 			}
 
@@ -45,6 +45,13 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				Character->GetActorRightVector() * MoveY +
 				FVector::UpVector * MoveZ;
 
+			Character->GetCombatManager()->CurrentAttackMoveVelocity = DesiredDistance;
+
+			// FORCE COLLISION CHECK
+			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
+			{
+				return;
+			}
 			
 			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
 			DEBUG_LOG("launched")

@@ -107,6 +107,9 @@ public:
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveCancelled;
 
+	UPROPERTY()
+	FVector CurrentAttackMoveVelocity;
+
 private:
 	void FixedUpdate();
 	

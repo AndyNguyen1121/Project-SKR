@@ -190,7 +190,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
 	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
-	FVector NextLocation = CurrentLocation + (Velocity * GetWorld()->GetDeltaSeconds());
+	FVector NextLocation = CurrentLocation + (CurrentAttackMoveVelocity * GetWorld()->GetDeltaSeconds());
 
 	// Sweep from current to next position looking for push boxes
 	FHitResult Hit;
@@ -241,11 +241,21 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 
 	if (bHit)
 	{
+		DrawDebugBox(
+	   GetWorld(),
+	   Hit.ImpactPoint,
+	   FVector(10.f, 10.f, 10.f),
+	   FightingCharacterOwner->GetActorQuat(),
+	   FColor::Orange,
+	   false, 2.f, 0, 3.f);
 		StopAttackMovement();
-		FVector Location = Hit.Location;
+		FVector Location = Hit.ImpactPoint;
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
-		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
-		FightingCharacterOwner->LaunchCharacter(Direction * 600, true, true);
+		float Magnitude = (Location - FightingCharacterOwner->GetActorLocation()).Size();
+
+		FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
+		
+		//FightingCharacterOwner->LaunchCharacter(Direction * 600, true, true);
 		DEBUG_LOG("Crash")
 		return true;
 	}
@@ -256,6 +266,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 void UCharacterCombatManager::StopAttackMovement()
 {
 	Server_StopMovement();
+	bAttackMoveCancelled = true;
 	bAttackMoveIsActive = false;
 }
 
