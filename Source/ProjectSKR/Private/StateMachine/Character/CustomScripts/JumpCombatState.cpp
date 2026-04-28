@@ -19,7 +19,7 @@ void UJumpCombatState::EnterState()
 			CombatInformation->bCanRotate);
 		
 		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
-		
+		CombatStateMachine->SetCurrentTransitionStatesSetToIdle();
 	}
 }
 

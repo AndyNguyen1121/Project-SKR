@@ -12,11 +12,27 @@ struct FBufferedInput
 	EInputType Input;
 
 	UPROPERTY(EditAnywhere)
-	int32 FramesElapsedSincePressed;
+	int FramesElapsedSincePressed;
 
 	UPROPERTY(EditAnywhere)
-	int32 FramesHeld;
+	int FramesHeld;
 
 	UPROPERTY(EditAnywhere)
 	bool bIsBeingHeld;
+
+	FBufferedInput()
+	{
+		Input = EInputType::EIT_Neutral;
+		FramesElapsedSincePressed = 0;
+		FramesHeld = 0;
+		bIsBeingHeld = false;
+	}
+
+	FBufferedInput(EInputType InputType)
+	{
+		Input = InputType;
+		FramesElapsedSincePressed = 0;
+		FramesHeld = 0;
+		bIsBeingHeld = false;
+	}
 };
