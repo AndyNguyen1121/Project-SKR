@@ -7,9 +7,13 @@
 #include "Components/Image.h"
 #include "CharacterSelectUI.generated.h"
 
-/**
- * 
- */
+UENUM(BlueprintType)
+enum class ECharacterSelectType : uint8 {
+	Local = 0,
+	Training = 1,
+	Online = 2,
+};
+
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
 {
@@ -29,32 +33,27 @@ protected:
 	bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
 
 	UFUNCTION(BlueprintCallable)
+	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
+
+	UFUNCTION(BlueprintCallable)
 	bool DeselectCharacter(class UPlayerCharacterHover* hover);
+
+	UFUNCTION(BlueprintCallable)
+	bool DeselectCharacterInt(int PlayerIndex);
 
 	UFUNCTION(BlueprintPure)
 	UPlayerCharacterHover* GetHoverAtIndex(int Index) { return Index > Players.Num()-1 ? nullptr : Players[Index]; }
 
+	UFUNCTION(BlueprintPure)
+	bool GetPlayerLockinStatus(int PlayerIndex);
+
 	void CheckAllOverlap(int StartIndex = 0);
 
-	//UFUNCTION()
-	//UFUNCTION(BlueprintCallable)
-	//void MovePlayer1Hover(FVector2D MoveBy);
+	void LoadPlayerDisplayData(int PlayerIndex);
 
-	//UFUNCTION(BlueprintCallable)
-	//void MovePlayer2Hover(FVector2D MoveBy);
-
-	//UFUNCTION(BlueprintCallable)
-	//void MoveSlot(class UGridSlot* ToMove, FVector2D Pos);
+	void LockInCharacter(int PlayerIndex, bool IsLockedIn);
 
 protected:
-	//UPROPERTY(BlueprintReadWrite, VisibleAnywhere, meta = (BindWidget))
-	//UImage* P1Hover;
-
-	/*UPROPERTY(BlueprintReadWrite, VisibleAnywhere, meta = ())
-	class UPlayerCharacterHover* Player1Hover;
-
-	UPROPERTY(BlueprintReadWrite, VisibleAnywhere, meta = (BindWidget))
-	class UPlayerCharacterHover* Player2Hover;*/
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UGridPanel* CharacterGrid;
@@ -62,6 +61,9 @@ protected:
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UCharacterSelectDisplay* Character1Display;
 
+
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UCharacterSelectDisplay* Character2Display;
 	//UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	//FVector2D P1Pos = {0,1};
 
@@ -73,7 +75,6 @@ protected:
 
 	UPROPERTY(BlueprintReadWrite)
 	FVector2D MaxGridPos = {0,0};
-
 	
 	UPROPERTY(EditDefaultsOnly)
 	int NumberOfPlayers = 1;
@@ -93,4 +94,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hover Formatting")
 	TArray<FColor> PlayerHoverColors;
 	//class UGridSlot* P1Slot;
+
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
+	ECharacterSelectType SelectType;
 };

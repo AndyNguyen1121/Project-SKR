@@ -22,12 +22,6 @@ void UCharacterSelectUI::NativeConstruct() {
 			FVector2D ButtonPos = { (double)cSlot->GetColumn(), (double)cSlot->GetRow()};
 
 			if (!CharacterButtonList.Contains(ButtonPos)) {
-				//CharBut->SetGr
-				/*CharacterButtonList.Add(CharBut->GetGridPos(), CharBut);
-
-				MinGridPos = { CharBut->GetGridPos().X < MinGridPos.X ? CharBut->GetGridPos().X : MinGridPos.X, CharBut->GetGridPos().Y < MinGridPos.Y ? CharBut->GetGridPos().Y : MinGridPos.Y };
-				MaxGridPos = { CharBut->GetGridPos().X > MaxGridPos.X ? CharBut->GetGridPos().X : MaxGridPos.X, CharBut->GetGridPos().Y > MaxGridPos.Y ? CharBut->GetGridPos().Y : MaxGridPos.Y };*/
-
 				CharacterButtonList.Add(ButtonPos, CharBut);
 
 				MinGridPos = { ButtonPos.X < MinGridPos.X ? ButtonPos.X : MinGridPos.X, ButtonPos.Y < MinGridPos.Y ? ButtonPos.Y : MinGridPos.Y };
@@ -42,13 +36,6 @@ void UCharacterSelectUI::NativeConstruct() {
 	}
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Min Value (%f, %f)"), MinGridPos.X, MinGridPos.Y));
 
-	/*UGridSlot* slot1 = Cast<UGridSlot>(P1Hover->Slot);
-
-	if (slot1 != nullptr) {
-		P1Slot = slot1;
-		MoveSlot(P1Slot, P1Pos);
-	}
-	*/
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
 		FString name = FString::Printf(TEXT("Players%iHover"), i);
@@ -62,10 +49,6 @@ void UCharacterSelectUI::NativeConstruct() {
 	}
 	
 	CheckAllOverlap();
-	//Player1Hover->LoadCharacterHoverData(nullptr, DefaultTexture, BottomHalfTexture, PlayerHoverColors[0]);
-	//Player2Hover->LoadCharacterHoverData(nullptr, DefaultTexture, TopHalfTexture, PlayerHoverColors[1]);
-
-	//Player2Hover->MoveHover();
 }
 
 void UCharacterSelectUI::MoveHover(UPlayerCharacterHover* hover, FVector2D MoveBy)
@@ -88,18 +71,14 @@ void UCharacterSelectUI::MoveHover(UPlayerCharacterHover* hover, FVector2D MoveB
 
 	CheckAllOverlap();
 
-	if (hover->GetPlayerIndex() == 0) {
-		Character1Display->LoadData(CharacterButtonList[hover->GetPosition()]->GetName());
-	}
-
-	//Player1Hover->CheckOverlap(Player2Hover);
+	LoadPlayerDisplayData(hover->GetPlayerIndex());
 }
 
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 {
 	UPlayerCharacterHover* hover = Players[PlayerIndex];
 	if (hover == nullptr) { GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Not Valid"))); return; }
-	if (hover->IsLockedIn()) { return; }
+	if (hover->IsLockedIn()) { GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Not Valid")));return; }
 
 	FVector2D comboPos = hover->GetPosition() + MoveBy;
 	if (comboPos.X > MaxGridPos.X || comboPos.Y > MaxGridPos.Y) {
@@ -116,9 +95,7 @@ void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 
 	CheckAllOverlap();
 
-	if (PlayerIndex == 0) {
-		Character1Display->LoadData(CharacterButtonList[hover->GetPosition()]->GetName());
-	}
+	LoadPlayerDisplayData(PlayerIndex);
 }
 
 bool UCharacterSelectUI::SelectCharacter(UPlayerCharacterHover* hover, UCharacterSelectButton*& SelectedCharater)
@@ -127,9 +104,21 @@ bool UCharacterSelectUI::SelectCharacter(UPlayerCharacterHover* hover, UCharacte
 	if (CharacterButtonList.Contains(hover->GetPosition())) {
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
-		if (hover->GetPlayerIndex() == 0) {
-			Character1Display->SetLockedInStatus(true);
-		}
+		LockInCharacter(hover->GetPlayerIndex(), true);
+		return true;
+	}
+	return false;
+}
+
+bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectButton*& SelectedCharater)
+{
+	UPlayerCharacterHover* hover = Players[PlayerIndex];
+	if (hover == nullptr) { return false; }
+	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
+	if (CharacterButtonList.Contains(hover->GetPosition())) {
+		SelectedCharater = CharacterButtonList[hover->GetPosition()];
+		hover->SetSelectedCharacter(SelectedCharater);
+		LockInCharacter(hover->GetPlayerIndex(), true);
 		return true;
 	}
 	return false;
@@ -140,10 +129,27 @@ bool UCharacterSelectUI::DeselectCharacter(UPlayerCharacterHover* hover)
 	if (!hover->IsLockedIn()) { return false; }
 
 	hover->SetSelectedCharacter(nullptr);
-	if (hover->GetPlayerIndex() == 0) {
-		Character1Display->SetLockedInStatus(false);
-	}
+	LockInCharacter(hover->GetPlayerIndex(), false);
 	return true;
+}
+
+bool UCharacterSelectUI::DeselectCharacterInt(int PlayerIndex)
+{
+	UPlayerCharacterHover* hover = Players[PlayerIndex];
+	if (hover == nullptr) { return false; }
+	
+	if (!hover->IsLockedIn()) { return false; }
+
+	hover->SetSelectedCharacter(nullptr);
+	LockInCharacter(hover->GetPlayerIndex(), false);
+	return true;
+}
+
+
+
+bool UCharacterSelectUI::GetPlayerLockinStatus(int PlayerIndex)
+{
+	return Players[PlayerIndex]->IsLockedIn();
 }
 
 void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
@@ -155,29 +161,22 @@ void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
 	}
 }
 
-/*void UCharacterSelectUI::MovePlayer1Hover(FVector2D MoveBy)
+void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 {
-	FVector2D comboPos = P1Pos + MoveBy;
-	if (comboPos.X > MaxGridPos.X || comboPos.Y > MaxGridPos.Y) {
-		P1Pos = { comboPos.X > MaxGridPos.X ? MinGridPos.X : comboPos.X, comboPos.Y > MaxGridPos.Y ? MinGridPos.Y : comboPos.Y };
+	if (PlayerIndex == 0) {
+		Character1Display->LoadData(CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetName());
 	}
-	else if (comboPos.X < MinGridPos.X || comboPos.Y < MinGridPos.Y) {
-		P1Pos = { comboPos.X < MinGridPos.X ? MaxGridPos.X : comboPos.X, comboPos.Y < MinGridPos.Y ? MaxGridPos.Y : comboPos.Y };
+	else if (PlayerIndex == 1) {
+		Character2Display->LoadData(CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetName());
 	}
-	else {
-		P1Pos = comboPos;
-	}
-
-	MoveSlot(P1Slot, P1Pos);
 }
 
-
-void UCharacterSelectUI::MovePlayer2Hover(FVector2D MoveBy)
+void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 {
+	if (PlayerIndex == 0) {
+		Character1Display->SetLockedInStatus(IsLockedIn);
+	}
+	else if (PlayerIndex == 1) {
+		Character2Display->SetLockedInStatus(IsLockedIn);
+	}
 }
-
-void UCharacterSelectUI::MoveSlot(UGridSlot* ToMove, FVector2D Pos)
-{
-	ToMove->SetColumn(Pos.X);
-	ToMove->SetRow(Pos.Y);
-}*/
