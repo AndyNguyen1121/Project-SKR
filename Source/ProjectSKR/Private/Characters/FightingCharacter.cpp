@@ -158,6 +158,11 @@ void AFightingCharacter::RotateTowardsEnemy()
 	SetActorRotation(GetDirectionToEnemy().Rotation());
 }
 
+void AFightingCharacter::Server_LaunchCharacter_Implementation(FVector LaunchVelocity)
+{
+	Multicast_LaunchCharacter(LaunchVelocity);
+}
+
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
 {
 	if (!IsValid(Montage))
@@ -183,6 +188,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 		Server_SetCanRotate(CanRotate);
 		CombatManager->bStopAttackMoveOnHit = false;
 		CombatManager->bAttackMoveCancelled = false;
+		CombatManager->bAttackMoveIsActive = false;
 		CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
 	}
 
@@ -310,6 +316,11 @@ bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
 void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
 {
 	bIsOverlapping = active;
+}
+
+void AFightingCharacter::Multicast_LaunchCharacter_Implementation(FVector LaunchVelocity)
+{
+	LaunchCharacter(LaunchVelocity, true, true);
 }
 
 FVector AFightingCharacter::GetCharacterCameraFacingDirection()
@@ -501,7 +512,7 @@ void AFightingCharacter::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
 
 void AFightingCharacter::Multicast_AddActorWorldOffset_Implementation(FVector Offset)
 {
-	AddActorWorldOffset(Offset, true);
+	AddActorWorldOffset(Offset, false);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)

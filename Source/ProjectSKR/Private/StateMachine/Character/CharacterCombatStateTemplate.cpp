@@ -12,6 +12,10 @@
 
 void UCharacterCombatStateTemplate::EnterState()
 {
+	FightingCharacter->GetCombatManager()->bAttackMoveCancelled = false;
+	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
+	FightingCharacter->GetCombatManager()->CurrentAttackMoveVelocity = FVector::ZeroVector;
+	
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
 		FightingCharacter->PlayActionAnimation(

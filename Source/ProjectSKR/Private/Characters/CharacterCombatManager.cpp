@@ -252,10 +252,21 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		FVector Location = Hit.ImpactPoint;
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
 		float Magnitude = (Location - FightingCharacterOwner->GetActorLocation()).Size();
+		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
+		if (Direction.Dot(FightingCharacterOwner->GetDirectionToEnemy()) > 0)
+		{
+			Direction = FightingCharacterOwner->GetDirectionToEnemy();
+		}
+		else
+		{
+			Direction = -FightingCharacterOwner->GetDirectionToEnemy();
+		}
 
-		FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
-		
-		//FightingCharacterOwner->LaunchCharacter(Direction * 600, true, true);
+		DEBUG_ERR(Hit.GetActor()->GetName());
+		if (CurrentAttackMoveVelocity.Size() > 5000)
+			FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
+		else
+			FightingCharacterOwner->Server_LaunchCharacter(Direction * 600);
 		DEBUG_LOG("Crash")
 		return true;
 	}
@@ -424,15 +435,14 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 
 void UCharacterCombatManager::RegisterSuccessfulHit()
 {
-	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
-	bHitOpponent = true;
-
 	if (bStopAttackMoveOnHit)
 	{
 		StopAttackMovement();
 		bAttackMoveCancelled = true;
 		DEBUG_LOG("Stop Movement")
 	}
+	bHitOpponent = true;
+	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 }
 
 void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)

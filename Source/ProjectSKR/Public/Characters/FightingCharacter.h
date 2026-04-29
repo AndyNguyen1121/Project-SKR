@@ -118,6 +118,12 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_SetIsOverlapping(bool active);
 
+	UFUNCTION(Server, Reliable)
+	void Server_LaunchCharacter(FVector LaunchVelocity);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_LaunchCharacter(FVector LaunchVelocity);
+
 	FVector GetCharacterCameraFacingDirection();
 
 	float GetDistanceToEnemy();
