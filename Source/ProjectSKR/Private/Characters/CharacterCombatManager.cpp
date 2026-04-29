@@ -185,7 +185,7 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled())
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled() || bAttackMoveCancelled)
 		return false;
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
@@ -267,6 +267,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 			FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
 		else
 			FightingCharacterOwner->Server_LaunchCharacter(Direction * 600);
+
+		bAttackMoveCancelled = true;
 		DEBUG_LOG("Crash")
 		return true;
 	}

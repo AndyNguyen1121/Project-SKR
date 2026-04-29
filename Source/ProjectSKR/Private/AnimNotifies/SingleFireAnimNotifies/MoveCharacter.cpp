@@ -26,8 +26,11 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 	{
 		Character->GetCombatManager()->bAttackMoveIsActive = true;
 		Character->GetCombatManager()->bStopAttackMoveOnHit = bStopOnHit;
-		if (Character->IsLocallyControlled() && !(bStopOnHit && Character->GetCombatManager()->bHitOpponent))
+		if (Character->IsLocallyControlled() &&
+			!(bStopOnHit && Character->GetCombatManager()->bHitOpponent)
+			&& !(Character->GetCombatManager()->bAttackMoveCancelled && bStopOnCollision))
 		{
+			Character->GetCombatManager()->bAttackMoveCancelled = false;
 			// FORCE COLLISION CHECK
 			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
 			{
