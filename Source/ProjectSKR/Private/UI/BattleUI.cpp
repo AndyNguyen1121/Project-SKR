@@ -2,7 +2,7 @@
 
 
 #include "UI/BattleUI.h"
-
+#include "UI/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/ProgressBar.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -14,6 +14,9 @@ void UBattleUI::NativeConstruct()
 
 	Player2HealthBar->PercentDelegate.BindUFunction(this, "GetPlayer2HealthBarPercentage");
 	Player2HealthBar->SynchronizeProperties();
+
+	Player1ComboDisplay->RegisterPlayer(Player2);
+	Player2ComboDisplay->RegisterPlayer(Player1);
 	Super::NativeConstruct();
 }
 

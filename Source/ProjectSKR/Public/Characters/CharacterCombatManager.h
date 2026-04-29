@@ -20,6 +20,7 @@ namespace EEasingFunc
 	enum Type : int;
 }
 
+DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterCombatManager : public UActorComponent
 {
@@ -99,6 +100,8 @@ public:
 	bool bStopMovementOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bStoppedMovement;
+
+	FOnUpdateComboMeter OnUpdateComboMeter;
 
 private:
 	void FixedUpdate();
