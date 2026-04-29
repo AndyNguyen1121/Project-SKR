@@ -32,10 +32,18 @@ protected:
 	UFUNCTION()
 	float GetPlayer2HealthBarPercentage();
 
+	
+
 public:
 	UPROPERTY()
 	AFightingCharacter* Player1;
 
 	UPROPERTY()
 	AFightingCharacter* Player2;
+
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UComboDisplay* Player1ComboDisplay;
+
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UComboDisplay* Player2ComboDisplay;
 };

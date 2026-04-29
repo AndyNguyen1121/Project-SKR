@@ -1,0 +1,64 @@
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "UI/ComboDisplay.h"
+#include "Characters/FightingCharacter.h"
+#include "Components/TextBlock.h"
+#include "Components/ProgressBar.h"
+#include "Characters/CharacterCombatManager.h"
+
+void UComboDisplay::NativeConstruct()
+{
+	Super::NativeConstruct();
+
+	ComboCountDisplay->SetText(FText::FromString(FString::FromInt(10)));
+	ComboSpinOutMeter->SetPercent(0.5);
+}
+
+void UComboDisplay::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	if (IsDecaying) {
+		CurrentTime += InDeltaTime;
+		if (CurrentTime >= DecayTime) {
+			ComboCount = 0;
+			IsDecaying = false;
+			ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
+			ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
+		}
+
+	}
+}
+
+void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
+{
+	Player = player;
+	if (Player != nullptr) {
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, FString::Printf(TEXT("Valid Player")));
+		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
+		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
+		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboInfo);
+	}
+
+}
+
+void UComboDisplay::UpdateComboInfo(float comboSpinOutPercent)
+{
+	if (comboSpinOutPercent < 0) { 
+		ComboCount = 0; 
+		CurrentTime = 0;
+		IsDecaying = true;
+		return; 
+	}
+	
+	ComboCountDisplay->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	ComboSpinOutMeter->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	ComboCount++;
+	if (ComboCount < 1) { return; }
+	if (IsDecaying)  {
+		IsDecaying = false;
+	}
+	ComboCountDisplay->SetText(FText::FromString(FString::FromInt(ComboCount)));
+	ComboSpinOutMeter->SetPercent(comboSpinOutPercent);
+}

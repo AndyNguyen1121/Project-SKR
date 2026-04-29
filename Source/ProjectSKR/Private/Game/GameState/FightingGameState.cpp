@@ -2,7 +2,7 @@
 
 
 #include "Game/GameState/FightingGameState.h"
-
+#include "UI/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -43,11 +43,13 @@ void AFightingGameState::HandlePlayerJoined()
 	if (IsValid(Player1))
 	{
 		LocallyControlledPlayer->BattleUI->Player1 = Player1;
+		LocallyControlledPlayer->BattleUI->Player1ComboDisplay->RegisterPlayer(Player1);
 	}
 
 	if (IsValid(Player2))
 	{
 		LocallyControlledPlayer->BattleUI->Player2 = Player2;
+		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
 	}
 }
 
