@@ -35,10 +35,10 @@ protected:
 	
 
 public:
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite)
 	AFightingCharacter* Player1;
 
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite)
 	AFightingCharacter* Player2;
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))

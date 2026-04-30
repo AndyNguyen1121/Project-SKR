@@ -205,7 +205,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 
 	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->GetDirectionToEnemy()) < 0)
 	{
-		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X;
+		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X * 2.f;
 		CurrentLocation += Offset;
 		NextLocation += Offset;
 	}

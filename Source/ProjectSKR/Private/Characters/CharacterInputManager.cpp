@@ -35,9 +35,15 @@ UCharacterInputManager::UCharacterInputManager()
 void UCharacterInputManager::BeginPlay()
 {
 	Super::BeginPlay();
-	CachedPC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
 	CachedCamera =  UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0);
-	CachedPawn = CachedPC->GetPawn();
+	
+	APawn* PawnOwner = Cast<APawn>(GetOwner());
+	if (PawnOwner)
+	{
+		CachedPawn = PawnOwner;
+		CachedPC = Cast<APlayerController>(PawnOwner->GetController());
+	}
+	
 	AddTickPrerequisiteActor(FightingCharacterOwner);
 
 	InputBuffer.Reserve(30);
@@ -210,8 +216,11 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	{
 		*Value = InputValue.Get<float>();
 		
+
 		if (!CachedPawn || !CachedCamera || !FightingCharacterOwner)
+		{
 			return;
+		}
 		
 		FVector DotA = FVector::ZeroVector;
 		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
@@ -220,6 +229,7 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 		NewInput.Input = TEXT("Right") == Direction ? EInputType::EIT_Right : EInputType::EIT_Left;
 		NewInput.bIsBeingHeld = true;
 		InputBuffer.Add(NewInput);
+		
 	});
 	
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Completed, [this, Value, Direction](const FInputActionValue& InputValue)

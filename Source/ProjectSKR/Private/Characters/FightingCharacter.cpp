@@ -78,15 +78,9 @@ void AFightingCharacter::BeginPlay()
 	}
 
 	// Initialize Camera
-	CachedCamera = GetWorld()->SpawnActor(Camera);
-
-	// Initialize UI
-	if (IsLocallyControlled() && PlayerUI)
-	{
-		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
-		BattleUI->AddToViewport();
-	}
-
+	if (GetWorld()->GetNetMode() == NM_ListenServer)
+		CachedCamera = GetWorld()->SpawnActor(Camera);
+	
 	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
 	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
 }
@@ -131,6 +125,13 @@ void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
 void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
+	
+	if (IsLocallyControlled() && PlayerUI && GetWorld()->GetNetMode() == NM_ListenServer)
+	{
+		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
+		BattleUI->AddToViewport();
+		DEBUG_ERR("Spawned UI")
+	}
 
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 }
