@@ -24,6 +24,7 @@ void UComboDisplay::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 		if (CurrentTime >= DecayTime) {
 			ComboCount = 0;
 			IsDecaying = false;
+			CurrentTime = 0;
 			ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 			ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
 		}
@@ -39,26 +40,36 @@ void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
 		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
 		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboInfo);
+		IsDecaying = false;
 	}
 
 }
 
 void UComboDisplay::UpdateComboInfo(float comboSpinOutPercent)
 {
-	if (comboSpinOutPercent < 0) { 
-		ComboCount = 0; 
-		CurrentTime = 0;
-		IsDecaying = true;
+	if (comboSpinOutPercent < 0 ) { 
+		if (!IsDecaying) {
+			CurrentTime = 0;
+			IsDecaying = true;
+		}
+		ComboCount = 0;
 		return; 
 	}
+	
 	
 	ComboCountDisplay->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ComboSpinOutMeter->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ComboCount++;
-	if (ComboCount < 1) { return; }
-	if (IsDecaying)  {
+	//GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, FString::Printf(TEXT("combo count %i"), ComboCount));
+	
+	if (ComboCount < 1) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("combo less than 1")));
+		return; 
+	}
+	if (IsDecaying) {
 		IsDecaying = false;
 	}
+	
 	ComboCountDisplay->SetText(FText::FromString(FString::FromInt(ComboCount)));
 	ComboSpinOutMeter->SetPercent(comboSpinOutPercent);
 }

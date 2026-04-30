@@ -448,8 +448,11 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 		Multicast_UpdateComboCounter(0);
 	}
 	else if (AttackIsBlocked) {
-		Multicast_UpdateComboCounter(-1);
+		Multicast_UpdateComboCounter(1);
 	}
+	/*else if (AttackIsBlocked) {
+		//OnUpdateComboMeter.ExecuteIfBound(-1);
+	}*/
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()
