@@ -435,11 +435,11 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
-		OnUpdateComboMeter.ExecuteIfBound(0);
+		OnUpdateComboMeter.ExecuteIfBound(1);
 	}
-	else if (AttackIsBlocked) {
-		OnUpdateComboMeter.ExecuteIfBound(-1);
-	}
+	/*else if (AttackIsBlocked) {
+		//OnUpdateComboMeter.ExecuteIfBound(-1);
+	}*/
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()

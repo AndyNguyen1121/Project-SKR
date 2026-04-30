@@ -24,6 +24,7 @@ void UComboDisplay::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 		if (CurrentTime >= DecayTime) {
 			ComboCount = 0;
 			IsDecaying = false;
+			
 			ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 			ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
 		}
@@ -39,13 +40,14 @@ void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
 		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
 		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboInfo);
+		IsDecaying = false;
 	}
 
 }
 
 void UComboDisplay::UpdateComboInfo(float comboSpinOutPercent)
 {
-	if (comboSpinOutPercent < 0) { 
+	if (comboSpinOutPercent < 0 && !IsDecaying) { 
 		ComboCount = 0; 
 		CurrentTime = 0;
 		IsDecaying = true;
