@@ -76,6 +76,13 @@ public:
 	void StopAttackMovement();
 
 	bool ResolveAttackMovementCollision();
+
+	UFUNCTION(Server, Reliable)
+	void Server_UpdateComboCounter(float Value);
+	
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_UpdateComboCounter(float Value);
 	
 public:
 	// Flags

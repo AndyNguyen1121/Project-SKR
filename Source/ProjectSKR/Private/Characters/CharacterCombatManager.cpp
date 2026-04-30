@@ -138,7 +138,7 @@ void UCharacterCombatManager::HandleStunDuration()
 		
 	}
 	else {
-		OnUpdateComboMeter.ExecuteIfBound(-1);
+		Server_UpdateComboCounter(-1);
 	}
 }
 
@@ -277,6 +277,16 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	}
 
 	return false;
+}
+
+void UCharacterCombatManager::Server_UpdateComboCounter_Implementation(float Value)
+{
+	Multicast_UpdateComboCounter(Value);
+}
+
+void UCharacterCombatManager::Multicast_UpdateComboCounter_Implementation(float Value)
+{
+	OnUpdateComboMeter.ExecuteIfBound(Value);
 }
 
 void UCharacterCombatManager::StopAttackMovement()
@@ -435,10 +445,10 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
-		OnUpdateComboMeter.ExecuteIfBound(0);
+		Multicast_UpdateComboCounter(0);
 	}
 	else if (AttackIsBlocked) {
-		OnUpdateComboMeter.ExecuteIfBound(-1);
+		Multicast_UpdateComboCounter(-1);
 	}
 }
 
