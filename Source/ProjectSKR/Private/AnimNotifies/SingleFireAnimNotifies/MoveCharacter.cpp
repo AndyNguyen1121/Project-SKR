@@ -57,7 +57,7 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				return;
 			}
 			
-			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
+			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance, bOverrideVelocity);
 			DEBUG_LOG("launched")
 		}
 	}

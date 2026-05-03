@@ -87,6 +87,8 @@ void AFightingCharacter::BeginPlay()
 		BattleUI->AddToViewport();
 		DEBUG_ERR("Spawned UI")
 	}
+
+	InitialGravityScale = GetCharacterMovement()->GravityScale;
 	
 	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
 	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
@@ -109,7 +111,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 	
 	while (FixedUpdateAccumulator >= FixedUpdateInterval)
 	{
-		FixedUpdate();
+		FixedUpdate(DeltaTime);
 		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
 	FixedUpdateAccumulator += DeltaTime;
@@ -253,7 +255,7 @@ void AFightingCharacter::InitiateDash(int Direction, float Duration)
 	{
 		DesiredDistance = GetDirectionToEnemy() * DashDistance;
 	}
-	CombatManager->ActivateAttackMovement(DesiredDistance);
+	CombatManager->ActivateAttackMovement(DesiredDistance, true);
 }
 
 void AFightingCharacter::CancelAnimMontage()
@@ -297,6 +299,10 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
+	DOREPLIFETIME(AFightingCharacter, GravityEffectStartTime)
+	DOREPLIFETIME(AFightingCharacter, GravityEffectDuration)
+	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
+	DOREPLIFETIME(AFightingCharacter, bStopVelocityOnInitialGravityEffect)
 }
 
 
@@ -392,6 +398,86 @@ FVector AFightingCharacter::GetDirectionToEnemy()
 	return CachedGameState->GetDirectionToEnemy(this);
 }
 
+
+void AFightingCharacter::ChangeGravity(float GravityScale)
+{
+	if (HasAuthority())
+	{
+		Multicast_ChangeGravity(GravityScale);
+	}
+	else if (IsLocallyControlled())
+	{
+		// Local prediction
+		GetCharacterMovement()->GravityScale = GravityScale;
+		Server_ChangeGravity(GravityScale);
+	}
+}
+
+void AFightingCharacter::Server_StartGravityCurve_Implementation(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity)
+{
+	CurrentGravityCurve = NewCurve;
+	GravityEffectStartTime = GetWorld()->GetTimeSeconds();
+	GravityEffectDuration = Duration;
+	bGravityEffectActive = true;
+	bStopVelocityOnInitialGravityEffect = StopCurrentVelocity;
+
+	OnRep_GravityEffectChanged();
+}
+
+void AFightingCharacter::OnRep_GravityEffectChanged()
+{
+	if (!bGravityEffectActive)
+	{
+		GetCharacterMovement()->GravityScale = InitialGravityScale;
+	}
+}
+
+void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
+{
+	if (!bGravityEffectActive || !HasAuthority()) return;
+
+	// Get time elapsed 
+	float ServerNow = GetWorld()->GetTimeSeconds();
+	float ElapsedTime = ServerNow - GravityEffectStartTime;
+	float Alpha = FMath::Clamp(ElapsedTime / GravityEffectDuration, 0.f, 1.f);
+
+	float CurveValue  = CurrentGravityCurve.GetRichCurveConst()->Eval(Alpha);
+	ChangeGravity(CurveValue);
+
+	if (HasAuthority())
+	{
+		DEBUG_WARN(FString::SanitizeFloat(GetCharacterMovement()->GravityScale));
+	}
+	
+	if (HasAuthority() && ElapsedTime >= GravityEffectDuration)
+	{
+		bGravityEffectActive = false;
+		ChangeGravity(InitialGravityScale);
+	}
+
+	
+}
+
+void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale)
+{
+	if (bStopVelocityOnInitialGravityEffect)
+	{
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	}
+	
+	GetCharacterMovement()->GravityScale = GravityScale;
+}
+
+void AFightingCharacter::Server_ChangeGravity_Implementation(float GravityScale)
+{
+	Multicast_ChangeGravity(GravityScale);
+
+	if (bStopVelocityOnInitialGravityEffect)
+	{
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	}
+}
+
 void AFightingCharacter::HandleMovement()
 {
 	if (!IsLocallyControlled())
@@ -477,9 +563,10 @@ void AFightingCharacter::DisablePushBoxBehavior(UPrimitiveComponent* OverlappedC
 	}
 }
 
-void AFightingCharacter::FixedUpdate()
+void AFightingCharacter::FixedUpdate(float DeltaTime)
 {
 	HandlePushBoxCollision();
+	EvaluateGravityCurve(DeltaTime);
 }
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)

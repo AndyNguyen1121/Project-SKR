@@ -19,7 +19,7 @@ ABoxBase::ABoxBase()
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
 	DebugColor = FColor::Purple;
-	bAlwaysRelevant = true;
+	bAlwaysRelevant = false;
 	BoxCollider->SetCollisionProfileName(FName("OverlapAllDynamic"));
 }
 
@@ -63,6 +63,10 @@ void ABoxBase::Server_SetBoxSize_Implementation(FVector Size)
 
 void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
+	SetReplicateMovement(true);
+	SetNetDormancy(DORM_Awake);
+	ForceNetUpdate();
+	
 	CurrentBoxInfo = BoxInfo;
 	InfoIndex = IndexInInfo;
 	BoxSetIndex = IndexInSet;
@@ -105,12 +109,14 @@ void ABoxBase::DisableActor()
 	if (!BoxCollider)
 		return;
 	
+	SetReplicateMovement(false);
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SetActorEnableCollision(false);
 	SetActorHiddenInGame(true);
 	SetActorTickEnabled(false);
 	CurrentDataAsset = nullptr;
+	SetNetDormancy(DORM_DormantAll);
 }
 
 void ABoxBase::DrawDebugBoxes(FColor Color)

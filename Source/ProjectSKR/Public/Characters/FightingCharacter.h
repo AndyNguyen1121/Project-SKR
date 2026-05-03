@@ -131,6 +131,28 @@ public:
 	void HandlePushBoxCollision();
 
 	FVector GetDirectionToEnemy();
+
+	// GRAVITY 
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeGravity(float GravityScale);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ChangeGravity(float GravityScale);
+	
+	void ChangeGravity(float GravityScale);
+
+	UFUNCTION(Server, Reliable)
+	void Server_StartGravityCurve(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity);
+	
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged)
+	FRuntimeFloatCurve CurrentGravityCurve;
+
+	UFUNCTION()
+	void OnRep_GravityEffectChanged();
+
+	// Tick-driven evaluation (no elapsed time replicated)
+	void EvaluateGravityCurve(float DeltaTime);
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -161,6 +183,22 @@ public:
 
 	UPROPERTY()
 	AFightingGameState* CachedGameState;
+
+	float InitialGravityScale;
+
+	// GRAVITY
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	float GravityEffectStartTime;   
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	float GravityEffectDuration;    
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	bool bGravityEffectActive;
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	bool bStopVelocityOnInitialGravityEffect;
 
 protected:
 	
@@ -216,7 +254,7 @@ private:
 	UFUNCTION()
 	void DisablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
-	void FixedUpdate();
+	void FixedUpdate(float DeltaTime);
 
 private:
 	

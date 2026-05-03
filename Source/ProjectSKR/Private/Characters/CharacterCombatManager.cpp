@@ -325,26 +325,30 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	ProcessDamage(AttackAttributes);
 }
 
-void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance)
+void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity)
 {
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		Multicast_ActivateAttackMovement(Distance);
+		Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 	else
 	{
-		Server_ActivateAttackMovement(Distance);
+		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 }
 
-void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance)
+void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
 {
+	if (OverrideVelocity)
+	{
+		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
+	}
 	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
 }
 
-void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance)
+void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
 {
-	ActivateAttackMovement(Distance);
+	ActivateAttackMovement(Distance, OverrideVelocity);
 }
 
 void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
@@ -363,7 +367,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = -FightingCharacterOwner->GetDirectionToEnemy() * FinalKnockbackDistance;
-	ActivateAttackMovement(KnockBackDir);
+	ActivateAttackMovement(KnockBackDir, true);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
@@ -457,6 +461,7 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	else if (AttackIsBlocked) {
 		Multicast_UpdateComboCounter(1);
 	}
+	FightingCharacterOwner->bGravityEffectActive = false;
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()
