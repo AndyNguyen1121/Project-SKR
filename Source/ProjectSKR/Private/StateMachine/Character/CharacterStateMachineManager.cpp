@@ -20,11 +20,14 @@ UCharacterStateMachineManager::UCharacterStateMachineManager()
 
 void UCharacterStateMachineManager::BeginPlay()
 {
+	Super::BeginPlay();
+	
 	FightingCharacter = Cast<AFightingCharacter>(GetOwner());
 
 	if (!FightingCharacter)
 	{
 		DEBUG_ERR(TEXT("Cannot find CharacterStateMachineManager"));
+		return;
 	}
 
 	// Make sure default state is inside the CombatStatesList

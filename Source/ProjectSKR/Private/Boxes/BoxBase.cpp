@@ -50,6 +50,8 @@ void ABoxBase::Tick(float DeltaTime)
 	{
 		BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 	}
+
+	
 }
 
 
@@ -76,7 +78,7 @@ void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 	if (FightingCharacter->HasAuthority())
 		Server_SetBoxSize(BoxInfo.BoxSize);
 
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	FAttachmentTransformRules Rules(EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
 	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
 
 	FVector AdjustedOffset(FVector::Zero());

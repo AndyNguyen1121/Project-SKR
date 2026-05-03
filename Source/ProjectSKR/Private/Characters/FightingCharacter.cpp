@@ -72,7 +72,7 @@ void AFightingCharacter::BeginPlay()
 	}
 
 	// Spawn boxes
-	if (HasAuthority())
+	if (HasAuthority() && IsValid(BoxManager))
 	{
 		BoxManager->Server_CreateBoxPools();
 	}
@@ -151,7 +151,7 @@ void AFightingCharacter::HandleTimeSinceLastGrounded()
 
 bool AFightingCharacter::IsGrounded()
 {
-	return !GetMovementComponent()->IsFalling();
+	return GetMovementComponent()->IsMovingOnGround();
 }
 
 void AFightingCharacter::RotateTowardsEnemy()
@@ -159,9 +159,9 @@ void AFightingCharacter::RotateTowardsEnemy()
 	SetActorRotation(GetDirectionToEnemy().Rotation());
 }
 
-void AFightingCharacter::Server_LaunchCharacter_Implementation(FVector LaunchVelocity)
+void AFightingCharacter::Server_LaunchCharacter_Implementation(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ)
 {
-	Multicast_LaunchCharacter(LaunchVelocity);
+	Multicast_LaunchCharacter(LaunchVelocity, OverrideXY, OverrideZ);
 }
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
@@ -319,9 +319,9 @@ void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
 	bIsOverlapping = active;
 }
 
-void AFightingCharacter::Multicast_LaunchCharacter_Implementation(FVector LaunchVelocity)
+void AFightingCharacter::Multicast_LaunchCharacter_Implementation(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ)
 {
-	LaunchCharacter(LaunchVelocity, true, true);
+	LaunchCharacter(LaunchVelocity, OverrideXY, OverrideZ);
 }
 
 FVector AFightingCharacter::GetCharacterCameraFacingDirection()
@@ -373,6 +373,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 		
 		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
 		FVector Delta = DesiredDistance - GetActorLocation();
+		Delta.Z = 0;
 
 		//if (!GetCombatManager()->bAttackMoveIsActive)
 			Server_AddActorWorldOffset(Delta);
@@ -410,7 +411,7 @@ void AFightingCharacter::HandleMovement()
 		FVector PlayerMovementDirection = CameraRight * FMath::Sign(InputManager->RawMovementInput.X);
 
 		// if too close to enemy and both players are walking towards each other, stop movement
-		if (GetDistanceToEnemy() <= CombinedExtent - 15
+		if (GetDistanceToEnemy() <= CombinedExtent 
 			&& (!Enemy->GetInputManager()->ClampedMovementDirection.IsNearlyZero() && !GetInputManager()->ClampedMovementDirection.IsNearlyZero())
 			&& PlayerMovementDirection.Dot(GetDirectionToEnemy()) > 0)
 			return;

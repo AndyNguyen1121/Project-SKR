@@ -119,10 +119,10 @@ public:
 	void Server_SetIsOverlapping(bool active);
 
 	UFUNCTION(Server, Reliable)
-	void Server_LaunchCharacter(FVector LaunchVelocity);
+	void Server_LaunchCharacter(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_LaunchCharacter(FVector LaunchVelocity);
+	void Multicast_LaunchCharacter(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ);
 
 	FVector GetCharacterCameraFacingDirection();
 

@@ -219,7 +219,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	BoxShape,
 	Params);
 
-	DrawDebugBox(
+	/*DrawDebugBox(
 	  GetWorld(),
 	  CurrentLocation,
 	  BoxShape.GetExtent(),
@@ -240,22 +240,24 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		CurrentLocation,
 		NextLocation,
 		FColor::Yellow,
-		false, -1.f, 0, 1.f);
+		false, -1.f, 0, 1.f);*/
 
 	if (bHit)
 	{
 		DrawDebugBox(
-	   GetWorld(),
-	   Hit.ImpactPoint,
-	   FVector(10.f, 10.f, 10.f),
-	   FightingCharacterOwner->GetActorQuat(),
-	   FColor::Orange,
-	   false, 2.f, 0, 3.f);
+		   GetWorld(),
+		   Hit.ImpactPoint,
+		   FVector(10.f, 10.f, 10.f),
+		   FightingCharacterOwner->GetActorQuat(),
+		   FColor::Orange,
+		   false, 2.f, 0, 3.f);
+		
 		StopAttackMovement();
 		FVector Location = Hit.ImpactPoint;
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
 		float Magnitude = (Location - FightingCharacterOwner->GetActorLocation()).Size();
 		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
+		
 		if (Direction.Dot(FightingCharacterOwner->GetDirectionToEnemy()) > 0)
 		{
 			Direction = FightingCharacterOwner->GetDirectionToEnemy();
@@ -266,10 +268,14 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		}
 
 		DEBUG_ERR(Hit.GetActor()->GetName());
-		if (CurrentAttackMoveVelocity.Size() > 5000)
-			FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
-		else
-			FightingCharacterOwner->Server_LaunchCharacter(Direction * 600);
+
+		if (FightingCharacterOwner->IsGrounded())
+		{
+			if (CurrentAttackMoveVelocity.Size() > 5000)
+				FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
+			else
+				FightingCharacterOwner->Server_LaunchCharacter(Direction * 600, true, false);
+		}
 
 		bAttackMoveCancelled = true;
 		DEBUG_LOG("Crash")
@@ -298,7 +304,8 @@ void UCharacterCombatManager::StopAttackMovement()
 
 void UCharacterCombatManager::Server_StopMovement_Implementation()
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
 }
 
 
@@ -450,9 +457,6 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	else if (AttackIsBlocked) {
 		Multicast_UpdateComboCounter(1);
 	}
-	/*else if (AttackIsBlocked) {
-		//OnUpdateComboMeter.ExecuteIfBound(-1);
-	}*/
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()
