@@ -79,26 +79,26 @@ void UCharacterCombatManager::FixedUpdate()
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = 0;
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
 	FightingCharacterOwner->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
+		FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = KnockUpForce;
 	}
 }
 
 void UCharacterCombatManager::Multicast_Knockup_Implementation(float KnockUpForce)
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = 0;
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
+	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = KnockUpForce;
 }
 
 void UCharacterCombatManager::HandleStunDuration()
 {
 	if (!FightingCharacterOwner->HasAuthority())
 		return;
+
+	if (HitstopDuration > 0)
+		return;
+
 	
 	if (StunDuration > 0)
 	{
@@ -157,6 +157,9 @@ bool UCharacterCombatManager::HasSpecialAttributeTag(int32 FlagList, ESpecialAtt
 
 void UCharacterCombatManager::HandleHitstopDuration()
 {
+	if (!FightingCharacterOwner->HasAuthority())
+		return;
+	
 	if (HitstopDuration > 0)
 	{
 		FightingCharacterOwner->ChangeGravity(0, true);
@@ -168,9 +171,15 @@ void UCharacterCombatManager::HandleHitstopDuration()
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
 	}
 	
-	if (FightingCharacterOwner->HasAuthority() && HitstopDuration > 0)
+	if (HitstopDuration > 0)
 	{
 		--HitstopDuration;
+
+		if (HitstopDuration == 0)
+		{
+			FightingCharacterOwner->GetCharacterMovement()->Velocity = LastVelocityBeforeHitstun;
+			CONSOLE_WARN(LastVelocityBeforeHitstun.ToString())
+		}
 	}
 	
 }
@@ -221,7 +230,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	BoxShape,
 	Params);
 
-	/*DrawDebugBox(
+	DrawDebugBox(
 	  GetWorld(),
 	  CurrentLocation,
 	  BoxShape.GetExtent(),
@@ -242,7 +251,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		CurrentLocation,
 		NextLocation,
 		FColor::Yellow,
-		false, -1.f, 0, 1.f);*/
+		false, -1.f, 0, 1.f);
 
 	if (bHit)
 	{
@@ -319,12 +328,14 @@ void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& A
 void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
                                                                             AActor* EnemyActor, int32 HitStunFrames)
 {
-	ProcessStun(AttackAttributes);
-	SetHitstopDuration(HitStunFrames);
 	// MAKE SURE KNOCKBACK GOES BEFORE KNOCKUP
 	ProcessKnockback(AttackAttributes);
 	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
+
+	SetHitstopDuration(HitStunFrames);
+	ProcessStun(AttackAttributes);
+	
 }
 
 void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity)
@@ -341,11 +352,12 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bo
 
 void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
 {
+	FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
 	if (OverrideVelocity)
 	{
 		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
 	}
-	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
+	FightingCharacterOwner->GetMovementComponent()->Velocity = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
 }
 
 void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
@@ -483,15 +495,19 @@ void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType 
 	this->BlockState = NewBlockState;
 }
 
-void UCharacterCombatManager::SetHitstopDuration(int32 StunFrames)
+void UCharacterCombatManager::SetHitstopDuration(int32 HitStopFrames)
 {
+	if (HitStopFrames < 1)
+		return;
+	
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		HitstopDuration = StunFrames;
+		LastVelocityBeforeHitstun = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+		HitstopDuration = HitStopFrames;
 	}
 	else
 	{
-		Server_SetHitstopDuration(StunFrames);
+		Server_SetHitstopDuration(HitStopFrames);
 	}
 }
 

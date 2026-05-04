@@ -65,7 +65,7 @@ public:
 	void Server_SetBlockState(EBlockBoxType NewBlockState);
 
 	UFUNCTION()
-	void SetHitstopDuration(int32 StunFrames);
+	void SetHitstopDuration(int32 HitStopFrames);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetHitstopDuration(int32 StunFrames);
@@ -120,6 +120,10 @@ public:
 
 	FOnUpdateComboMeter OnUpdateComboMeter;
 
+	// Hitstop
+	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
+	int32 HitstopDuration;
+
 private:
 	void FixedUpdate();
 	
@@ -154,10 +158,6 @@ private:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 RecoveryAnimFrames;
 
-	// Hitstop
-	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
-	int32 HitstopDuration;
-
 	// Fixed Update
 	float FixedUpdateInterval = 1.0f / 60.0f;
 	
@@ -166,5 +166,8 @@ private:
 	// Combat States
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	EBlockBoxType BlockState;
+
+	UPROPERTY()
+	FVector LastVelocityBeforeHitstun;
 	
 };

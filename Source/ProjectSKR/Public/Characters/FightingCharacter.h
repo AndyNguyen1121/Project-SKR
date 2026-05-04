@@ -36,6 +36,8 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+
+
 	void PlayActionAnimation(
 		UAnimMontage* Montage,
 		bool IsPerformingAction = true,
@@ -253,6 +255,7 @@ private:
 
 	void FixedUpdate(float DeltaTime);
 
+
 private:
 	
 	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
@@ -281,7 +284,7 @@ private:
 	
 	float FixedUpdateAccumulator = 0.0f;
 
-
+	bool bRestoringMovementMode;
 	
 	
 };

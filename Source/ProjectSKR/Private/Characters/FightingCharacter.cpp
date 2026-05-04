@@ -304,7 +304,6 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
 }
 
-
 bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
 {
 	// TODO: Account for invincibility (not yet implemented)
