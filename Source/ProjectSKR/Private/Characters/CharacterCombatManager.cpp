@@ -144,10 +144,16 @@ void UCharacterCombatManager::HandleStunDuration()
 
 bool UCharacterCombatManager::CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes)
 {
-	return (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
+	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState != EBlockBoxType::EBBT_High)
+	{
+		return false;
+	}
+
+	// always check special attributes first
+	return (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_Low ||
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
 	AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
-	AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
-	HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_High);
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low);
 }
 
 bool UCharacterCombatManager::HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute)
@@ -167,7 +173,6 @@ void UCharacterCombatManager::HandleHitstopDuration()
 	}
 	else
 	{
-		FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
 	}
 	
@@ -177,6 +182,7 @@ void UCharacterCombatManager::HandleHitstopDuration()
 
 		if (HitstopDuration == 0)
 		{
+			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
 			FightingCharacterOwner->GetCharacterMovement()->Velocity = LastVelocityBeforeHitstun;
 			CONSOLE_WARN(LastVelocityBeforeHitstun.ToString())
 		}
@@ -466,6 +472,11 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
+
+	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_High)
+	{
+		DEBUG_ERR("Blocked")
+	}
 	
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
