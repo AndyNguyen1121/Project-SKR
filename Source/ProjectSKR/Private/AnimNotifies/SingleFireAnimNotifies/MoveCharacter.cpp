@@ -26,13 +26,14 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 	{
 		Character->GetCombatManager()->bAttackMoveIsActive = true;
 		Character->GetCombatManager()->bStopAttackMoveOnHit = bStopOnHit;
+		
 		if (Character->IsLocallyControlled() &&
 			!(bStopOnHit && Character->GetCombatManager()->bHitOpponent)
 			&& !(Character->GetCombatManager()->bAttackMoveCancelled && bStopOnCollision))
 		{
 			Character->GetCombatManager()->bAttackMoveCancelled = false;
 			// FORCE COLLISION CHECK
-			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
+			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
 			{
 				return;
 			}
@@ -51,12 +52,12 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 			Character->GetCombatManager()->CurrentAttackMoveVelocity = DesiredDistance;
 
 			// FORCE COLLISION CHECK
-			if (Character->GetCombatManager()->ResolveAttackMovementCollision())
+			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
 			{
 				return;
 			}
 			
-			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
+			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance, bOverrideVelocity);
 			DEBUG_LOG("launched")
 		}
 	}

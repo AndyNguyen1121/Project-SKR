@@ -138,7 +138,7 @@ void UCharacterCombatManager::HandleStunDuration()
 		
 	}
 	else {
-		OnUpdateComboMeter.ExecuteIfBound(-1);
+		Server_UpdateComboCounter(-1);
 	}
 }
 
@@ -205,7 +205,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 
 	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->GetDirectionToEnemy()) < 0)
 	{
-		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X;
+		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X * 2.f;
 		CurrentLocation += Offset;
 		NextLocation += Offset;
 	}
@@ -219,7 +219,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	BoxShape,
 	Params);
 
-	DrawDebugBox(
+	/*DrawDebugBox(
 	  GetWorld(),
 	  CurrentLocation,
 	  BoxShape.GetExtent(),
@@ -240,22 +240,24 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		CurrentLocation,
 		NextLocation,
 		FColor::Yellow,
-		false, -1.f, 0, 1.f);
+		false, -1.f, 0, 1.f);*/
 
 	if (bHit)
 	{
 		DrawDebugBox(
-	   GetWorld(),
-	   Hit.ImpactPoint,
-	   FVector(10.f, 10.f, 10.f),
-	   FightingCharacterOwner->GetActorQuat(),
-	   FColor::Orange,
-	   false, 2.f, 0, 3.f);
+		   GetWorld(),
+		   Hit.ImpactPoint,
+		   FVector(10.f, 10.f, 10.f),
+		   FightingCharacterOwner->GetActorQuat(),
+		   FColor::Orange,
+		   false, 2.f, 0, 3.f);
+		
 		StopAttackMovement();
 		FVector Location = Hit.ImpactPoint;
 		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
 		float Magnitude = (Location - FightingCharacterOwner->GetActorLocation()).Size();
 		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
+		
 		if (Direction.Dot(FightingCharacterOwner->GetDirectionToEnemy()) > 0)
 		{
 			Direction = FightingCharacterOwner->GetDirectionToEnemy();
@@ -266,10 +268,14 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		}
 
 		DEBUG_ERR(Hit.GetActor()->GetName());
-		if (CurrentAttackMoveVelocity.Size() > 5000)
-			FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
-		else
-			FightingCharacterOwner->Server_LaunchCharacter(Direction * 600);
+
+		if (FightingCharacterOwner->IsGrounded())
+		{
+			if (CurrentAttackMoveVelocity.Size() > 5000)
+				FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
+			else
+				FightingCharacterOwner->Server_LaunchCharacter(Direction * 600, true, false);
+		}
 
 		bAttackMoveCancelled = true;
 		DEBUG_LOG("Crash")
@@ -277,6 +283,16 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	}
 
 	return false;
+}
+
+void UCharacterCombatManager::Server_UpdateComboCounter_Implementation(float Value)
+{
+	Multicast_UpdateComboCounter(Value);
+}
+
+void UCharacterCombatManager::Multicast_UpdateComboCounter_Implementation(float Value)
+{
+	OnUpdateComboMeter.ExecuteIfBound(Value);
 }
 
 void UCharacterCombatManager::StopAttackMovement()
@@ -288,7 +304,8 @@ void UCharacterCombatManager::StopAttackMovement()
 
 void UCharacterCombatManager::Server_StopMovement_Implementation()
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
 }
 
 
@@ -308,26 +325,30 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	ProcessDamage(AttackAttributes);
 }
 
-void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance)
+void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity)
 {
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		Multicast_ActivateAttackMovement(Distance);
+		Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 	else
 	{
-		Server_ActivateAttackMovement(Distance);
+		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 }
 
-void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance)
+void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
 {
+	if (OverrideVelocity)
+	{
+		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
+	}
 	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
 }
 
-void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance)
+void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
 {
-	ActivateAttackMovement(Distance);
+	ActivateAttackMovement(Distance, OverrideVelocity);
 }
 
 void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
@@ -346,7 +367,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = -FightingCharacterOwner->GetDirectionToEnemy() * FinalKnockbackDistance;
-	ActivateAttackMovement(KnockBackDir);
+	ActivateAttackMovement(KnockBackDir, true);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
@@ -435,11 +456,12 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
-		OnUpdateComboMeter.ExecuteIfBound(1);
+		Multicast_UpdateComboCounter(0);
 	}
-	/*else if (AttackIsBlocked) {
-		//OnUpdateComboMeter.ExecuteIfBound(-1);
-	}*/
+	else if (AttackIsBlocked) {
+		Multicast_UpdateComboCounter(1);
+	}
+	FightingCharacterOwner->bGravityEffectActive = false;
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()

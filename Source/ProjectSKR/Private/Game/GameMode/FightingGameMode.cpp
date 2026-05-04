@@ -20,24 +20,7 @@ void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
 
-	APawn* Pawn = NewPlayer->GetPawnOrSpectator();
-	if (!Pawn) return;
-
-	AFightingGameState* FS = GetGameState<AFightingGameState>();
-	if (!FS) return;
-
-	if (!FS->Player1)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-			FS->Player1 = FightingCharacter;
-	}
-	else if (!FS->Player2)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-			FS->Player2 = FightingCharacter;
-	}
-
-	FS->HandlePlayerJoined();
+	PlayerJoined(NewPlayer);
 }
 
 AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -48,6 +31,37 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 	return PlayerStarts[PlayersJoined++];
 
 	
+}
+
+AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
+{
+	APawn* Pawn = Player->GetPawnOrSpectator();
+	if (!Pawn) return nullptr;
+
+	AFightingGameState* FS = GetGameState<AFightingGameState>();
+	if (!FS) return nullptr;
+
+	AFightingCharacter* CurrentFightingCharacter = nullptr;
+
+	if (!FS->Player1)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			FS->Player1 = FightingCharacter;
+		}
+	}
+	else if (!FS->Player2)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			FS->Player2 = FightingCharacter;
+		}
+	}
+
+	FS->HandlePlayerJoined();
+	return CurrentFightingCharacter;
 }
 
 

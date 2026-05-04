@@ -28,4 +28,7 @@ public:
 
 	UPROPERTY(EditAnywhere)
 	bool bStopOnCollision;
+
+	UPROPERTY(EditAnywhere, meta=(ToolTip = "If false, add to current velocity."))
+	bool bOverrideVelocity = false;
 };

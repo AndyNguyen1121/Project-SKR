@@ -84,7 +84,8 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	if ((GetInstigator() == OtherActor->GetInstigator())
 		|| !IsValid(FightingCharacterOwner)
 		|| FightingCharacterOwner->GetCombatManager()->bHitOpponent
-		|| !FightingCharacterOwner->IsLocallyControlled() )
+		|| !FightingCharacterOwner->IsLocallyControlled()
+		|| !CurrentDataAsset)
 		return;
 
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
@@ -125,15 +126,15 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 		// play vfx
 	}
 
-	Server_DealDamage(OtherActor);
+	Server_DealDamage(OtherActor, CurrentDataAsset, CurrentBoxInfo.AttackAttributes);
 	FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
 }
 
-void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor)
+void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes)
 {
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(CurrentBoxInfo.AttackAttributes, GetOwner(), CurrentDataAsset->HitstopFrames);
+		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(AttackAttributes, GetOwner(), DataAsset->HitstopFrames);
 	}
 }
 

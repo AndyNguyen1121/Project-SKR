@@ -20,11 +20,14 @@ UCharacterStateMachineManager::UCharacterStateMachineManager()
 
 void UCharacterStateMachineManager::BeginPlay()
 {
+	Super::BeginPlay();
+	
 	FightingCharacter = Cast<AFightingCharacter>(GetOwner());
 
 	if (!FightingCharacter)
 	{
 		DEBUG_ERR(TEXT("Cannot find CharacterStateMachineManager"));
+		return;
 	}
 
 	// Make sure default state is inside the CombatStatesList
@@ -192,6 +195,9 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	FightingCharacter->GetCombatManager()->bHitOpponent = false;
 	CurrentState->ExitState();
 	CurrentState = CombatStateMap[NextState];
+
+	// must set transition states before enter state. some scripts change to DDA on enter
+	CurrentTransitionStatesSet = NextState->TransitionStates;
 	CurrentState->EnterState();
 	CurrentDataAsset = NextState;
 	
@@ -204,6 +210,6 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
 		}
 	}
-	CurrentTransitionStatesSet = NextState->TransitionStates;
+	
 	return true;
 }

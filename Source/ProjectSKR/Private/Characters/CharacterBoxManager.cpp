@@ -63,7 +63,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 	if (!BoxDataAsset || !BoxDataAsset->BoxSets.IsValidIndex(SetIndex))
 		return;
 	
-	Server_ChangeCurrentDataAsset(BoxDataAsset);
+	CurrentDataAsset = BoxDataAsset;
 	
 	int32 CurrentHitBoxIndex = 0;
 	int32 CurrentHurtBoxIndex = 0;

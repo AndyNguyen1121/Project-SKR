@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "FightingGameMode.generated.h"
 
+class AFightingCharacter;
 class AFightingGameCamera;
 class UCameraComponent;
 /**
@@ -20,6 +21,9 @@ public:
 	virtual void StartPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
+
+	UFUNCTION(BlueprintCallable)
+	AFightingCharacter* PlayerJoined(APlayerController* Player);
 
 private:
 	TArray<AActor*> PlayerStarts;

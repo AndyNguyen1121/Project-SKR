@@ -46,14 +46,14 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor, int32 HitStunFrames);
 
-	void ActivateAttackMovement(const FVector& Distance);
+	void ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_ActivateAttackMovement(const FVector& Distance);
+	void Multicast_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ActivateAttackMovement(const FVector& Distance);
-
+	void Server_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
+	
 	void ProcessKnockback(const FAttackAttributes& AttackAttributes);
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
 	void ProcessStun(const FAttackAttributes& AttackAttributes);
@@ -76,6 +76,13 @@ public:
 	void StopAttackMovement();
 
 	bool ResolveAttackMovementCollision();
+
+	UFUNCTION(Server, Reliable)
+	void Server_UpdateComboCounter(float Value);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_UpdateComboCounter(float Value);
+
 	
 public:
 	// Flags
