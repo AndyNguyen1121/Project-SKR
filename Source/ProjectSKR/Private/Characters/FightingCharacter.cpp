@@ -302,7 +302,6 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, GravityEffectStartTime)
 	DOREPLIFETIME(AFightingCharacter, GravityEffectDuration)
 	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
-	DOREPLIFETIME(AFightingCharacter, bStopVelocityOnInitialGravityEffect)
 }
 
 
@@ -399,17 +398,17 @@ FVector AFightingCharacter::GetDirectionToEnemy()
 }
 
 
-void AFightingCharacter::ChangeGravity(float GravityScale)
+void AFightingCharacter::ChangeGravity(float GravityScale, bool StopCurrentVelocity)
 {
 	if (HasAuthority())
 	{
-		Multicast_ChangeGravity(GravityScale);
+		Multicast_ChangeGravity(GravityScale, StopCurrentVelocity);
 	}
 	else if (IsLocallyControlled())
 	{
 		// Local prediction
 		GetCharacterMovement()->GravityScale = GravityScale;
-		Server_ChangeGravity(GravityScale);
+		Server_ChangeGravity(GravityScale, StopCurrentVelocity);
 	}
 }
 
@@ -419,7 +418,7 @@ void AFightingCharacter::Server_StartGravityCurve_Implementation(FRuntimeFloatCu
 	GravityEffectStartTime = GetWorld()->GetTimeSeconds();
 	GravityEffectDuration = Duration;
 	bGravityEffectActive = true;
-	bStopVelocityOnInitialGravityEffect = StopCurrentVelocity;
+	ChangeGravity(NewCurve.GetRichCurveConst()->Eval(0), StopCurrentVelocity);
 
 	OnRep_GravityEffectChanged();
 }
@@ -442,7 +441,7 @@ void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
 	float Alpha = FMath::Clamp(ElapsedTime / GravityEffectDuration, 0.f, 1.f);
 
 	float CurveValue  = CurrentGravityCurve.GetRichCurveConst()->Eval(Alpha);
-	ChangeGravity(CurveValue);
+	ChangeGravity(CurveValue, false);
 
 	if (HasAuthority())
 	{
@@ -452,15 +451,15 @@ void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
 	if (HasAuthority() && ElapsedTime >= GravityEffectDuration)
 	{
 		bGravityEffectActive = false;
-		ChangeGravity(InitialGravityScale);
+		ChangeGravity(InitialGravityScale, false);
 	}
 
 	
 }
 
-void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale)
+void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
 {
-	if (bStopVelocityOnInitialGravityEffect)
+	if (StopCurrentVelocity)
 	{
 		GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
@@ -468,11 +467,11 @@ void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravitySca
 	GetCharacterMovement()->GravityScale = GravityScale;
 }
 
-void AFightingCharacter::Server_ChangeGravity_Implementation(float GravityScale)
+void AFightingCharacter::Server_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
 {
-	Multicast_ChangeGravity(GravityScale);
+	Multicast_ChangeGravity(GravityScale, StopCurrentVelocity);
 
-	if (bStopVelocityOnInitialGravityEffect)
+	if (StopCurrentVelocity)
 	{
 		GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}

@@ -135,12 +135,12 @@ public:
 	// GRAVITY 
 
 	UFUNCTION(Server, Reliable)
-	void Server_ChangeGravity(float GravityScale);
+	void Server_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_ChangeGravity(float GravityScale);
+	void Multicast_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
 	
-	void ChangeGravity(float GravityScale);
+	void ChangeGravity(float GravityScale, bool StopCurrentVelocity);
 
 	UFUNCTION(Server, Reliable)
 	void Server_StartGravityCurve(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity);
@@ -196,9 +196,6 @@ public:
 
 	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
 	bool bGravityEffectActive;
-
-	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
-	bool bStopVelocityOnInitialGravityEffect;
 
 protected:
 	

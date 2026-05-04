@@ -159,10 +159,12 @@ void UCharacterCombatManager::HandleHitstopDuration()
 {
 	if (HitstopDuration > 0)
 	{
+		FightingCharacterOwner->ChangeGravity(0, true);
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Pause();
 	}
 	else
 	{
+		FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
 	}
 	

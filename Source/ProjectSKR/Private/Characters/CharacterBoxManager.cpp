@@ -125,7 +125,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	if (!Box)
 		return;
 	
-	Box->InitializeBox(BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
+	//Box->InitializeBox(BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
 	Multicast_InitializeBox(Box, BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
 	
 }
