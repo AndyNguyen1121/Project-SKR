@@ -5,6 +5,7 @@
 #include "UI/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
 #include "ProjectSKR/DebugMacros.h"
 
 void UBattleUI::NativeConstruct()
@@ -17,7 +18,27 @@ void UBattleUI::NativeConstruct()
 
 	Player1ComboDisplay->RegisterPlayer(Player2);
 	Player2ComboDisplay->RegisterPlayer(Player1);
+
+	Options.MaximumIntegralDigits = 2;
+	Options.MinimumIntegralDigits = 2;
+	Options.MinimumFractionalDigits = 1;
+	Options.MaximumFractionalDigits = 1;
 	Super::NativeConstruct();
+}
+
+void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	if (IsTimerRunning) {
+		if (RoundTime > 0) {
+			RoundTime -= InDeltaTime;
+		}
+		else if (RoundTime < 0) {
+			//TODO timer = 0
+		}
+		RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
+	}
 }
 
 float UBattleUI::GetPlayer1HealthBarPercentage()
@@ -36,4 +57,15 @@ float UBattleUI::GetPlayer2HealthBarPercentage()
 		return 1;
 	}
 	return Player2->GetHealth() / Player2->GetMaxHealth();
+}
+
+void UBattleUI::StartRoundTimer(float Seconds)
+{
+	RoundTime = Seconds;
+	IsTimerRunning = true;
+}
+
+void UBattleUI::StartStopTimer(bool IsRunning)
+{
+	IsTimerRunning = IsRunning;
 }

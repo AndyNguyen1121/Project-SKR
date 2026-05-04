@@ -19,6 +19,15 @@ class PROJECTSKR_API UBattleUI : public UUserWidget
 protected:
 	virtual void NativeConstruct() override;
 
+	void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
+
+public:
+	UFUNCTION(BlueprintCallable)
+	void StartRoundTimer(float Seconds);
+
+	UFUNCTION(BlueprintCallable)
+	void StartStopTimer(bool IsRunning);
+
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
 	UProgressBar* Player1HealthBar;
@@ -31,9 +40,7 @@ protected:
 
 	UFUNCTION()
 	float GetPlayer2HealthBarPercentage();
-
 	
-
 public:
 	UPROPERTY()
 	AFightingCharacter* Player1;
@@ -46,4 +53,14 @@ public:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UComboDisplay* Player2ComboDisplay;
+
+protected:
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UTextBlock* RoundTimerDisplay;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool IsTimerRunning = false;
+
+	float RoundTime = 0;
+	FNumberFormattingOptions Options;
 };

@@ -48,4 +48,7 @@ private:
 	AFightingCharacter* Player2;
 
 	FVector LastNonZeroDirectionToEnemy;
+
+	UPROPERTY(EditDefaultsOnly)
+	float RoundTime = 99;
 };

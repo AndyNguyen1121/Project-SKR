@@ -51,6 +51,10 @@ void AFightingGameState::HandlePlayerJoined()
 		LocallyControlledPlayer->BattleUI->Player2 = Player2;
 		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
 	}
+
+	if (IsValid(Player1) && IsValid(Player2)) {
+		LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundTime);
+	}
 }
 
 
