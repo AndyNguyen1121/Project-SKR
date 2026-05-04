@@ -16,4 +16,29 @@ class PROJECTSKR_API UPauseMenu : public UUserWidget
 	
 protected:
 	void NativeConstruct() override;
+
+
+	UFUNCTION()
+	void OnUpdateGameState(EGameState NewGameState);
+
+	UFUNCTION()
+	void ResumeGame();
+
+protected:
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (BindWidget))
+	class UButton* Resume;
+
+	//UPROPERTY(BlueprintCallable, meta = (BindWidget))
+	//class UButton* Settings;
+
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (BindWidget))
+	class UButton* ToMainMenu;
+
+	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (BindWidget))
+	class UButton* Quit;
+
+	class AFightingGameState* FightingGameState;
+
+private:
+	EGameState LastGameState;
 };

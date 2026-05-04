@@ -98,6 +98,8 @@ public:
 	UInputAction* BlockAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* DashAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* PauseAction;
 	
 	// Movement Information
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
@@ -141,6 +143,8 @@ protected:
 	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
 	void ConsumeInput(const TArray<EInputType>& InputsToRemove);
 	int FindLastInput(EInputType InputType);
+	//void PauseHoldFill(const FInputActionInstance& Value);
+	void TriggerPause(const FInputActionValue& Value);
 
 protected:
 	// Input Buffer

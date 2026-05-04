@@ -12,6 +12,17 @@ class AFightingGameMode;
 /**
  * 
  */
+UENUM(BlueprintType)
+enum class EGameState : uint8 {
+	Playing = 0,
+	Menu = 1,
+	PreRound = 2,
+	WaitingForConnection = 3,
+	Paused = 4,
+	Super = 5
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);
 UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
@@ -33,6 +44,12 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintGetter)
 	float GetRoundTime() { return ElapsedTime; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
+	EGameState GetCurrentGameState() { return CurrentGameState; }
+
+	UFUNCTION(BlueprintCallable)
+	void UpdateGameState(EGameState NewState);
 
 private:
 	
@@ -66,5 +83,10 @@ private:
 	UPROPERTY(Replicated)
 	bool IsRunning = false;
 
-	
+	UPROPERTY(Replicated, BlueprintGetter = GetCurrentGameState)
+	EGameState CurrentGameState = EGameState::Playing;
+
+public:
+	UPROPERTY(Replicated, BlueprintAssignable)
+	FOnGameStateChange OnGameStateChange;
 };

@@ -200,6 +200,12 @@ public:
 	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
 	bool bStopVelocityOnInitialGravityEffect;
 
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UPauseMenu> PauseMenuWidgetRef;
+
+	UPROPERTY(BlueprintReadWrite)
+	class UPauseMenu* PauseMenuWidget;
+
 protected:
 	
 	void HandleMovement();

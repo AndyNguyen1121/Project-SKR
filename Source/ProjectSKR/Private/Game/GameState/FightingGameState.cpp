@@ -7,6 +7,7 @@
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
+#include "Kismet/GameplayStatics.h"
 
 AFightingGameState::AFightingGameState()
 {
@@ -21,6 +22,37 @@ AFightingCharacter* AFightingGameState::GetPlayerOne()
 AFightingCharacter* AFightingGameState::GetPlayerTwo()
 {
 	return Player2;
+}
+
+void AFightingGameState::UpdateGameState(EGameState NewState)
+{
+	if (NewState == CurrentGameState) { return; }
+	CurrentGameState = NewState;
+	OnGameStateChange.Broadcast(CurrentGameState);
+	
+	switch (NewState)
+	{
+	case EGameState::Playing:
+		IsRunning = true;
+		break;
+	case EGameState::Menu:
+		IsRunning = false;
+		break;
+	case EGameState::PreRound:
+		IsRunning = false;
+		break;
+	case EGameState::WaitingForConnection:
+		IsRunning = false;
+		break;
+	case EGameState::Paused:
+		IsRunning = false;
+		break;
+	case EGameState::Super:
+		IsRunning = false;
+		break;
+	default:
+		break;
+	}
 }
 
 void AFightingGameState::OnRep_PlayerJoined()
@@ -59,8 +91,10 @@ void AFightingGameState::HandlePlayerJoined()
 
 	if (IsValid(Player1) && IsValid(Player2)) {
 		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
-		IsRunning = true;
+		//IsRunning = true;
+		
 		ElapsedTime = RoundStartTime;
+		UpdateGameState(EGameState::Playing);
 	}
 }
 

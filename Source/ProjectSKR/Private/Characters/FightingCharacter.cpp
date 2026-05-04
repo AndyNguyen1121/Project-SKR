@@ -21,6 +21,8 @@
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "UI/BattleUI.h"
 #include "Misc/EnumClassFlags.h"
+#include "UI/PauseMenu.h"
+
 
 UPROPERTY(BlueprintReadOnly)
 // Sets default values
@@ -284,6 +286,10 @@ void AFightingCharacter::Server_PlayAnimMontage_Implementation(UAnimMontage* Mon
 void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	PauseMenuWidget = CreateWidget<UPauseMenu>(GetWorld(), PauseMenuWidgetRef);
+	PauseMenuWidget->AddToViewport();
+	PauseMenuWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
