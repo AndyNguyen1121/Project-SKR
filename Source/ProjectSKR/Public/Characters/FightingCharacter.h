@@ -36,8 +36,6 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
-
-
 	void PlayActionAnimation(
 		UAnimMontage* Montage,
 		bool IsPerformingAction = true,
@@ -137,12 +135,12 @@ public:
 	// GRAVITY 
 
 	UFUNCTION(Server, Reliable)
-	void Server_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+	void Server_ChangeGravity(float GravityScale);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+	void Multicast_ChangeGravity(float GravityScale);
 	
-	void ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+	void ChangeGravity(float GravityScale);
 
 	UFUNCTION(Server, Reliable)
 	void Server_StartGravityCurve(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity);
@@ -198,6 +196,15 @@ public:
 
 	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
 	bool bGravityEffectActive;
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	bool bStopVelocityOnInitialGravityEffect;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UPauseMenu> PauseMenuWidgetRef;
+
+	UPROPERTY(BlueprintReadWrite)
+	class UPauseMenu* PauseMenuWidget;
 
 protected:
 	
@@ -255,7 +262,6 @@ private:
 
 	void FixedUpdate(float DeltaTime);
 
-
 private:
 	
 	UPROPERTY(ReplicatedUsing=OnRep_SetHealth, VisibleAnywhere, meta=(AllowPrivateAccess))
@@ -284,7 +290,7 @@ private:
 	
 	float FixedUpdateAccumulator = 0.0f;
 
-	bool bRestoringMovementMode;
+
 	
 	
 };

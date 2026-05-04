@@ -5,7 +5,10 @@
 #include "UI/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/ProgressBar.h"
+#include "Components/TextBlock.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "Kismet/GameplayStatics.h"
+#include "Game/GameState/FightingGameState.h"
 
 void UBattleUI::NativeConstruct()
 {
@@ -17,7 +20,23 @@ void UBattleUI::NativeConstruct()
 
 	Player1ComboDisplay->RegisterPlayer(Player2);
 	Player2ComboDisplay->RegisterPlayer(Player1);
+
+	Options.MaximumIntegralDigits = 2;
+	Options.MinimumIntegralDigits = 2;
+	Options.MinimumFractionalDigits = 1;
+	Options.MaximumFractionalDigits = 1;
+
+	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
+
 	Super::NativeConstruct();
+}
+
+void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+
+	RoundTimerDisplay->SetText(FText::AsNumber(GameState->GetRoundTime(), &Options));
+	
 }
 
 float UBattleUI::GetPlayer1HealthBarPercentage()
@@ -36,4 +55,10 @@ float UBattleUI::GetPlayer2HealthBarPercentage()
 		return 1;
 	}
 	return Player2->GetHealth() / Player2->GetMaxHealth();
+}
+
+void UBattleUI::UpdateTime_Implementation(float time)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Called")));
+	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
 }

@@ -7,6 +7,12 @@
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
+#include "Kismet/GameplayStatics.h"
+
+AFightingGameState::AFightingGameState()
+{
+	PrimaryActorTick.bCanEverTick = true;
+}
 
 AFightingCharacter* AFightingGameState::GetPlayerOne()
 {
@@ -16,6 +22,37 @@ AFightingCharacter* AFightingGameState::GetPlayerOne()
 AFightingCharacter* AFightingGameState::GetPlayerTwo()
 {
 	return Player2;
+}
+
+void AFightingGameState::UpdateGameState(EGameState NewState)
+{
+	if (NewState == CurrentGameState) { return; }
+	CurrentGameState = NewState;
+	OnGameStateChange.Broadcast(CurrentGameState);
+	
+	switch (NewState)
+	{
+	case EGameState::Playing:
+		IsRunning = true;
+		break;
+	case EGameState::Menu:
+		IsRunning = false;
+		break;
+	case EGameState::PreRound:
+		IsRunning = false;
+		break;
+	case EGameState::WaitingForConnection:
+		IsRunning = false;
+		break;
+	case EGameState::Paused:
+		IsRunning = false;
+		break;
+	case EGameState::Super:
+		IsRunning = false;
+		break;
+	default:
+		break;
+	}
 }
 
 void AFightingGameState::OnRep_PlayerJoined()
@@ -51,6 +88,14 @@ void AFightingGameState::HandlePlayerJoined()
 		LocallyControlledPlayer->BattleUI->Player2 = Player2;
 		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
 	}
+
+	if (IsValid(Player1) && IsValid(Player2)) {
+		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
+		//IsRunning = true;
+		
+		ElapsedTime = RoundStartTime;
+		UpdateGameState(EGameState::Playing);
+	}
 }
 
 
@@ -59,7 +104,19 @@ void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AFightingGameState, Player1)
-	DOREPLIFETIME(AFightingGameState, Player2)
+		DOREPLIFETIME(AFightingGameState, Player2)
+		DOREPLIFETIME(AFightingGameState, ElapsedTime)
+}
+
+void AFightingGameState::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Is Ticking")));
+
+	if (IsRunning) {
+		ElapsedTime -= DeltaTime;
+	}
 }
 
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)

@@ -12,6 +12,17 @@ class AFightingGameMode;
 /**
  * 
  */
+UENUM(BlueprintType)
+enum class EGameState : uint8 {
+	Playing = 0,
+	Menu = 1,
+	PreRound = 2,
+	WaitingForConnection = 3,
+	Paused = 4,
+	Super = 5
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);
 UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
@@ -19,6 +30,8 @@ class PROJECTSKR_API AFightingGameState : public AGameStateBase
 	friend class AFightingGameMode;
 
 public:
+	AFightingGameState();
+
 	UFUNCTION()
 	AFightingCharacter* GetPlayerOne();
 
@@ -28,6 +41,15 @@ public:
 	AFightingCharacter* GetEnemyPlayer(const APawn* Player);
 
 	FVector GetDirectionToEnemy(const AFightingCharacter* Player);
+
+	UFUNCTION(BlueprintCallable, BlueprintGetter)
+	float GetRoundTime() { return ElapsedTime; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
+	EGameState GetCurrentGameState() { return CurrentGameState; }
+
+	UFUNCTION(BlueprintCallable)
+	void UpdateGameState(EGameState NewState);
 
 private:
 	
@@ -39,6 +61,9 @@ private:
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	void Tick(float DeltaTime) override;
+
+
 private:
 
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
@@ -48,4 +73,20 @@ private:
 	AFightingCharacter* Player2;
 
 	FVector LastNonZeroDirectionToEnemy;
+
+	UPROPERTY(EditDefaultsOnly)
+	float RoundStartTime = 99;
+
+	UPROPERTY(Replicated, BlueprintGetter = GetRoundTime)
+	float ElapsedTime = 0;
+
+	UPROPERTY(Replicated)
+	bool IsRunning = false;
+
+	UPROPERTY(Replicated, BlueprintGetter = GetCurrentGameState)
+	EGameState CurrentGameState = EGameState::Playing;
+
+public:
+	UPROPERTY(Replicated, BlueprintAssignable)
+	FOnGameStateChange OnGameStateChange;
 };

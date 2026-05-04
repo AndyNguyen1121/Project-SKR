@@ -13,6 +13,8 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "Structs/BufferedInput.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
+#include "UI/PauseMenu.h"
+#include "Game/GameState/FightingGameState.h"
 
 
 UCharacterInputManager::UCharacterInputManager()
@@ -259,6 +261,22 @@ int UCharacterInputManager::FindLastInput(EInputType InputType)
 	return INDEX_NONE; 
 }
 
+void UCharacterInputManager::TriggerPause(const FInputActionValue& Value)
+{
+	FightingCharacterOwner->CachedGameState->UpdateGameState(FightingCharacterOwner->PauseMenuWidget->IsVisible() ? EGameState::Playing : EGameState::Paused);
+}
+
+/*void UCharacterInputManager::PauseHoldFill(const FInputActionInstance& Value)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("From Pause Menu")));
+	
+	FightingCharacterOwner->CachedGameState->UpdateGameState(FightingCharacterOwner->PauseMenuWidget->IsVisible() ? EGameState::Playing : EGameState::Paused);
+
+	if (FightingCharacterOwner->PauseMenuWidget->IsVisible()) {
+		Value.GetElapsedTime();
+	}
+}*/
+
 void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemove)
 {
 	int NumInputsToCheck = InputsToRemove.Num();
@@ -340,6 +358,7 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	PlayerInput->BindAction(GrabAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleGrabInput);
 	PlayerInput->BindAction(SpecialAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleSpecialInput);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
+	PlayerInput->BindAction(PauseAction, ETriggerEvent::Started, this, &UCharacterInputManager::TriggerPause);
 }
 
 void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
