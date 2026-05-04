@@ -335,12 +335,13 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
                                                                             AActor* EnemyActor, int32 HitStunFrames)
 {
 	// MAKE SURE KNOCKBACK GOES BEFORE KNOCKUP
+	ProcessStun(AttackAttributes);
 	ProcessKnockback(AttackAttributes);
 	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
 
 	SetHitstopDuration(HitStunFrames);
-	ProcessStun(AttackAttributes);
+	
 	
 }
 
