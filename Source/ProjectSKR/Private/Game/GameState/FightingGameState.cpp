@@ -8,6 +8,11 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
 
+AFightingGameState::AFightingGameState()
+{
+	PrimaryActorTick.bCanEverTick = true;
+}
+
 AFightingCharacter* AFightingGameState::GetPlayerOne()
 {
 	return Player1;
@@ -53,7 +58,9 @@ void AFightingGameState::HandlePlayerJoined()
 	}
 
 	if (IsValid(Player1) && IsValid(Player2)) {
-		LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundTime);
+		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
+		IsRunning = true;
+		ElapsedTime = RoundStartTime;
 	}
 }
 
@@ -63,7 +70,19 @@ void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AFightingGameState, Player1)
-	DOREPLIFETIME(AFightingGameState, Player2)
+		DOREPLIFETIME(AFightingGameState, Player2)
+		DOREPLIFETIME(AFightingGameState, ElapsedTime)
+}
+
+void AFightingGameState::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Is Ticking")));
+
+	if (IsRunning) {
+		ElapsedTime -= DeltaTime;
+	}
 }
 
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)

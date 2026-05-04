@@ -7,6 +7,8 @@
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "Kismet/GameplayStatics.h"
+#include "Game/GameState/FightingGameState.h"
 
 void UBattleUI::NativeConstruct()
 {
@@ -23,6 +25,9 @@ void UBattleUI::NativeConstruct()
 	Options.MinimumIntegralDigits = 2;
 	Options.MinimumFractionalDigits = 1;
 	Options.MaximumFractionalDigits = 1;
+
+	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
+
 	Super::NativeConstruct();
 }
 
@@ -30,15 +35,8 @@ void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 
-	if (IsTimerRunning) {
-		if (RoundTime > 0) {
-			RoundTime -= InDeltaTime;
-		}
-		else if (RoundTime < 0) {
-			//TODO timer = 0
-		}
-		RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
-	}
+	RoundTimerDisplay->SetText(FText::AsNumber(GameState->GetRoundTime(), &Options));
+	
 }
 
 float UBattleUI::GetPlayer1HealthBarPercentage()
@@ -59,13 +57,8 @@ float UBattleUI::GetPlayer2HealthBarPercentage()
 	return Player2->GetHealth() / Player2->GetMaxHealth();
 }
 
-void UBattleUI::StartRoundTimer(float Seconds)
+void UBattleUI::UpdateTime_Implementation(float time)
 {
-	RoundTime = Seconds;
-	IsTimerRunning = true;
-}
-
-void UBattleUI::StartStopTimer(bool IsRunning)
-{
-	IsTimerRunning = IsRunning;
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Called")));
+	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
 }

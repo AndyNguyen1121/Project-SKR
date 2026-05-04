@@ -22,11 +22,10 @@ protected:
 	void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
 public:
-	UFUNCTION(BlueprintCallable)
-	void StartRoundTimer(float Seconds);
 
-	UFUNCTION(BlueprintCallable)
-	void StartStopTimer(bool IsRunning);
+	UFUNCTION(BlueprintCallable, Client, Reliable)
+	void UpdateTime(float time);
+	void UpdateTime_Implementation(float time);
 
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
@@ -63,4 +62,7 @@ protected:
 
 	float RoundTime = 0;
 	FNumberFormattingOptions Options;
+
+	UPROPERTY(BlueprintReadOnly)
+	class AFightingGameState* GameState;
 };

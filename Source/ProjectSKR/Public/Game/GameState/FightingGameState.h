@@ -19,6 +19,8 @@ class PROJECTSKR_API AFightingGameState : public AGameStateBase
 	friend class AFightingGameMode;
 
 public:
+	AFightingGameState();
+
 	UFUNCTION()
 	AFightingCharacter* GetPlayerOne();
 
@@ -29,6 +31,9 @@ public:
 
 	FVector GetDirectionToEnemy(const AFightingCharacter* Player);
 
+	UFUNCTION(BlueprintCallable, BlueprintGetter)
+	float GetRoundTime() { return ElapsedTime; }
+
 private:
 	
 	UFUNCTION()
@@ -38,6 +43,9 @@ private:
 	void HandlePlayerJoined();
 	
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	void Tick(float DeltaTime) override;
+
 
 private:
 
@@ -50,5 +58,13 @@ private:
 	FVector LastNonZeroDirectionToEnemy;
 
 	UPROPERTY(EditDefaultsOnly)
-	float RoundTime = 99;
+	float RoundStartTime = 99;
+
+	UPROPERTY(Replicated, BlueprintGetter = GetRoundTime)
+	float ElapsedTime = 0;
+
+	UPROPERTY(Replicated)
+	bool IsRunning = false;
+
+	
 };
