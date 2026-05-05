@@ -22,6 +22,8 @@
 #include "UI/BattleUI.h"
 #include "Misc/EnumClassFlags.h"
 #include "UI/PauseMenu.h"
+#include "UI/HealthBar.h"
+
 
 
 UPROPERTY(BlueprintReadOnly)
@@ -575,6 +577,8 @@ void AFightingCharacter::FixedUpdate(float DeltaTime)
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
+	PlayerHealthBar->StartTakingDamage_Implementation();
+
 	Health = FMath::Max(0, Health - Damage);
 }
 

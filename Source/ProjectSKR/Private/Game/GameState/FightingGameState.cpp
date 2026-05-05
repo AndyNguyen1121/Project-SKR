@@ -98,12 +98,17 @@ void AFightingGameState::HandlePlayerJoined()
 	{
 		LocallyControlledPlayer->BattleUI->Player1 = Player1;
 		LocallyControlledPlayer->BattleUI->Player1ComboDisplay->RegisterPlayer(Player1);
+		LocallyControlledPlayer->BattleUI->AsssignPlayer1HealthBar(Player1);
 	}
 
 	if (IsValid(Player2))
 	{
 		LocallyControlledPlayer->BattleUI->Player2 = Player2;
 		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
+		LocallyControlledPlayer->BattleUI->AsssignPlayer2HealthBar(Player2);
+		if (IsValid(Player1)) {
+			LocallyControlledPlayer->BattleUI->AsssignPlayer1HealthBar(Player1);
+		}
 	}
 
 	

@@ -2,7 +2,7 @@
 
 
 #include "Characters/CharacterCombatManager.h"
-
+#include "UI/HealthBar.h"
 #include "Boxes/HitBox.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
@@ -136,10 +136,17 @@ void UCharacterCombatManager::HandleStunDuration()
 			}
 		}
 		
+		/*if (StunDuration <= 0) {
+			
+			//Server_UpdateComboCounter(-1);
+		}*/
 	}
 	else {
 		Server_UpdateComboCounter(-1);
+		if(IsValid(FightingCharacterOwner->PlayerHealthBar))
+			FightingCharacterOwner->PlayerHealthBar->StoppedTakingDamage_Implementation();
 	}
+	
 }
 
 bool UCharacterCombatManager::CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes)

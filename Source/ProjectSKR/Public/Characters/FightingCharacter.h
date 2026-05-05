@@ -206,6 +206,7 @@ public:
 	UPROPERTY(BlueprintReadWrite)
 	class UPauseMenu* PauseMenuWidget;
 
+	class UHealthBar* PlayerHealthBar;
 protected:
 	
 	void HandleMovement();
