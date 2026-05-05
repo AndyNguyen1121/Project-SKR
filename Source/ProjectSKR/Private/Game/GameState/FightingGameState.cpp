@@ -12,6 +12,7 @@
 AFightingGameState::AFightingGameState()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	CurrentGameState = EGameState::WaitingForConnection;
 }
 
 AFightingCharacter* AFightingGameState::GetPlayerOne()
@@ -73,6 +74,22 @@ void AFightingGameState::HandlePlayerJoined()
 		LocallyControlledPlayer = Player2;
 	}
 
+	if (IsValid(Player1) && IsValid(Player2)) {
+		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
+		//IsRunning = true;
+		
+		ElapsedTime = RoundStartTime;
+		UpdateGameState(EGameState::Playing);
+		if (IsRunning)
+		{
+			DEBUG_ERR("Running")
+		}
+		else
+		{
+			DEBUG_ERR("Not Running")
+		}
+	}
+
 	if (!IsValid(LocallyControlledPlayer) || !IsValid(LocallyControlledPlayer->BattleUI))
 		return;
 
@@ -89,13 +106,7 @@ void AFightingGameState::HandlePlayerJoined()
 		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
 	}
 
-	if (IsValid(Player1) && IsValid(Player2)) {
-		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
-		//IsRunning = true;
-		
-		ElapsedTime = RoundStartTime;
-		UpdateGameState(EGameState::Playing);
-	}
+	
 }
 
 
@@ -114,7 +125,7 @@ void AFightingGameState::Tick(float DeltaTime)
 
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Is Ticking")));
 
-	if (IsRunning) {
+	if (IsRunning && HasAuthority()) {
 		ElapsedTime -= DeltaTime;
 	}
 }

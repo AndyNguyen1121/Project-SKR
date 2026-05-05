@@ -83,7 +83,7 @@ void AFightingCharacter::BeginPlay()
 	if (GetWorld()->GetNetMode() == NM_ListenServer || GetWorld()->GetNetMode() == NM_Client)
 		CachedCamera = GetWorld()->SpawnActor(Camera);
 
-	if (IsLocallyControlled() && PlayerUI && (GetWorld()->GetNetMode() == NM_ListenServer|| GetWorld()->GetNetMode() == NM_Client))
+	if (IsLocallyControlled() && PlayerUI && (GetWorld()->GetNetMode() == NM_ListenServer || GetWorld()->GetNetMode() == NM_Client))
 	{
 		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
 		BattleUI->AddToViewport();

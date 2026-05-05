@@ -80,7 +80,7 @@ private:
 	UPROPERTY(Replicated, BlueprintGetter = GetRoundTime)
 	float ElapsedTime = 0;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(Replicated, VisibleAnywhere)
 	bool IsRunning = false;
 
 	UPROPERTY(Replicated, BlueprintGetter = GetCurrentGameState)
