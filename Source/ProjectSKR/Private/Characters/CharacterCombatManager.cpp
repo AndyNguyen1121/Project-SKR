@@ -353,7 +353,13 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bo
 {
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
+		//Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
+		FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
+		if (OverrideVelocity)
+		{
+			FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
+		}
+		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
 	}
 	else
 	{
