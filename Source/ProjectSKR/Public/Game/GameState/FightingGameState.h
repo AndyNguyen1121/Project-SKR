@@ -37,7 +37,7 @@ public:
 
 	UFUNCTION()
 	AFightingCharacter* GetPlayerTwo();
-
+	
 	AFightingCharacter* GetEnemyPlayer(const APawn* Player);
 
 	FVector GetDirectionToEnemy(const AFightingCharacter* Player);

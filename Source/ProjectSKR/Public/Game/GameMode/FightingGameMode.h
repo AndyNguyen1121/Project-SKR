@@ -24,6 +24,12 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	AFightingCharacter* PlayerJoined(APlayerController* Player);
+	
+	UPROPERTY(BlueprintReadWrite)
+	APlayerController* ControllerOne;
+	
+	UPROPERTY(BlueprintReadWrite)
+	APlayerController* ControllerTwo;
 
 private:
 	TArray<AActor*> PlayerStarts;

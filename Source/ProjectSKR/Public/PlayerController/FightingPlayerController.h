@@ -14,4 +14,11 @@ class PROJECTSKR_API AFightingPlayerController : public APlayerController
 {
 	GENERATED_BODY()
 	AFightingPlayerController();
+
+	UFUNCTION(Client, Reliable, BlueprintCallable)
+	void Client_LeaveSession();
+
+	FDelegateHandle DestroySessionDelegateHandle;
+
+	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
 };

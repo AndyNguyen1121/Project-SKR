@@ -163,12 +163,9 @@ bool UCharacterCombatManager::HasSpecialAttributeTag(int32 FlagList, ESpecialAtt
 
 void UCharacterCombatManager::HandleHitstopDuration()
 {
-	if (!FightingCharacterOwner->HasAuthority())
-		return;
-	
 	if (HitstopDuration > 0)
 	{
-		FightingCharacterOwner->ChangeGravity(0, true);
+		
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Pause();
 	}
 	else
@@ -185,6 +182,10 @@ void UCharacterCombatManager::HandleHitstopDuration()
 			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
 			FightingCharacterOwner->GetCharacterMovement()->Velocity = LastVelocityBeforeHitstun;
 			CONSOLE_WARN(LastVelocityBeforeHitstun.ToString())
+		}
+		else
+		{
+			FightingCharacterOwner->ChangeGravity(0, true);
 		}
 	}
 	
@@ -291,7 +292,9 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 			if (CurrentAttackMoveVelocity.Size() > 5000)
 				FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
 			else
+			{
 				FightingCharacterOwner->Server_LaunchCharacter(Direction * 600, true, false);
+			}
 		}
 
 		bAttackMoveCancelled = true;
@@ -334,7 +337,8 @@ void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& A
 void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
                                                                             AActor* EnemyActor, int32 HitStunFrames)
 {
-	// MAKE SURE KNOCKBACK GOES BEFORE KNOCKUP
+	// ORDER MATTERS....LIKE A LOT
+	// Grounded, aerial, block reactions must be applied before the character gets knocked up
 	ProcessStun(AttackAttributes);
 	ProcessKnockback(AttackAttributes);
 	ProcessKnockup(AttackAttributes);

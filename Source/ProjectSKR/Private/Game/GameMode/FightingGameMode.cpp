@@ -3,9 +3,11 @@
 
 #include "Game/GameMode/FightingGameMode.h"
 
+#include "OnlineSubsystem.h"
 #include "Characters/FightingCharacter.h"
 #include "Game/GameState/FightingGameState.h"
 #include "GameFramework/PlayerStart.h"
+#include "Interfaces/OnlineSessionDelegates.h"
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -49,6 +51,7 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 		{
 			CurrentFightingCharacter = FightingCharacter;
 			FS->Player1 = FightingCharacter;
+			ControllerOne = Player;
 		}
 	}
 	else if (!FS->Player2)
@@ -57,6 +60,7 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 		{
 			CurrentFightingCharacter = FightingCharacter;
 			FS->Player2 = FightingCharacter;
+			ControllerTwo = Player;
 		}
 	}
 
