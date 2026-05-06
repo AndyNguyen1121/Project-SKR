@@ -21,6 +21,8 @@ namespace EEasingFunc
 }
 
 DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageStopped, AFightingCharacter*, Character);
+
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterCombatManager : public UActorComponent
 {
@@ -83,6 +85,9 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_UpdateComboCounter(float Value);
 
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnDamageStopped();
+
 	
 public:
 	// Flags
@@ -119,6 +124,8 @@ public:
 	FVector CurrentAttackMoveVelocity;
 
 	FOnUpdateComboMeter OnUpdateComboMeter;
+
+	FOnDamageStopped OnDamageStopped;
 
 	// Hitstop
 	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))

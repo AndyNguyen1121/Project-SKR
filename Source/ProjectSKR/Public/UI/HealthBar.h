@@ -7,6 +7,25 @@
 #include "Widgets/Notifications/SProgressBar.h"
 #include "HealthBar.generated.h"
 
+class UBattleUI;
+
+USTRUCT()
+struct FRedBarInfo
+{
+	GENERATED_BODY()
+	
+	float RedBarPercent = 1;
+
+	float RedBarStartValue = -1;
+
+	UPROPERTY(EditDefaultsOnly)
+	float RedBarDecayTime = 0.5;
+	
+	bool AnimateRedBar = false;
+	
+	float ElapsedTime = 0;
+};
+
 /**
  * 
  */
@@ -20,24 +39,27 @@ protected:
 
 	void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 
+	void HandleAnimateRedBar(FRedBarInfo& RedBarInfo, float InDeltaTime);
+
 public:
 
-	UFUNCTION(BlueprintCallable, Client, Reliable)
-	void StartTakingDamage();
-	void StartTakingDamage_Implementation();
+	UFUNCTION(BlueprintCallable)
+	void StartTakingDamage(AFightingCharacter* Character);
 
-	UFUNCTION(BlueprintCallable, Client, Reliable)
-	void StoppedTakingDamage();
-	void StoppedTakingDamage_Implementation();
+	UFUNCTION(BlueprintCallable)
+	void StoppedTakingDamage(AFightingCharacter* Character);
 
 	UFUNCTION(BlueprintCallable)
 	void LoadPlayerData(class AFightingCharacter* player);
 
 	UFUNCTION()
-	float UpdateHealthBar();
+	float UpdatePlayer1HealthBar();
 
 	UFUNCTION()
 	float UpdateRedBar();
+
+public:
+	UBattleUI* BattleUI;
 
 protected:
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
@@ -49,19 +71,7 @@ protected:
 	UPROPERTY(EditAnywhere)
 	TEnumAsByte<EProgressBarFillType::Type> BarOrientation;
 
-	//UPROPERTY(Replicated)
-	float RedBarPercent = 1;
-
-	float RedBarStartValue = -1;
-
-	UPROPERTY(EditDefaultsOnly)
-	float RedBarDecayTime = 0.5;
-
-	//UPROPERTY(Replicated)
-	bool AnimateRedBar = false;
-
-	//UPROPERTY(Replicated)
-	float ElapsedTime = 0;
+	FRedBarInfo PlayerRedBarInfo;
 
 	UPROPERTY(BlueprintReadWrite, meta = (ExposeOnSpawn = "true"))
 	class AFightingCharacter* Player;

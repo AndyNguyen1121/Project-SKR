@@ -28,7 +28,7 @@ void UBattleUI::NativeConstruct()
 	Options.MaximumFractionalDigits = 1;
 
 	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
-
+	
 	Super::NativeConstruct();
 }
 
@@ -65,12 +65,12 @@ void UBattleUI::UpdateTime_Implementation(float time)
 	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
 }
 
-void UBattleUI::AsssignPlayer1HealthBar(AFightingCharacter* Character)
+void UBattleUI::AssignPlayer1HealthBar(AFightingCharacter* Character)
 {
 	Player1HealthBar->LoadPlayerData(Character);
 }
 
-void UBattleUI::AsssignPlayer2HealthBar(AFightingCharacter* Character)
+void UBattleUI::AssignPlayer2HealthBar(AFightingCharacter* Character)
 {
 	Player2HealthBar->LoadPlayerData(Character);
 }

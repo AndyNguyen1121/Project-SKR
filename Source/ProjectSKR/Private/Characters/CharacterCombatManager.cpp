@@ -136,16 +136,19 @@ void UCharacterCombatManager::HandleStunDuration()
 			}
 		}
 		
-		/*if (StunDuration <= 0) {
-			
-			//Server_UpdateComboCounter(-1);
-		}*/
+		if (StunDuration <= 0) {
+
+			// calls event on both clients
+			Multicast_UpdateComboCounter(-1);
+			Multicast_OnDamageStopped();
+		}
 	}
-	else {
+	/*else {
 		Server_UpdateComboCounter(-1);
 		if(IsValid(FightingCharacterOwner->PlayerHealthBar))
 			FightingCharacterOwner->PlayerHealthBar->StoppedTakingDamage_Implementation();
 	}
+	*/
 	
 }
 
@@ -310,6 +313,11 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	}
 
 	return false;
+}
+
+void UCharacterCombatManager::Multicast_OnDamageStopped_Implementation()
+{
+	OnDamageStopped.Broadcast(FightingCharacterOwner);
 }
 
 void UCharacterCombatManager::Server_UpdateComboCounter_Implementation(float Value)

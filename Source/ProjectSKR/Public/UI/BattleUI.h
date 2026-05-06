@@ -43,8 +43,8 @@ protected:
 public:
 	//void StartTakeDamage(AFightingCharacter* Character);
 
-	void AsssignPlayer1HealthBar(AFightingCharacter* Character);
-	void AsssignPlayer2HealthBar(AFightingCharacter* Character);
+	void AssignPlayer1HealthBar(AFightingCharacter* Character);
+	void AssignPlayer2HealthBar(AFightingCharacter* Character);
 
 public:
 	UPROPERTY(BlueprintReadWrite)
