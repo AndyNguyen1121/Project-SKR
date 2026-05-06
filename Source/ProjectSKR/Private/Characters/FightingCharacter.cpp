@@ -22,6 +22,8 @@
 #include "UI/BattleUI.h"
 #include "Misc/EnumClassFlags.h"
 #include "UI/PauseMenu.h"
+#include "UI/HealthBar.h"
+
 
 
 UPROPERTY(BlueprintReadOnly)
@@ -573,8 +575,14 @@ void AFightingCharacter::FixedUpdate(float DeltaTime)
 	EvaluateGravityCurve(DeltaTime);
 }
 
+void AFightingCharacter::Multicast_OnDamageTaken_Implementation()
+{
+	OnDamageTaken.Broadcast(this);
+}
+
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
+	Multicast_OnDamageTaken();
 	Health = FMath::Max(0, Health - Damage);
 }
 

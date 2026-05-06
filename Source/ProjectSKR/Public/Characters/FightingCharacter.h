@@ -9,8 +9,6 @@
 class AFightingGameState;
 class AFightingGameMode;
 class UBoxComponent;
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
 class UCharacterCombatManager;
 enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
@@ -24,6 +22,10 @@ class AFightingGameCamera;
 class UCharacterInputManager;
 class UInputMappingContext;
 
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageTaken, AFightingCharacter*, Character);
 UCLASS()
 class PROJECTSKR_API AFightingCharacter : public ACharacter
 {
@@ -206,6 +208,9 @@ public:
 	UPROPERTY(BlueprintReadWrite)
 	class UPauseMenu* PauseMenuWidget;
 
+	// Called in Multicast_OnDamageTaken
+	FOnDamageTaken OnDamageTaken;
+	
 protected:
 	
 	void HandleMovement();
@@ -261,6 +266,9 @@ private:
 	void DisablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
 
 	void FixedUpdate(float DeltaTime);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnDamageTaken();
 
 private:
 	

@@ -29,17 +29,32 @@ public:
 
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
-	UProgressBar* Player1HealthBar;
+	class UHealthBar* Player1HealthBar;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
-	UProgressBar* Player2HealthBar;
+	class UHealthBar* Player2HealthBar;
 
-	UFUNCTION()
+	/*UFUNCTION()
 	float GetPlayer1HealthBarPercentage();
 
 	UFUNCTION()
-	float GetPlayer2HealthBarPercentage();
+	float GetPlayer2HealthBarPercentage();*/
+
+public:
+	//void StartTakeDamage(AFightingCharacter* Character);
+
+	UFUNCTION(BlueprintCallable)
+	void AssignPlayer1HealthBar(AFightingCharacter* Character);
+	UFUNCTION(BlueprintCallable)
+	void AssignPlayer2HealthBar(AFightingCharacter* Character);
+
+	UFUNCTION(BlueprintCallable)
+	void RegisterPlayer1(AFightingCharacter* Character);
+
+	UFUNCTION(BlueprintCallable)
+	void RegisterPlayer2(AFightingCharacter* Character);
 	
+
 public:
 	UPROPERTY(BlueprintReadWrite)
 	AFightingCharacter* Player1;

@@ -96,14 +96,12 @@ void AFightingGameState::HandlePlayerJoined()
 	// bind each player to client UI
 	if (IsValid(Player1))
 	{
-		LocallyControlledPlayer->BattleUI->Player1 = Player1;
-		LocallyControlledPlayer->BattleUI->Player1ComboDisplay->RegisterPlayer(Player1);
+		LocallyControlledPlayer->BattleUI->RegisterPlayer1(Player1);
 	}
 
 	if (IsValid(Player2))
 	{
-		LocallyControlledPlayer->BattleUI->Player2 = Player2;
-		LocallyControlledPlayer->BattleUI->Player2ComboDisplay->RegisterPlayer(Player2);
+		LocallyControlledPlayer->BattleUI->RegisterPlayer2(Player2);
 	}
 
 	
