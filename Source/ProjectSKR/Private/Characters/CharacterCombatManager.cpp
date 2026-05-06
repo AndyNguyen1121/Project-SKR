@@ -343,6 +343,12 @@ void UCharacterCombatManager::Multicast_UpdateComboCounter_Implementation(float 
 void UCharacterCombatManager::StopAttackMovement()
 {
 	Server_StopMovement();
+
+	if (!FightingCharacterOwner->HasAuthority())
+	{
+		FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+		FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
+	}
 }
 
 void UCharacterCombatManager::Server_StopMovement_Implementation()
@@ -354,19 +360,19 @@ void UCharacterCombatManager::Server_StopMovement_Implementation()
 }
 
 
-void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames)
+void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames, FVector AttackVelocity)
 {
-	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor, HitStopFrames);
+	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor, HitStopFrames, AttackVelocity);
 }
 
 void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
-                                                                            AActor* EnemyActor, int32 HitStunFrames)
+                                                                            AActor* EnemyActor, int32 HitStunFrames, FVector AttackVelocity)
 {
 	StopAttackMovement();
 	// ORDER MATTERS....LIKE A LOT
 	// Grounded, aerial, block reactions must be applied before the character gets knocked up
 	ProcessStun(AttackAttributes);
-	ProcessKnockback(AttackAttributes);
+	ProcessKnockback(AttackAttributes, AttackVelocity);
 	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
 
@@ -408,7 +414,7 @@ void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const
 	ActivateAttackMovement(Distance, OverrideVelocity);
 }
 
-void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
+void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	float FinalKnockbackDistance;
@@ -423,7 +429,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 		FinalKnockbackDistance = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDistance;
 	}
 	
-	FVector KnockBackDir = -FightingCharacterOwner->GetDirectionToEnemy() * FinalKnockbackDistance;
+	FVector KnockBackDir = FightingCharacterOwner->ClampDirToEnemy(AttackVelocity) * FinalKnockbackDistance;
 	ActivateAttackMovement(KnockBackDir, true);
 }
 

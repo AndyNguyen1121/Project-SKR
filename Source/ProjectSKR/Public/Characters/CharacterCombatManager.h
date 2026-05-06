@@ -43,10 +43,10 @@ public:
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION()
-	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames);
+	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames, FVector AttackVelocity);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor, int32 HitStunFrames);
+	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor, int32 HitStunFrames, FVector AttackVelocity);
 
 	void ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 
@@ -56,7 +56,7 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 	
-	void ProcessKnockback(const FAttackAttributes& AttackAttributes);
+	void ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
 	void ProcessStun(const FAttackAttributes& AttackAttributes);
 	void ProcessDamage(const FAttackAttributes& AttackAttributes);
@@ -124,8 +124,7 @@ public:
 	bool bStopAttackMoveOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveCancelled;
-
-	UPROPERTY()
+	
 	FVector CurrentAttackMoveVelocity;
 
 	FOnUpdateComboMeter OnUpdateComboMeter;

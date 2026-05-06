@@ -28,6 +28,12 @@ AHitBox::AHitBox()
 void AHitBox::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	if (IsValid(FightingCharacterOwner) && FightingCharacterOwner->IsLocallyControlled())
+	{
+		AttackVelocity = (GetActorLocation() - PreviousPosition) / DeltaTime;
+		PreviousPosition = GetActorLocation();
+	}
 }
 
 void AHitBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
@@ -42,6 +48,7 @@ void AHitBox::EnableHitBoxDamage()
 {
 	bHitBoxCanDamage = true;
 	BoxCollider->SetCollisionProfileName(FName("HitBox"));
+	PreviousPosition = GetActorLocation();
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Red);
@@ -126,15 +133,15 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 		// play vfx
 	}
 
-	Server_DealDamage(OtherActor, CurrentDataAsset, CurrentBoxInfo.AttackAttributes);
+	Server_DealDamage(OtherActor, CurrentDataAsset, CurrentBoxInfo.AttackAttributes, FightingCharacterOwner->GetActorForwardVector());
 	FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
 }
 
-void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes)
+void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes, FVector HitBoxVelocity)
 {
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(AttackAttributes, GetOwner(), DataAsset->HitstopFrames);
+		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(AttackAttributes, GetOwner(), DataAsset->HitstopFrames, HitBoxVelocity);
 	}
 }
 

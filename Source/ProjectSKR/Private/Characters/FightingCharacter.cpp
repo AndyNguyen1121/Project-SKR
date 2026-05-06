@@ -475,6 +475,17 @@ void AFightingCharacter::ResetAttackMovementValues()
 	CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
 }
 
+FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)
+{
+	FVector Result = GetDirectionToEnemy();
+	if (GetDirectionToEnemy().Dot(Direction) < 0)
+	{
+		Result = -GetDirectionToEnemy();
+	}
+
+	return Result;
+}
+
 void AFightingCharacter::Server_ForceCheckCollision_Implementation()
 {
 	HandlePushBoxCollision();

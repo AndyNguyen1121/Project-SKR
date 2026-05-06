@@ -160,6 +160,8 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_ForceCheckCollision();
+
+	FVector ClampDirToEnemy(FVector Direction);
 	
 public:
 	UPROPERTY(EditAnywhere)
