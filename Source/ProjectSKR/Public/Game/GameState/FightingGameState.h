@@ -51,6 +51,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateGameState(EGameState NewState);
 
+	void JoinPlayer(APlayerController* Controller);
+
 private:
 	
 	UFUNCTION()
@@ -85,6 +87,11 @@ private:
 
 	UPROPERTY(Replicated, BlueprintGetter = GetCurrentGameState)
 	EGameState CurrentGameState = EGameState::Playing;
+
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	APlayerController* PlayerControllerOne;
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	APlayerController* PlayerControllerTwo;
 
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)

@@ -21,9 +21,6 @@ public:
 	virtual void StartPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
-
-	UFUNCTION(BlueprintCallable)
-	AFightingCharacter* PlayerJoined(APlayerController* Player);
 	
 	UPROPERTY(BlueprintReadWrite)
 	APlayerController* ControllerOne;

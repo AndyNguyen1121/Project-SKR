@@ -21,8 +21,6 @@ void AFightingGameMode::StartPlay()
 void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
-
-	PlayerJoined(NewPlayer);
 }
 
 AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -35,37 +33,5 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 	
 }
 
-AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
-{
-	APawn* Pawn = Player->GetPawnOrSpectator();
-	if (!Pawn) return nullptr;
-
-	AFightingGameState* FS = GetGameState<AFightingGameState>();
-	if (!FS) return nullptr;
-
-	AFightingCharacter* CurrentFightingCharacter = nullptr;
-
-	if (!FS->Player1)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-		{
-			CurrentFightingCharacter = FightingCharacter;
-			FS->Player1 = FightingCharacter;
-			ControllerOne = Player;
-		}
-	}
-	else if (!FS->Player2)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-		{
-			CurrentFightingCharacter = FightingCharacter;
-			FS->Player2 = FightingCharacter;
-			ControllerTwo = Player;
-		}
-	}
-
-	FS->HandlePlayerJoined();
-	return CurrentFightingCharacter;
-}
 
 

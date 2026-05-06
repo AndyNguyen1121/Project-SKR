@@ -56,6 +56,53 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	}
 }
 
+void AFightingGameState::JoinPlayer(APlayerController* Controller)
+{
+	if (!IsValid(PlayerControllerOne))
+	{
+		PlayerControllerOne = Controller;
+		if (Controller->HasAuthority())
+			OnRep_PlayerJoined();
+	}
+	else
+	{
+		PlayerControllerTwo = Controller;
+		if (Controller->HasAuthority())
+			OnRep_PlayerJoined();
+	}
+
+	
+	APawn* Pawn = Controller->GetPawnOrSpectator();
+	if (!Pawn) return;
+	
+	AFightingCharacter* CurrentFightingCharacter = nullptr;
+
+	if (!Player1)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			Player1 = FightingCharacter;
+			if (Controller->HasAuthority())
+				OnRep_PlayerJoined();
+		}
+	}
+	else if (!Player2)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			Player2 = FightingCharacter;
+			if (Controller->HasAuthority())
+				OnRep_PlayerJoined();
+		}
+	}
+
+	/*
+	if (Player1 && Player2)
+		HandlePlayerJoined();*/
+}
+
 void AFightingGameState::OnRep_PlayerJoined()
 {
 	HandlePlayerJoined();
@@ -63,7 +110,9 @@ void AFightingGameState::OnRep_PlayerJoined()
 
 void AFightingGameState::HandlePlayerJoined()
 {
-	// get local player
+	if (!Player1 || !Player2)
+		return;
+	
 	AFightingCharacter* LocallyControlledPlayer = nullptr;
 	if (IsValid(Player1) && Player1->IsLocallyControlled())
 	{
@@ -103,8 +152,6 @@ void AFightingGameState::HandlePlayerJoined()
 	{
 		LocallyControlledPlayer->BattleUI->RegisterPlayer2(Player2);
 	}
-
-	
 }
 
 

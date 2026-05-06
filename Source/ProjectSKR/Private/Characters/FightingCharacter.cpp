@@ -140,6 +140,15 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+
+	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
+	{
+		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
+		{
+			GameState->JoinPlayer(PlayerController);
+		}
+	}
+	
 }
 
 void AFightingCharacter::HandleTimeSinceLastGrounded()
