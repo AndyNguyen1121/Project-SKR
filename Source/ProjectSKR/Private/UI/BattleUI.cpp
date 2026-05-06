@@ -28,7 +28,7 @@ void UBattleUI::NativeConstruct()
 	Options.MaximumFractionalDigits = 1;
 
 	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
-
+	
 	Super::NativeConstruct();
 }
 
@@ -40,24 +40,6 @@ void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 	
 }
 
-/*
-float UBattleUI::GetPlayer1HealthBarPercentage()
-{
-	if (!IsValid(Player1))
-	{
-		return 1;
-	}
-	return Player1->GetHealth() / Player1->GetMaxHealth();
-}
-
-float UBattleUI::GetPlayer2HealthBarPercentage()
-{
-	if (!IsValid(Player2))
-	{
-		return 1;
-	}
-	return Player2->GetHealth() / Player2->GetMaxHealth();
-}*/
 
 void UBattleUI::UpdateTime_Implementation(float time)
 {
@@ -65,14 +47,28 @@ void UBattleUI::UpdateTime_Implementation(float time)
 	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
 }
 
-void UBattleUI::AsssignPlayer1HealthBar(AFightingCharacter* Character)
+void UBattleUI::AssignPlayer1HealthBar(AFightingCharacter* Character)
 {
 	Player1HealthBar->LoadPlayerData(Character);
 }
 
-void UBattleUI::AsssignPlayer2HealthBar(AFightingCharacter* Character)
+void UBattleUI::AssignPlayer2HealthBar(AFightingCharacter* Character)
 {
 	Player2HealthBar->LoadPlayerData(Character);
+}
+
+void UBattleUI::RegisterPlayer1(AFightingCharacter* Character)
+{
+	this->Player1 = Character;
+	Player1ComboDisplay->RegisterPlayer(Player1);
+	AssignPlayer1HealthBar(Player1);
+}
+
+void UBattleUI::RegisterPlayer2(AFightingCharacter* Character)
+{
+	this->Player2 = Character;
+	Player2ComboDisplay->RegisterPlayer(Player2);
+	AssignPlayer2HealthBar(Player2);
 }
 
 /*void UBattleUI::StartTakeDamage(AFightingCharacter* Character)

@@ -2,8 +2,12 @@
 
 
 #include "UI/HealthBar.h"
+
+#include "Characters/CharacterCombatManager.h"
 #include "Components/ProgressBar.h"
 #include "Characters/FightingCharacter.h"
+#include "ProjectSKR/DebugMacros.h"
+#include "UI/BattleUI.h"
 
 
 void UHealthBar::NativeConstruct()
@@ -11,9 +15,7 @@ void UHealthBar::NativeConstruct()
 	RedBar->SetBarFillType(BarOrientation);
 	HealthBar->SetBarFillType(BarOrientation);
 
-	RedBarPercent = 1;
-
-	HealthBar->PercentDelegate.BindUFunction(this, "UpdateHealthBar");
+	HealthBar->PercentDelegate.BindUFunction(this, "UpdatePlayer1HealthBar");
 	HealthBar->SynchronizeProperties();
 
 	RedBar->PercentDelegate.BindUFunction(this, "UpdateRedBar");
@@ -25,68 +27,68 @@ void UHealthBar::NativeConstruct()
 void UHealthBar::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
+	HandleAnimateRedBar(PlayerRedBarInfo, InDeltaTime);
+	
+}
 
-	if (AnimateRedBar && IsValid(Player)) {
-		if (ElapsedTime < RedBarDecayTime) {
-			ElapsedTime += InDeltaTime;
-			//RedBar->SetPercent(FMath::Lerp(RedBarStartValue, Player->GetHealth() / Player->GetMaxHealth(), ElapsedTime / RedBarDecayTime));
-			//RedBar->SynchronizeProperties();
-			RedBarPercent = FMath::Lerp(RedBarStartValue, Player->GetHealth() / Player->GetMaxHealth(), ElapsedTime / RedBarDecayTime);
-			//RedBar->SetPercent(RedBarPercent);
+void UHealthBar::HandleAnimateRedBar(FRedBarInfo& RedBarInfo, float InDeltaTime)
+{
+	if (RedBarInfo.AnimateRedBar && IsValid(Player))
+	{
+		if (RedBarInfo.ElapsedTime < RedBarInfo.RedBarDecayTime)
+		{
+			RedBarInfo.ElapsedTime += InDeltaTime;
+			RedBarInfo.RedBarPercent = FMath::Lerp(RedBarInfo.RedBarStartValue, Player->GetHealth() / Player->GetMaxHealth(), RedBarInfo.ElapsedTime / RedBarInfo. RedBarDecayTime);
 		}
-		else {
-			RedBarStartValue = -1;
-			AnimateRedBar = false;
-			ElapsedTime = 0;
+		else
+		{
+			RedBarInfo.RedBarStartValue = -1;
+			RedBarInfo.AnimateRedBar = false;
+			RedBarInfo.ElapsedTime = 0;
 		}
 	}
 }
 
-
-
-void UHealthBar::StartTakingDamage_Implementation()
+void UHealthBar::StartTakingDamage(AFightingCharacter* Character)
 {
-	//if (Player != player) { return; }
-	if (RedBarStartValue == -1) {
-		RedBarStartValue = RedBarPercent = Player->GetHealth() / Player->GetMaxHealth();
-		//RedBar->SetPercent(RedBarPercent);
-		//RedBar->SynchronizeProperties();
+	if (!IsValid(Character))
+		return;
+	
+	if (PlayerRedBarInfo.RedBarStartValue == -1) {
+		PlayerRedBarInfo.RedBarStartValue = PlayerRedBarInfo.RedBarPercent = Player->GetHealth() / Player->GetMaxHealth();
 	}
-	else if (AnimateRedBar) {
-		AnimateRedBar = false;
-		RedBarStartValue = RedBarPercent;
-		//RedBar->SetPercent(RedBarPercent);
-		//RedBarPercent = RedBar->GetPercent();
-		//RedBar->SetPercent(RedBarPercent);
-		//RedBar->SynchronizeProperties();
+	else if (PlayerRedBarInfo.AnimateRedBar) {
+		PlayerRedBarInfo.AnimateRedBar = false;
+		PlayerRedBarInfo.RedBarStartValue = PlayerRedBarInfo.RedBarPercent;
 	}
-
 }
 
-void UHealthBar::StoppedTakingDamage_Implementation()
+void UHealthBar::StoppedTakingDamage(AFightingCharacter* Character)
 {
-	if (AnimateRedBar || RedBarPercent == -1) { return; }
-
-	AnimateRedBar = true;
-	ElapsedTime = 0;
+	if (!IsValid(Character))
+		return;
+	
+	if (PlayerRedBarInfo.AnimateRedBar || PlayerRedBarInfo.RedBarPercent == -1) { return; }
+	PlayerRedBarInfo.AnimateRedBar = true;
+	PlayerRedBarInfo.ElapsedTime = 0;
 }
 
 void UHealthBar::LoadPlayerData(AFightingCharacter* player)
 {
+	player->GetCombatManager()->OnDamageStopped.AddDynamic(this, &UHealthBar::StoppedTakingDamage);
+	player->OnDamageTaken.AddDynamic(this, &UHealthBar::StartTakingDamage);
 	Player = player;
-
-	Player->PlayerHealthBar = this;
 }
 
-float UHealthBar::UpdateHealthBar()
+float UHealthBar::UpdatePlayer1HealthBar()
 {
-	if (!IsValid(Player)) {
+	if (!IsValid(Player))
 		return 1;
-	}
+	
 	return Player->GetHealth() / Player->GetMaxHealth();
 }
 
 float UHealthBar::UpdateRedBar()
 {
-	return RedBarPercent;
+	return PlayerRedBarInfo.RedBarPercent;
 }
