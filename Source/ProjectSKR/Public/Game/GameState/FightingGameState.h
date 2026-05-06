@@ -52,6 +52,10 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateGameState(EGameState NewState);
 
+	UFUNCTION(Client, Reliable)
+	void ChangeCharacterInput(bool IsEnabled);
+	void ChangeCharacterInput_Implementation(bool IsEnabled);
+
 private:
 	
 	UFUNCTION()

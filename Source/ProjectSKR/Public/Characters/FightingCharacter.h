@@ -155,6 +155,10 @@ public:
 
 	// Tick-driven evaluation (no elapsed time replicated)
 	void EvaluateGravityCurve(float DeltaTime);
+
+	UFUNCTION()
+	void OnGamestateChanged(EGameState NewState);
+	//void OnGamestateChanged_Implementation(EGameState NewState);
 	
 public:
 	UPROPERTY(EditAnywhere)
