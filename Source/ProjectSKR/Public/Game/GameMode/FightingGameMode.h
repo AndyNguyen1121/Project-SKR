@@ -31,8 +31,11 @@ public:
 	UPROPERTY(BlueprintReadWrite)
 	APlayerController* ControllerTwo;
 
+	UFUNCTION(BlueprintCallable)
+	void SpawnPlayer(APlayerController* Player);
+
 private:
 	TArray<AActor*> PlayerStarts;
 	int PlayersJoined;
-	
+	class UFightingGameInstance* instance;
 };

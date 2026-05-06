@@ -58,6 +58,7 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 
 void AFightingGameState::OnRep_PlayerJoined()
 {
+	OnPlayerJoin.Broadcast();
 	HandlePlayerJoined();
 }
 

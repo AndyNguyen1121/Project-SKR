@@ -42,6 +42,8 @@ void UHealthBar::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 	}
 }
 
+
+
 void UHealthBar::StartTakingDamage_Implementation()
 {
 	//if (Player != player) { return; }
