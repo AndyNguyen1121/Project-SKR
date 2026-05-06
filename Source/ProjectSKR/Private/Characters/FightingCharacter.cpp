@@ -96,6 +96,8 @@ void AFightingCharacter::BeginPlay()
 	
 	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
 	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
+
+	//Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic(this, &AFightingCharacter::OnGamestateChanged);
 }
 
 
@@ -477,6 +479,7 @@ void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
 	
 }
 
+
 void AFightingCharacter::ResetAttackMovementValues()
 {
 	CombatManager->bStopAttackMoveOnHit = false;
@@ -499,6 +502,35 @@ FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)
 void AFightingCharacter::Server_ForceCheckCollision_Implementation()
 {
 	HandlePushBoxCollision();
+}
+
+void AFightingCharacter::OnGamestateChanged(EGameState NewState)
+{
+	switch (NewState)
+	{
+	case EGameState::Playing:
+		CustomTimeDilation = 1;
+		InputManager->SetActive(true);
+		break;
+	case EGameState::Menu:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::PreRound:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::WaitingForConnection:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::Paused:
+		CustomTimeDilation = 0;
+		InputManager->SetActive(false);
+		break;
+	case EGameState::Super:
+		break;
+	default:
+		break;
+	}
+
 }
 
 void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)

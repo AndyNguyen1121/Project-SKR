@@ -23,6 +23,7 @@ enum class EGameState : uint8 {
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerJoin);
 UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
@@ -51,7 +52,13 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateGameState(EGameState NewState);
 
+
 	void JoinPlayer(APlayerController* Controller);
+	
+	UFUNCTION(Client, Reliable)
+	void ChangeCharacterInput(bool IsEnabled);
+	void ChangeCharacterInput_Implementation(bool IsEnabled);
+
 
 private:
 	
@@ -96,4 +103,7 @@ private:
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)
 	FOnGameStateChange OnGameStateChange;
+
+	UPROPERTY(Replicated, BlueprintAssignable)
+	FOnPlayerJoin OnPlayerJoin;
 };

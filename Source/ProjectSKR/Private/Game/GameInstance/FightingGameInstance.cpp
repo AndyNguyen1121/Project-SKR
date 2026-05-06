@@ -2,4 +2,42 @@
 
 
 #include "Game/GameInstance/FightingGameInstance.h"
+#include "Characters/FightingCharacter.h"
 
+void UFightingGameInstance::Server_SetPlayer1Character_Implementation(AFightingCharacter* Pawn)
+{
+	if (Pawn != nullptr) {
+		Player1Character = Pawn->GetClass();
+	}
+}
+
+void UFightingGameInstance::Server_SetPlayer2Character_Implementation(AFightingCharacter* Pawn)
+{
+	if (Pawn != nullptr) {
+		Player2Character = Pawn->GetClass();
+	}
+}
+
+void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UFightingGameInstance, Player1Character);
+	DOREPLIFETIME(UFightingGameInstance, Player2Character);
+}
+
+TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer1PawnClass()
+{
+	return Player1Character;
+}
+
+TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer2PawnClass()
+{
+	return Player2Character;
+}
+
+TSubclassOf<class AFightingCharacter> UFightingGameInstance::GetPlayerPawn(int Index)
+{
+	if (Index == 0) { return Player1Character; }
+	if (Index == 1) { return Player2Character; }
+	return TSubclassOf<class AFightingCharacter>();
+}

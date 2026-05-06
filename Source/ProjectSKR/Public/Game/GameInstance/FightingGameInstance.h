@@ -7,6 +7,7 @@
 #include "Engine/GameInstance.h"
 #include "FightingGameInstance.generated.h"
 
+class AFightingCharacter;
 /**
  * 
  */
@@ -14,5 +15,33 @@ UCLASS()
 class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
 {
 	GENERATED_BODY()
+	
+protected:
+	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+public:
+	
+	UFUNCTION(Server, Reliable)
+	void Server_SetPlayer1Character(AFightingCharacter* Pawn);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetPlayer2Character(AFightingCharacter* Pawn);
+
+	UFUNCTION()
+	TSubclassOf<class AFightingCharacter> GetPlayer1PawnClass();
+
+	UFUNCTION()
+	TSubclassOf<class AFightingCharacter> GetPlayer2PawnClass();
+
+	UFUNCTION()
+	TSubclassOf<class AFightingCharacter> GetPlayerPawn(int Index);
+
+protected:
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<class AFightingCharacter> Player1Character;
+
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
+	TSubclassOf<class AFightingCharacter> Player2Character;
+
 	
 };

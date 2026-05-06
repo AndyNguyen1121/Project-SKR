@@ -8,6 +8,8 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
 #include "Kismet/GameplayStatics.h"
+#include "Characters/CharacterInputManager.h"
+
 
 AFightingGameState::AFightingGameState()
 {
@@ -35,17 +37,22 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	{
 	case EGameState::Playing:
 		IsRunning = true;
+		ChangeCharacterInput(true);
 		break;
 	case EGameState::Menu:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::PreRound:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::WaitingForConnection:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Paused:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Super:
@@ -105,6 +112,7 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 
 void AFightingGameState::OnRep_PlayerJoined()
 {
+	OnPlayerJoin.Broadcast();
 	HandlePlayerJoined();
 }
 
@@ -174,6 +182,19 @@ void AFightingGameState::Tick(float DeltaTime)
 		ElapsedTime -= DeltaTime;
 	}
 }
+
+void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
+{
+	if (IsValid(Player1)) {
+		Player1->CustomTimeDilation = IsEnabled ? 1 : 0;
+		Player1->GetInputManager()->SetActive(IsEnabled);
+	}
+	if (IsValid(Player2)) {
+		Player2->CustomTimeDilation = IsEnabled ? 1 : 0;
+		Player2->GetInputManager()->SetActive(IsEnabled);
+	}
+}
+
 
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 {
