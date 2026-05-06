@@ -22,7 +22,7 @@ void AFightingGameMode::StartPlay()
 
 	PlayersJoined = 0;
 
-	//SpawnPlayer(UGameplayStatics::GetPlayerController(GetWorld(),0));
+	SpawnPlayer(UGameplayStatics::GetPlayerController(GetWorld(),0));
 }
 
 void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
@@ -30,8 +30,8 @@ void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 	Super::PostLogin(NewPlayer);
 
 
-	//SpawnPlayer(NewPlayer);
-	PlayerJoined(NewPlayer);
+	SpawnPlayer(NewPlayer);
+	//PlayerJoined(NewPlayer);
 
 }
 
@@ -40,11 +40,11 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 	if (!PlayerStarts.IsValidIndex(PlayersJoined))
 		return Super::ChoosePlayerStart_Implementation(Player);
 
-	return PlayerStarts[PlayersJoined++];
+	return PlayerStarts[PlayersJoined];
 
 	
 }
-
+/*
 
 AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 {
@@ -79,7 +79,7 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 
 	FS->HandlePlayerJoined();
 	return CurrentFightingCharacter;
-}
+}*/
 
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
