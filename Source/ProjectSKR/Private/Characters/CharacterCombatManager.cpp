@@ -362,6 +362,7 @@ void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& A
 void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
                                                                             AActor* EnemyActor, int32 HitStunFrames)
 {
+	StopAttackMovement();
 	// ORDER MATTERS....LIKE A LOT
 	// Grounded, aerial, block reactions must be applied before the character gets knocked up
 	ProcessStun(AttackAttributes);
