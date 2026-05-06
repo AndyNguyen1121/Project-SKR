@@ -191,7 +191,7 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	{
 		return false;
 	}
-
+	FightingCharacter->ResetAttackMovementValues();
 	FightingCharacter->GetCombatManager()->bHitOpponent = false;
 	CurrentState->ExitState();
 	CurrentState = CombatStateMap[NextState];

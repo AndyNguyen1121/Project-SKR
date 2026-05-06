@@ -24,19 +24,22 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		Character->GetCombatManager()->bAttackMoveIsActive = true;
+		Character->GetCombatManager()->Server_SetAttackMoveIsActive(true);
 		Character->GetCombatManager()->bStopAttackMoveOnHit = bStopOnHit;
 		
 		if (Character->IsLocallyControlled() &&
 			!(bStopOnHit && Character->GetCombatManager()->bHitOpponent)
-			&& !(Character->GetCombatManager()->bAttackMoveCancelled && bStopOnCollision))
+			&& !(Character->GetCombatManager()->bAttackMoveCancelled && bStopOnCollision)
+			&& !(Character->bIsOverlapping && bStopOnCollision))
 		{
-			Character->GetCombatManager()->bAttackMoveCancelled = false;
+			Character->GetCombatManager()->Server_SetAttackMoveCancelled(false);
+			/*
 			// FORCE COLLISION CHECK
 			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
 			{
 				return;
 			}
+			*/
 
 			FVector ForwardDir = Character->GetDirectionToEnemy();
 			if (Character->GetDirectionToEnemy().Dot(Character->GetActorForwardVector()) < 0)
@@ -50,12 +53,13 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				FVector::UpVector * MoveZ;
 
 			Character->GetCombatManager()->CurrentAttackMoveVelocity = DesiredDistance;
+			//Character->Server_ForceCheckCollision();
 
-			// FORCE COLLISION CHECK
+			/*// FORCE COLLISION CHECK
 			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
 			{
 				return;
-			}
+			}*/
 			
 			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance, bOverrideVelocity);
 			DEBUG_LOG("launched")

@@ -193,10 +193,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 	{
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
-		CombatManager->bStopAttackMoveOnHit = false;
-		CombatManager->bAttackMoveCancelled = false;
-		CombatManager->bAttackMoveIsActive = false;
-		CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
+		ResetAttackMovementValues();
 	}
 
 	if (SwitchToIdle)
@@ -349,7 +346,7 @@ float AFightingCharacter::GetDistanceToEnemy()
 
 void AFightingCharacter::HandlePushBoxCollision()
 {
-	if (bIsOverlapping && Enemy)
+	if (bIsOverlapping && Enemy && HasAuthority())
 	{
 		AFightingCharacter* EnemyCharacter = Enemy;
 		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
@@ -369,8 +366,15 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool BothPlayersGrounded = Enemy->IsGrounded() && IsGrounded();
 		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
 		float InterpSpeed = 100.f;
+		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
 
-		if (BothPlayersGrounded)
+		if (AnyPlayersAreAttackMoving)
+		{
+			InterpSpeed = 5000.f;
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+				CombatManager->StopAttackMovement();
+		}
+		else if (BothPlayersGrounded)
 		{
 			InterpSpeed = 100.f;
 		}
@@ -462,6 +466,30 @@ void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
 	}
 
 	
+}
+
+void AFightingCharacter::ResetAttackMovementValues()
+{
+	CombatManager->bStopAttackMoveOnHit = false;
+	CombatManager->Server_SetAttackMoveCancelled(false);;
+	CombatManager->Server_SetAttackMoveIsActive(false);
+	CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
+}
+
+FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)
+{
+	FVector Result = GetDirectionToEnemy();
+	if (GetDirectionToEnemy().Dot(Direction) < 0)
+	{
+		Result = -GetDirectionToEnemy();
+	}
+
+	return Result;
+}
+
+void AFightingCharacter::Server_ForceCheckCollision_Implementation()
+{
+	HandlePushBoxCollision();
 }
 
 void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
