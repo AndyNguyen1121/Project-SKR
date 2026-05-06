@@ -371,7 +371,8 @@ void AFightingCharacter::HandlePushBoxCollision()
 		if (AnyPlayersAreAttackMoving)
 		{
 			InterpSpeed = 5000.f;
-			CombatManager->StopAttackMovement();
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+				CombatManager->StopAttackMovement();
 		}
 		else if (BothPlayersGrounded)
 		{
