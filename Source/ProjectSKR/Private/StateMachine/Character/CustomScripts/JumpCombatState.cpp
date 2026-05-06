@@ -20,7 +20,7 @@ void UJumpCombatState::EnterState()
 		
 		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
 		CombatStateMachine->SetCurrentTransitionStatesSetToIdle();
-		FightingCharacter->GetCombatManager()->bAttackMoveIsActive = false;
+		FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
 	}
 }
 

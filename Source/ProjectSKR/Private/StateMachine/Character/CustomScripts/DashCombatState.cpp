@@ -20,7 +20,7 @@ void UDashCombatState::EnterState()
 			CombatInformation->bCanRotate);
 
 
-		FightingCharacter->InitiateDash(FightingCharacter->GetInputManager()->GetCameraInputDir(), StateInformation->AnimMontage->GetPlayLength() * 0.5f);
+		//FightingCharacter->InitiateDash(FightingCharacter->GetInputManager()->GetCameraInputDir(), StateInformation->AnimMontage->GetPlayLength() * 0.5f);
 	}
 }
 
@@ -47,5 +47,5 @@ void UDashCombatState::UpdateState()
 
 void UDashCombatState::ExitState()
 {
-	FightingCharacter->GetCombatManager()->bAttackMoveIsActive = false;
+	FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
 }

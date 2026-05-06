@@ -72,7 +72,7 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 
 void UCharacterCombatManager::FixedUpdate()
 {
-	ResolveAttackMovementCollision();
+	//ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
 }
@@ -307,12 +307,22 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 			}
 		}
 
-		bAttackMoveCancelled = true;
+		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Crash")
 		return true;
 	}
 
 	return false;
+}
+
+void UCharacterCombatManager::Server_SetAttackMoveCancelled_Implementation(bool Active)
+{
+	bAttackMoveCancelled = Active;
+}
+
+void UCharacterCombatManager::Server_SetAttackMoveIsActive_Implementation(bool Active)
+{
+	bAttackMoveIsActive = Active;
 }
 
 void UCharacterCombatManager::Multicast_OnDamageStopped_Implementation()
@@ -333,14 +343,14 @@ void UCharacterCombatManager::Multicast_UpdateComboCounter_Implementation(float 
 void UCharacterCombatManager::StopAttackMovement()
 {
 	Server_StopMovement();
-	bAttackMoveCancelled = true;
-	bAttackMoveIsActive = false;
 }
 
 void UCharacterCombatManager::Server_StopMovement_Implementation()
 {
 	FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
 	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
+	bAttackMoveIsActive = false;
+	bAttackMoveCancelled = true;
 }
 
 
@@ -520,7 +530,7 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 	if (bStopAttackMoveOnHit)
 	{
 		StopAttackMovement();
-		bAttackMoveCancelled = true;
+		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Stop Movement")
 	}
 	bHitOpponent = true;

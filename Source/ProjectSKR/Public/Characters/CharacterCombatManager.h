@@ -88,6 +88,11 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_OnDamageStopped();
 
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveIsActive(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveCancelled(bool Active);
 	
 public:
 	// Flags
@@ -113,7 +118,7 @@ public:
 	bool bAttackCancelWindowActive;
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsKnockedDown;
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bAttackMoveIsActive;
 	UPROPERTY(VisibleAnywhere)
 	bool bStopAttackMoveOnHit;

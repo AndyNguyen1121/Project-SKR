@@ -155,6 +155,11 @@ public:
 
 	// Tick-driven evaluation (no elapsed time replicated)
 	void EvaluateGravityCurve(float DeltaTime);
+
+	void ResetAttackMovementValues();
+
+	UFUNCTION(Server, Reliable)
+	void Server_ForceCheckCollision();
 	
 public:
 	UPROPERTY(EditAnywhere)

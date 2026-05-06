@@ -12,7 +12,7 @@
 
 void UCharacterCombatStateTemplate::EnterState()
 {
-	FightingCharacter->GetCombatManager()->bAttackMoveCancelled = false;
+	FightingCharacter->GetCombatManager()->Server_SetAttackMoveCancelled(false);
 	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
 	FightingCharacter->GetCombatManager()->CurrentAttackMoveVelocity = FVector::ZeroVector;
 	
