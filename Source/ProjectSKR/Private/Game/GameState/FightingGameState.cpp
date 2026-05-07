@@ -8,6 +8,10 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "UI/BattleUI.h"
 #include "Kismet/GameplayStatics.h"
+#include "Characters/CharacterInputManager.h"
+#include "Game/GameInstance/FightingGameInstance.h"
+
+
 
 AFightingGameState::AFightingGameState()
 {
@@ -35,17 +39,22 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	{
 	case EGameState::Playing:
 		IsRunning = true;
+		ChangeCharacterInput(true);
 		break;
 	case EGameState::Menu:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::PreRound:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::WaitingForConnection:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Paused:
+		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Super:
@@ -56,14 +65,67 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	}
 }
 
+void AFightingGameState::JoinPlayer(APlayerController* Controller)
+{
+	if (!IsValid(PlayerControllerOne))
+	{	
+		PlayerControllerOne = Controller;
+		if (Controller->HasAuthority())
+			OnRep_PlayerJoined();
+	}
+	else
+	{
+		PlayerControllerTwo = Controller;
+		if (Controller->HasAuthority())
+			OnRep_PlayerJoined();
+	}
+
+	
+	APawn* Pawn = Controller->GetPawnOrSpectator();
+	if (!Pawn)
+	{
+		return;
+	}
+	
+	AFightingCharacter* CurrentFightingCharacter = nullptr;
+
+	if (!Player1)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			Player1 = FightingCharacter;
+			if (Controller->HasAuthority())
+				OnRep_PlayerJoined();
+		}
+	}
+	else if (!Player2)
+	{
+		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
+		{
+			CurrentFightingCharacter = FightingCharacter;
+			Player2 = FightingCharacter;
+			if (Controller->HasAuthority())
+				OnRep_PlayerJoined();
+		}
+	}
+
+	
+	if (Player1 && Player2)
+		HandlePlayerJoined();
+}
+
 void AFightingGameState::OnRep_PlayerJoined()
 {
+	OnPlayerJoin.Broadcast();
 	HandlePlayerJoined();
 }
 
 void AFightingGameState::HandlePlayerJoined()
 {
-	// get local player
+	if (!Player1 || !Player2)
+		return;
+	
 	AFightingCharacter* LocallyControlledPlayer = nullptr;
 	if (IsValid(Player1) && Player1->IsLocallyControlled())
 	{
@@ -103,8 +165,6 @@ void AFightingGameState::HandlePlayerJoined()
 	{
 		LocallyControlledPlayer->BattleUI->RegisterPlayer2(Player2);
 	}
-
-	
 }
 
 
@@ -127,6 +187,27 @@ void AFightingGameState::Tick(float DeltaTime)
 		ElapsedTime -= DeltaTime;
 	}
 }
+
+void AFightingGameState::BeginPlay()
+{
+	Super::BeginPlay();
+
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+}
+
+void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
+{
+	/*
+	if (IsValid(Player1)) {
+		Player1->CustomTimeDilation = IsEnabled ? 1 : 0;
+		Player1->GetInputManager()->SetActive(IsEnabled);
+	}
+	if (IsValid(Player2)) {
+		Player2->CustomTimeDilation = IsEnabled ? 1 : 0;
+		Player2->GetInputManager()->SetActive(IsEnabled);
+	}*/
+}
+
 
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 {
@@ -163,3 +244,4 @@ FVector AFightingGameState::GetDirectionToEnemy(const AFightingCharacter* Player
 	LastNonZeroDirectionToEnemy = Direction;
 	return Direction;
 }
+

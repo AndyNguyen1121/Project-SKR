@@ -23,6 +23,7 @@ enum class EGameState : uint8 {
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerJoin);
 UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
@@ -31,6 +32,8 @@ class PROJECTSKR_API AFightingGameState : public AGameStateBase
 
 public:
 	AFightingGameState();
+
+	void BeginPlay() override;
 
 	UFUNCTION()
 	AFightingCharacter* GetPlayerOne();
@@ -51,6 +54,15 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateGameState(EGameState NewState);
 
+
+	virtual void JoinPlayer(APlayerController* Controller);
+	
+
+	UFUNCTION(Client, Reliable)
+	void ChangeCharacterInput(bool IsEnabled);
+	void ChangeCharacterInput_Implementation(bool IsEnabled);
+
+
 private:
 	
 	UFUNCTION()
@@ -63,14 +75,10 @@ private:
 
 	void Tick(float DeltaTime) override;
 
+	
+	class UFightingGameInstance* instance;
 
 private:
-
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player1;
-
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player2;
 
 	FVector LastNonZeroDirectionToEnemy;
 
@@ -86,7 +94,22 @@ private:
 	UPROPERTY(Replicated, BlueprintGetter = GetCurrentGameState)
 	EGameState CurrentGameState = EGameState::Playing;
 
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	APlayerController* PlayerControllerOne;
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
+	APlayerController* PlayerControllerTwo;
+
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)
 	FOnGameStateChange OnGameStateChange;
+
+	UPROPERTY(Replicated, BlueprintAssignable)
+	FOnPlayerJoin OnPlayerJoin;
+
+protected:
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
+	AFightingCharacter* Player1;
+
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
+	AFightingCharacter* Player2;
 };

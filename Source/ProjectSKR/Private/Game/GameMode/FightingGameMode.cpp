@@ -11,18 +11,27 @@
 #include "Kismet/GameplayStatics.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "Game/GameInstance/FightingGameInstance.h"
+
 
 void AFightingGameMode::StartPlay()
 {
 	Super::StartPlay();
-	UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+	
+
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 }
 
 void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
 
-	PlayerJoined(NewPlayer);
+	if (instance == nullptr) {
+		instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	}
+	
+	SpawnPlayer(NewPlayer);
+
 }
 
 AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
@@ -30,13 +39,16 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 	if (!PlayerStarts.IsValidIndex(PlayersJoined))
 		return Super::ChoosePlayerStart_Implementation(Player);
 
-	return PlayerStarts[PlayersJoined++];
+	return PlayerStarts[PlayersJoined];
 
 	
 }
+/*
 
 AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 {
+	
+
 	APawn* Pawn = Player->GetPawnOrSpectator();
 	if (!Pawn) return nullptr;
 
@@ -66,6 +78,32 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 
 	FS->HandlePlayerJoined();
 	return CurrentFightingCharacter;
+}*/
+
+
+void AFightingGameMode::SpawnPlayer(APlayerController* Player)
+{
+	if (PlayerStarts.IsEmpty()) {
+		UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+		SpawnPlayer(Player);
+		return;
+	}
+
+	if (!PlayerStarts.IsValidIndex(PlayersJoined)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Index of join")));
+		return; 
+	}
+	FActorSpawnParameters params;
+	
+	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
+	Player->UnPossess();
+	Player->Possess(pawn);
+	PlayersJoined++;
+
+	AFightingGameState* FS = GetGameState<AFightingGameState>();
+	if (!FS) return;
+
+	FS->JoinPlayer(Player); 
 }
 
 

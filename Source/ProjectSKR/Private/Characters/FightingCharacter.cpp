@@ -106,6 +106,11 @@ void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!IsValid(CachedCamera))
+	{
+		CachedCamera = UGameplayStatics::GetActorOfClass(GetWorld(), AFightingGameCamera::StaticClass());
+	}
+
 	// Change physics profile when grounded/not grounded
 	SetCollisionLayerBasedOnGroundedState();
 
@@ -141,7 +146,27 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Pawn name %s"), *NewController->GetPawn()->GetName()));
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Possessed Pawn")));
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+
+	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
+	{
+		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
+		{
+			GameState->JoinPlayer(PlayerController);
+		}
+	}
+
+	// Setup inputs
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(InputMappingContext, 0);
+		}
+	}
+	
 }
 
 void AFightingCharacter::HandleTimeSinceLastGrounded()
@@ -478,6 +503,7 @@ void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
 	
 }
 
+
 void AFightingCharacter::ResetAttackMovementValues()
 {
 	CombatManager->bStopAttackMoveOnHit = false;
@@ -500,6 +526,35 @@ FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)
 void AFightingCharacter::Server_ForceCheckCollision_Implementation()
 {
 	HandlePushBoxCollision();
+}
+
+void AFightingCharacter::OnGamestateChanged(EGameState NewState)
+{
+	switch (NewState)
+	{
+	case EGameState::Playing:
+		CustomTimeDilation = 1;
+		InputManager->SetActive(true);
+		break;
+	case EGameState::Menu:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::PreRound:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::WaitingForConnection:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::Paused:
+		CustomTimeDilation = 0;
+		InputManager->SetActive(false);
+		break;
+	case EGameState::Super:
+		break;
+	default:
+		break;
+	}
+
 }
 
 void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
@@ -533,7 +588,7 @@ void AFightingCharacter::HandleMovement()
 	if (InputManager->LocalMovementDirection.Y < 0.0f)
 		return;
 
-	if (IsValid(GetWorld()) && Enemy)
+	if (IsValid(GetWorld()) && Enemy && CachedCamera)
 	{
 		const FVector CameraRight = CachedCamera->GetActorRightVector();
 

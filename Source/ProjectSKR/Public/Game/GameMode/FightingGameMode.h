@@ -21,9 +21,6 @@ public:
 	virtual void StartPlay() override;
 	virtual void PostLogin(APlayerController* NewPlayer) override;
 	virtual AActor* ChoosePlayerStart_Implementation(AController* Player) override;
-
-	UFUNCTION(BlueprintCallable)
-	AFightingCharacter* PlayerJoined(APlayerController* Player);
 	
 	UPROPERTY(BlueprintReadWrite)
 	APlayerController* ControllerOne;
@@ -31,8 +28,11 @@ public:
 	UPROPERTY(BlueprintReadWrite)
 	APlayerController* ControllerTwo;
 
+	UFUNCTION(BlueprintCallable)
+	void SpawnPlayer(APlayerController* Player);
+
 private:
 	TArray<AActor*> PlayerStarts;
 	int PlayersJoined;
-	
+	class UFightingGameInstance* instance;
 };

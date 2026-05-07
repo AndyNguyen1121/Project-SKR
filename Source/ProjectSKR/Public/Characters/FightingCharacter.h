@@ -160,12 +160,18 @@ public:
 	// Tick-driven evaluation (no elapsed time replicated)
 	void EvaluateGravityCurve(float DeltaTime);
 
+
 	void ResetAttackMovementValues();
 
 	UFUNCTION(Server, Reliable)
 	void Server_ForceCheckCollision();
 
 	FVector ClampDirToEnemy(FVector Direction);
+
+	UFUNCTION()
+	void OnGamestateChanged(EGameState NewState);
+	//void OnGamestateChanged_Implementation(EGameState NewState);
+
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -175,7 +181,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
 
-	UPROPERTY(BlueprintReadWrite)
+	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
 	AActor * CachedCamera;
 
 	// UI
