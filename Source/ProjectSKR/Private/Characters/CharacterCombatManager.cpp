@@ -72,7 +72,7 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 
 void UCharacterCombatManager::FixedUpdate()
 {
-	//ResolveAttackMovementCollision();
+	ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
 }
@@ -216,12 +216,12 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled() || bAttackMoveCancelled)
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled() || bAttackMoveCancelled || CurrentAttackMoveVelocity.Size() < 5000)
 		return false;
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
 	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
-	FVector NextLocation = CurrentLocation + (CurrentAttackMoveVelocity * GetWorld()->GetDeltaSeconds());
+	FVector NextLocation = CurrentLocation + (CurrentAttackMoveVelocity * GetWorld()->GetDeltaSeconds() * 0.6f);
 
 	// Sweep from current to next position looking for push boxes
 	FHitResult Hit;
@@ -296,23 +296,16 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		}
 
 		DEBUG_ERR(Hit.GetActor()->GetName());
-
-		if (FightingCharacterOwner->IsGrounded())
-		{
-			if (CurrentAttackMoveVelocity.Size() > 5000)
-				FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
-			else
-			{
-				FightingCharacterOwner->Server_LaunchCharacter(Direction * 600, true, false);
-			}
-		}
-
+		FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
 		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Crash")
-		return true;
 	}
+	return true;
+}
 
-	return false;
+void UCharacterCombatManager::Server_SetCurrentAttackMoveVelocity_Implementation(FVector Velocity)
+{
+	CurrentAttackMoveVelocity = Velocity;
 }
 
 void UCharacterCombatManager::Server_SetAttackMoveCancelled_Implementation(bool Active)
@@ -371,7 +364,7 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	StopAttackMovement();
 	// ORDER MATTERS....LIKE A LOT
 	// Grounded, aerial, block reactions must be applied before the character gets knocked up
-	ProcessStun(AttackAttributes);
+	ProcessStun(AttackAttributes, AttackVelocity);
 	ProcessKnockback(AttackAttributes, AttackVelocity);
 	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
@@ -383,18 +376,22 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 
 void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity)
 {
+	FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
+	FVector DesiredDistance = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
+	
 	if (FightingCharacterOwner->HasAuthority())
 	{
 		//Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
-		FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
+		
 		if (OverrideVelocity)
 		{
 			FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
 		}
-		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
+		FightingCharacterOwner->GetMovementComponent()->Velocity = DesiredDistance;
 	}
 	else
 	{
+		CurrentAttackMoveVelocity = DesiredDistance;
 		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 }
@@ -451,7 +448,7 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 		Knockup(FinalKnockupForce);
 }
 
-void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes)
+void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	
@@ -509,7 +506,8 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 			}
 		}
 	}
-	FightingCharacterOwner->RotateTowardsEnemy();
+	FVector KnockBackDir = -FightingCharacterOwner->ClampDirToEnemy(AttackVelocity);
+	FightingCharacterOwner->SetActorRotation(KnockBackDir.Rotation(), ETeleportType::None);
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
