@@ -33,6 +33,8 @@ class PROJECTSKR_API AFightingGameState : public AGameStateBase
 public:
 	AFightingGameState();
 
+	void BeginPlay() override;
+
 	UFUNCTION()
 	AFightingCharacter* GetPlayerOne();
 
@@ -53,7 +55,7 @@ public:
 	void UpdateGameState(EGameState NewState);
 
 
-	void JoinPlayer(APlayerController* Controller);
+	virtual void JoinPlayer(APlayerController* Controller);
 	
 
 	UFUNCTION(Client, Reliable)
@@ -73,16 +75,10 @@ private:
 
 	void Tick(float DeltaTime) override;
 
-	void BeginPlay() override;
+	
 	class UFightingGameInstance* instance;
 
 private:
-
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player1;
-
-	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
-	AFightingCharacter* Player2;
 
 	FVector LastNonZeroDirectionToEnemy;
 
@@ -109,4 +105,11 @@ public:
 
 	UPROPERTY(Replicated, BlueprintAssignable)
 	FOnPlayerJoin OnPlayerJoin;
+
+protected:
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
+	AFightingCharacter* Player1;
+
+	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
+	AFightingCharacter* Player2;
 };

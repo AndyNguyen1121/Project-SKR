@@ -177,7 +177,7 @@ public:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
 
-	UPROPERTY(BlueprintReadWrite)
+	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
 	AActor * CachedCamera;
 
 	// UI

@@ -82,7 +82,10 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 
 	
 	APawn* Pawn = Controller->GetPawnOrSpectator();
-	if (!Pawn) return;
+	if (!Pawn)
+	{
+		return;
+	}
 	
 	AFightingCharacter* CurrentFightingCharacter = nullptr;
 

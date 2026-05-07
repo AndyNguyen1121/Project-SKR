@@ -19,8 +19,11 @@ void UBattleUI::NativeConstruct()
 	//Player2HealthBar->PercentDelegate.BindUFunction(this, "GetPlayer2HealthBarPercentage");
 	//Player2HealthBar->SynchronizeProperties();
 
-	Player1ComboDisplay->RegisterPlayer(Player2);
-	Player2ComboDisplay->RegisterPlayer(Player1);
+	if (Player1 && Player2)
+	{
+		Player1ComboDisplay->RegisterPlayer(Player2);
+		Player2ComboDisplay->RegisterPlayer(Player1);
+	}
 
 	Options.MaximumIntegralDigits = 2;
 	Options.MinimumIntegralDigits = 2;

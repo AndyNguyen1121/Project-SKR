@@ -99,6 +99,11 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 	Player->UnPossess();
 	Player->Possess(pawn);
 	PlayersJoined++;
+
+	AFightingGameState* FS = GetGameState<AFightingGameState>();
+	if (!FS) return;
+
+	FS->JoinPlayer(Player); 
 }
 
 

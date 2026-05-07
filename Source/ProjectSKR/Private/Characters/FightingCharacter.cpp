@@ -106,6 +106,11 @@ void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!IsValid(CachedCamera))
+	{
+		CachedCamera = UGameplayStatics::GetActorOfClass(GetWorld(), AFightingGameCamera::StaticClass());
+	}
+
 	// Change physics profile when grounded/not grounded
 	SetCollisionLayerBasedOnGroundedState();
 
@@ -150,6 +155,15 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
 		{
 			GameState->JoinPlayer(PlayerController);
+		}
+	}
+
+	// Setup inputs
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
 	}
 	
@@ -566,7 +580,7 @@ void AFightingCharacter::HandleMovement()
 	if (InputManager->LocalMovementDirection.Y < 0.0f)
 		return;
 
-	if (IsValid(GetWorld()) && Enemy)
+	if (IsValid(GetWorld()) && Enemy && CachedCamera)
 	{
 		const FVector CameraRight = CachedCamera->GetActorRightVector();
 
