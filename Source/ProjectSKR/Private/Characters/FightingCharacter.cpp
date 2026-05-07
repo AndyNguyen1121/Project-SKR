@@ -552,7 +552,7 @@ void AFightingCharacter::HandleMovement()
 
 void AFightingCharacter::HandleRotation()
 {
-	if (!CombatManager->bCanRotate || !HasAuthority())
+	if (!CombatManager->bCanRotate)
 		return;
 	
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
