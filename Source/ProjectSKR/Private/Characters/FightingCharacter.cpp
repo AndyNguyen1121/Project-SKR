@@ -302,7 +302,7 @@ void AFightingCharacter::CancelAirAttackAnimation()
 {
 	if (HasAuthority() && BoxManager->AttachedHitBoxes.Num() > 0)
 	{
-		StopAnimMontage();
+		Multicast_CancelAnimMontage();
 	}
 }
 
