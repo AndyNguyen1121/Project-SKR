@@ -52,6 +52,7 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, BlockState)
 	DOREPLIFETIME(UCharacterCombatManager, HitstopDuration)
 	DOREPLIFETIME(UCharacterCombatManager, bIsKnockedDown)
+	DOREPLIFETIME(UCharacterCombatManager, CurrentAttackMoveVelocity)
 }
 
 
@@ -216,8 +217,10 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
 {
-	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->IsLocallyControlled() || bAttackMoveCancelled || CurrentAttackMoveVelocity.Size() < 5000)
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->HasAuthority() || bAttackMoveCancelled || CurrentAttackMoveVelocity.Size() < 5000)
 		return false;
+
+	DEBUG_ERR("Resolving")
 
 	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
 	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
@@ -391,7 +394,8 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bo
 	}
 	else
 	{
-		CurrentAttackMoveVelocity = DesiredDistance;
+		Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+		//CurrentAttackMoveVelocity = DesiredDistance;
 		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
 }

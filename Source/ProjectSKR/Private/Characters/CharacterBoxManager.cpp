@@ -94,7 +94,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 
 	if (CurrentBlockBoxIndex == 0)
 	{
-		FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
+		//FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
 	}
 	
 }

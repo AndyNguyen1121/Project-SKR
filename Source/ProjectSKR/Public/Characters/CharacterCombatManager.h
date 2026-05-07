@@ -127,7 +127,8 @@ public:
 	bool bStopAttackMoveOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveCancelled;
-	
+
+	UPROPERTY(Replicated)
 	FVector CurrentAttackMoveVelocity;
 
 	FOnUpdateComboMeter OnUpdateComboMeter;
