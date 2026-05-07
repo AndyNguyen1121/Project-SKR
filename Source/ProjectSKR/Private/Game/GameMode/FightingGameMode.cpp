@@ -13,25 +13,24 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "Game/GameInstance/FightingGameInstance.h"
 
+
 void AFightingGameMode::StartPlay()
 {
 	Super::StartPlay();
-	UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+	
 
 	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-
-	PlayersJoined = 0;
-
-	SpawnPlayer(UGameplayStatics::GetPlayerController(GetWorld(),0));
 }
 
 void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
 
-
+	if (instance == nullptr) {
+		instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	}
+	
 	SpawnPlayer(NewPlayer);
-	//PlayerJoined(NewPlayer);
 
 }
 
@@ -84,13 +83,20 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
-	if (!PlayerStarts.IsValidIndex(PlayersJoined)) { 
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Index")));
-		return; }
+	if (PlayerStarts.IsEmpty()) {
+		UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+		SpawnPlayer(Player);
+		return;
+	}
+
+	if (!PlayerStarts.IsValidIndex(PlayersJoined)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Index of join")));
+		return; 
+	}
 	FActorSpawnParameters params;
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Valid Index at %i"), PlayersJoined));
-	//UClass* classRef = instance->GetPlayerPawn(PlayersJoined).Get();
+	
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
+	Player->UnPossess();
 	Player->Possess(pawn);
 	PlayersJoined++;
 }

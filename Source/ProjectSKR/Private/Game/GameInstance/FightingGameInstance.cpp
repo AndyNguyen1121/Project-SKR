@@ -21,8 +21,8 @@ void UFightingGameInstance::Server_SetPlayer2Character_Implementation(AFightingC
 void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(UFightingGameInstance, Player1Character);
-	DOREPLIFETIME(UFightingGameInstance, Player2Character);
+	//DOREPLIFETIME(UFightingGameInstance, Player1Character);
+	//DOREPLIFETIME(UFightingGameInstance, Player2Character);
 }
 
 TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer1PawnClass()

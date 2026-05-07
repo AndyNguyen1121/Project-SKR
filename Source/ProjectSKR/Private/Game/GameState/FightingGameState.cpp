@@ -9,6 +9,8 @@
 #include "UI/BattleUI.h"
 #include "Kismet/GameplayStatics.h"
 #include "Characters/CharacterInputManager.h"
+#include "Game/GameInstance/FightingGameInstance.h"
+
 
 
 AFightingGameState::AFightingGameState()
@@ -66,7 +68,7 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 void AFightingGameState::JoinPlayer(APlayerController* Controller)
 {
 	if (!IsValid(PlayerControllerOne))
-	{
+	{	
 		PlayerControllerOne = Controller;
 		if (Controller->HasAuthority())
 			OnRep_PlayerJoined();
@@ -105,9 +107,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 		}
 	}
 
-	/*
+	
 	if (Player1 && Player2)
-		HandlePlayerJoined();*/
+		HandlePlayerJoined();
 }
 
 void AFightingGameState::OnRep_PlayerJoined()
@@ -183,8 +185,16 @@ void AFightingGameState::Tick(float DeltaTime)
 	}
 }
 
+void AFightingGameState::BeginPlay()
+{
+	Super::BeginPlay();
+
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+}
+
 void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
 {
+	/*
 	if (IsValid(Player1)) {
 		Player1->CustomTimeDilation = IsEnabled ? 1 : 0;
 		Player1->GetInputManager()->SetActive(IsEnabled);
@@ -192,7 +202,7 @@ void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
 	if (IsValid(Player2)) {
 		Player2->CustomTimeDilation = IsEnabled ? 1 : 0;
 		Player2->GetInputManager()->SetActive(IsEnabled);
-	}
+	}*/
 }
 
 
@@ -231,3 +241,4 @@ FVector AFightingGameState::GetDirectionToEnemy(const AFightingCharacter* Player
 	LastNonZeroDirectionToEnemy = Direction;
 	return Direction;
 }
+

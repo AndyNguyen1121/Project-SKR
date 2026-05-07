@@ -55,6 +55,7 @@ public:
 
 	void JoinPlayer(APlayerController* Controller);
 	
+
 	UFUNCTION(Client, Reliable)
 	void ChangeCharacterInput(bool IsEnabled);
 	void ChangeCharacterInput_Implementation(bool IsEnabled);
@@ -72,6 +73,8 @@ private:
 
 	void Tick(float DeltaTime) override;
 
+	void BeginPlay() override;
+	class UFightingGameInstance* instance;
 
 private:
 
