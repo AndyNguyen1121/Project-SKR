@@ -135,6 +135,8 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	{
 		if (!GrabBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = GrabBoxPool[IndexInInfo];
+		AttachedGrabBoxes.Add(GrabBoxPool[IndexInInfo]);
+
 	}
 
 	if (!Box)
@@ -221,6 +223,33 @@ void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
 	if (!SetActive)
 	{
 		ActiveHitboxes = 0;
+	}
+}
+
+void UCharacterBoxManager::SetAllGrabBoxesActive(bool SetActive)
+{
+	if (AttachedGrabBoxes.IsEmpty())
+	{
+		ActiveGrabBoxes = 0;
+		return;
+	}
+	
+	for (AGrabBox* GrabBox : AttachedGrabBoxes)
+	{
+		if (SetActive)
+		{
+			GrabBox->EnableGrabBox();
+			++ActiveGrabBoxes;
+		}
+		else
+		{
+			GrabBox->DisableGrabBox();
+		}
+	}
+
+	if (!SetActive)
+	{
+		ActiveGrabBoxes = 0;
 	}
 }
 

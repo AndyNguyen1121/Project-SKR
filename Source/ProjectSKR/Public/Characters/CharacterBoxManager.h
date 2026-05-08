@@ -60,6 +60,9 @@ public:
 	void SetAllHitBoxDamageActive(bool SetActive);
 
 	UFUNCTION()
+	void SetAllGrabBoxesActive(bool SetActive);
+
+	UFUNCTION()
 	TArray<AActor*> RetrieveBoxActors(const EBoxType BoxType);
 
 	UFUNCTION()
@@ -77,6 +80,7 @@ public:
 	TArray<AGrabBox*> AttachedGrabBoxes;
 
 	int ActiveHitboxes;
+	int ActiveGrabBoxes;
 
 private:
 	

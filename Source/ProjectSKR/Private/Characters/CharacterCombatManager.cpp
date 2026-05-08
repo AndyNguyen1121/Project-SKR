@@ -390,11 +390,12 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bo
 		{
 			FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
 		}
+		CurrentAttackMoveVelocity = DesiredDistance;
 		FightingCharacterOwner->GetMovementComponent()->Velocity = DesiredDistance;
 	}
 	else
 	{
-		Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+		//Server_SetCurrentAttackMoveVelocity(DesiredDistance);
 		//CurrentAttackMoveVelocity = DesiredDistance;
 		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}

@@ -52,7 +52,7 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 				Character->GetActorRightVector() * MoveY +
 				FVector::UpVector * MoveZ;
 
-			Character->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+			//Character->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(DesiredDistance);
 			//Character->Server_ForceCheckCollision();
 
 			/*// FORCE COLLISION CHECK
