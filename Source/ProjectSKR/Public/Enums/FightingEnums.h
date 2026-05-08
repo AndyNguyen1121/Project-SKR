@@ -9,6 +9,7 @@ enum class EBoxType : uint8
 	EBT_Hit UMETA(DisplayName = "HitBox"),
 	EBT_Hurt UMETA(DisplayName = "HurtBox"),
 	EBT_Block UMETA(DisplayName = "BlockBox"),
+	EBT_Grab UMETA(DisplayName = "GrabBox")
 };
 UENUM(BlueprintType)
 enum class EHitBoxType : uint8

@@ -5,6 +5,7 @@
 
 #include "Boxes/BlockBox.h"
 #include "Boxes/BoxBase.h"
+#include "Boxes/GrabBox.h"
 #include "Boxes/HitBox.h"
 #include "Boxes/HurtBox.h"
 #include "Characters/CharacterCombatManager.h"
@@ -54,6 +55,7 @@ void UCharacterBoxManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(UCharacterBoxManager, AttachedHitBoxes);
+	DOREPLIFETIME(UCharacterBoxManager, AttachedGrabBoxes);
 }
 
 void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset, int SetIndex)
@@ -68,6 +70,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 	int32 CurrentHitBoxIndex = 0;
 	int32 CurrentHurtBoxIndex = 0;
 	int32 CurrentBlockBoxIndex = 0;
+	int32 CurrentGrabBoxIndex = 0;
 	
 	const FBoxSet& CurrentBoxSet = BoxDataAsset->BoxSets[SetIndex];
 
@@ -92,6 +95,13 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 			SpawnBox(Box, BoxDataAsset, i, CurrentBlockBoxIndex++);
 	}
 
+	for (int32 i = 0; i < CurrentBoxSet.BoxInfos.Num(); ++i)
+	{
+		const FBoxInfo& Box = CurrentBoxSet.BoxInfos[i];
+		if (Box.BoxType == EBoxType::EBT_Grab)
+			SpawnBox(Box, BoxDataAsset, i, CurrentGrabBoxIndex++);
+	}
+
 	if (CurrentBlockBoxIndex == 0)
 	{
 		//FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
@@ -114,12 +124,17 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 		if (!HurtBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = HurtBoxPool[IndexInInfo];
 	}
-	else
+	else if (BoxInfo.BoxType == EBoxType::EBT_Block)
 	{
 		if (!BlockBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = BlockBoxPool[IndexInInfo];
 		
 		FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(BoxInfo.BlockBoxType);
+	}
+	else
+	{
+		if (!GrabBoxPool.IsValidIndex(IndexInInfo)) return;
+		Box = GrabBoxPool[IndexInInfo];
 	}
 
 	if (!Box)
@@ -172,6 +187,14 @@ void UCharacterBoxManager::DisableAllBoxes()
 		BlockBox->DisableActor();
 		Multicast_DisableBox(BlockBox);
 	}
+
+	for (auto& GrabBox : GrabBoxPool)
+	{
+		GrabBox->DisableActor();
+		Multicast_DisableBox(GrabBox);
+	}
+
+	AttachedHitBoxes.Empty();
 }
 
 void UCharacterBoxManager::SetAllHitBoxDamageActive(bool SetActive)
@@ -233,6 +256,16 @@ TArray<AActor*> UCharacterBoxManager::RetrieveBoxActors(const EBoxType BoxType)
 			}
 			break;
 		}
+	
+
+	case EBoxType::EBT_Grab:
+		{
+			for (AGrabBox* Box : GrabBoxPool)
+			{
+				BoxActors.Add(Box);
+			}
+			break;
+		}
 	}
 
 	return BoxActors;
@@ -258,6 +291,9 @@ void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 		
 		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
 		BlockBoxPool.Add(BlockBox);
+
+		AGrabBox* GrabBox = GetWorld()->SpawnActor<AGrabBox>(GrabBoxBP);
+		GrabBoxPool.Add(GrabBox);
 	}
 
 	DisableAllBoxes();

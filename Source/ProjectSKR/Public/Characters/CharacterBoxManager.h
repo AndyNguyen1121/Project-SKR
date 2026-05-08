@@ -8,6 +8,7 @@
 #include "CharacterBoxManager.generated.h"
 
 
+class AGrabBox;
 class ABlockBox;
 class AHurtBox;
 class AHitBox;
@@ -72,6 +73,9 @@ public:
 	UPROPERTY(Replicated, VisibleAnywhere)
 	TArray<AHitBox*> AttachedHitBoxes;
 
+	UPROPERTY(Replicated, VisibleAnywhere)
+	TArray<AGrabBox*> AttachedGrabBoxes;
+
 	int ActiveHitboxes;
 
 private:
@@ -99,6 +103,9 @@ private:
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	TSubclassOf<ABlockBox> BlockBoxBP;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	TSubclassOf<AGrabBox> GrabBoxBP;
 	
 	UPROPERTY(VisibleAnywhere)
 	TArray<AHitBox*> HitBoxPool;
@@ -109,8 +116,7 @@ private:
 	UPROPERTY(VisibleAnywhere)
 	TArray<ABlockBox*> BlockBoxPool;
 
-	
-	
- 
+	UPROPERTY(VisibleAnywhere)
+	TArray<AGrabBox*> GrabBoxPool;
 	
 };
