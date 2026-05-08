@@ -19,6 +19,8 @@ class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
 protected:
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
+	void Server_SetPlayerCharacterByIndex_Implementation(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass);
+
 public:
 	
 	UFUNCTION(Server, Reliable)
@@ -26,6 +28,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetPlayer2Character(AFightingCharacter* Pawn);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetPlayerCharacterByIndex(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass);
 
 	UFUNCTION()
 	TSubclassOf<class AFightingCharacter> GetPlayer1PawnClass();
