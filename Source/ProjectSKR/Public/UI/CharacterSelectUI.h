@@ -5,14 +5,9 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Image.h"
+#include "Game/GameState/FightingGameState.h"
 #include "CharacterSelectUI.generated.h"
 
-UENUM(BlueprintType)
-enum class ECharacterSelectType : uint8 {
-	Local = 0,
-	Training = 1,
-	Online = 2,
-};
 
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
@@ -88,7 +83,7 @@ protected:
 	TArray<FColor> PlayerHoverColors;
 
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
-	ECharacterSelectType SelectType;
+	EGameType SelectType;
 
 	class UFightingGameInstance* GameInstance;
 

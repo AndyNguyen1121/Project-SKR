@@ -11,6 +11,7 @@ class AFightingCharacter;
 /**
  * 
  */
+
 UCLASS()
 class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
 {

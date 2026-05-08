@@ -17,6 +17,9 @@ void UCharacterSelectUI::NativeConstruct() {
 	Super::NativeConstruct();
 
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+
+	
 
 	for (UWidget* child : CharacterGrid->GetAllChildren()) {
 		UCharacterSelectButton* CharBut = Cast<UCharacterSelectButton>(child);
@@ -41,6 +44,15 @@ void UCharacterSelectUI::NativeConstruct() {
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Min Value (%f, %f)"), MinGridPos.X, MinGridPos.Y));
 	
 	//UCharacterSelectButton* temp;
+	if (SelectType == EGameType::Online) {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Online")));
+		NumberOfPlayers = 1;
+		Character2Display->SetVisibility(ESlateVisibility::Hidden);
+	}
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Any other")));
+	}
+
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
 		FString name = FString::Printf(TEXT("Players%iHover"), i);
@@ -151,7 +163,7 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 		Character2Display->SetLockedInStatus(IsLockedIn);
 	}
 
-	if (Character1Display->GetIsLockedIn() && Character2Display->GetIsLockedIn()) {
+	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
 		FinishCharacterSelect();
 	}
