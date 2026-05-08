@@ -17,7 +17,7 @@ void UCharacterSelectUI::NativeConstruct() {
 	Super::NativeConstruct();
 
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 	
 
@@ -44,6 +44,7 @@ void UCharacterSelectUI::NativeConstruct() {
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Min Value (%f, %f)"), MinGridPos.X, MinGridPos.Y));
 	
 	//UCharacterSelectButton* temp;
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Enum Value: %s"), *UEnum::GetValueAsString(SelectType)));
 	if (SelectType == EGameType::Online) {
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Online")));
 		NumberOfPlayers = 1;
