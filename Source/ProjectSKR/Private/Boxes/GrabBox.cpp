@@ -3,6 +3,7 @@
 
 #include "Boxes/GrabBox.h"
 
+#include "Characters/CharacterActionManager.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
@@ -40,7 +41,11 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 		return;
 
 	DEBUG_ERR("Collided")
-	
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
+	{
+		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
+		FightingCharacterOwner->GetActionManager()->Server_TryInitiateGrab(EnemyCharacter);
+	}
 }
 
 void AGrabBox::EnableGrabBox()
@@ -49,9 +54,7 @@ void AGrabBox::EnableGrabBox()
 	BoxCollider->SetCollisionProfileName(FName("GrabBox"));
 	if (!HasAuthority())
 	{
-		Server_ChangeDebugColor(FColor::Green);
-				DEBUG_ERR("enabled")
-
+		Server_ChangeDebugColor(FColor::Magenta);
 	}
 }
 
@@ -62,7 +65,6 @@ void AGrabBox::DisableGrabBox()
 	if (!HasAuthority())
 	{
 		Server_ChangeDebugColor(FColor::Orange);
-		DEBUG_ERR("Disabled")
 	}
 }
 

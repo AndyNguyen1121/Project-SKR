@@ -21,7 +21,13 @@ UCharacterCombatManager::UCharacterCombatManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetIsReplicatedByDefault(true);
+}
 
+
+// Called when the game starts
+void UCharacterCombatManager::BeginPlay()
+{
+	Super::BeginPlay();
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacterOwner = Character;
@@ -30,13 +36,7 @@ UCharacterCombatManager::UCharacterCombatManager()
 	{
 		DEBUG_ERR("No fighting character found for CombatManager.")
 	}
-}
-
-
-// Called when the game starts
-void UCharacterCombatManager::BeginPlay()
-{
-	Super::BeginPlay();
+	
 	if (IsValid(FightingCharacterOwner))
 	{
 		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
@@ -53,6 +53,8 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, HitstopDuration)
 	DOREPLIFETIME(UCharacterCombatManager, bIsKnockedDown)
 	DOREPLIFETIME(UCharacterCombatManager, CurrentAttackMoveVelocity)
+	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveIsActive)
+	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveCancelled)
 }
 
 

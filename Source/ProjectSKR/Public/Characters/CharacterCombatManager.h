@@ -125,7 +125,7 @@ public:
 	bool bAttackMoveIsActive;
 	UPROPERTY(VisibleAnywhere)
 	bool bStopAttackMoveOnHit;
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bAttackMoveCancelled;
 
 	UPROPERTY(Replicated)

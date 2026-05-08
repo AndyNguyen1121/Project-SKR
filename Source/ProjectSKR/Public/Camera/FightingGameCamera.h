@@ -52,6 +52,9 @@ public:
 	UPROPERTY(EditAnywhere)
 	APawn* Player2;
 
+	UPROPERTY(EditAnywhere)
+	bool bActive;
+
 private:
 	float LastDotSign = 1;
 	bool bIsFlipped;

@@ -38,7 +38,7 @@ void UEnableGrabBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnim
 
 			for (AGrabBox* GrabBox : BoxManager->AttachedGrabBoxes)
 			{
-				GrabBox->Server_ChangeDebugColor(FColor::Green);
+				GrabBox->Server_ChangeDebugColor(FColor::Magenta);
 			}
 		}
 	}
@@ -62,7 +62,6 @@ void UEnableGrabBoxCollider::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimS
 			if (BoxManager->ActiveGrabBoxes == 0)
 			{
 				BoxManager->SetAllGrabBoxesActive(true);
-				
 			}
 		}
 	}
@@ -97,7 +96,7 @@ void UEnableGrabBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSe
 		for (AGrabBox* GrabBox : BoxManager->AttachedGrabBoxes)
 		{
 			GrabBox->Server_ChangeDebugColor(FColor::Orange);
-			DEBUG_ERR("Disable")
 		}
+		DEBUG_ERR("Disable")
 	}
 }

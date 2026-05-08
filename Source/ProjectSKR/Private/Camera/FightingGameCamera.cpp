@@ -15,6 +15,7 @@ AFightingGameCamera::AFightingGameCamera()
 
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	SetRootComponent(Camera);
+	bActive = true;
 }
 
 // Called when the game starts or when spawned
@@ -47,6 +48,9 @@ void AFightingGameCamera::Tick(float DeltaTime)
 			return;
 		}
 	}
+
+	if (!bActive)
+		return;
 	
 	FVector Midpoint = (Player1->GetActorLocation() + Player2->GetActorLocation()) * 0.5f;
 	Midpoint.Z = 0;
