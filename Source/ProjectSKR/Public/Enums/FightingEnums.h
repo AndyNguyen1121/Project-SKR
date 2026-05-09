@@ -62,6 +62,6 @@ enum class EReactionState : uint8
 	ERS_BlockFlinchStanding UMETA(DisplayName = "BlockFlinchStanding"),
 
 	Count UMETA(Hidden),
-	ERS_None UMETA(Hidden),
+	ERS_None,
 };
 ENUM_RANGE_BY_COUNT(EReactionState, EReactionState::Count)

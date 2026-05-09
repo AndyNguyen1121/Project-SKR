@@ -7,8 +7,10 @@
 #include "CharacterActionManager.generated.h"
 
 
+class UGrabReactDataAsset;
 class AFightingCharacter;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGrabRelease);
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterActionManager : public UActorComponent
 {
@@ -27,14 +29,25 @@ public:
 	
 
 public:
-	void InitiateGrab(AFightingCharacter* Enemy);
+	UFUNCTION(Server, Reliable)
+	void Server_AttemptToGrab(AFightingCharacter* Enemy);
 	
 	UFUNCTION(Server, Reliable)
-	void Server_TryInitiateGrab(AFightingCharacter* Enemy);
+	void Server_GetGrabbed(AFightingCharacter* Grabber);
+
+	UFUNCTION(Server, Reliable)
+	void Server_InitiateGrab();
+
+	UFUNCTION(Server, Reliable)
+	void Server_ReleaseFromGrab();
+
+	UPROPERTY(Replicated, EditAnywhere)
+	UGrabReactDataAsset* TestReaction;
 
 	UPROPERTY(Replicated)
 	bool bIsGrabbed;
 
+	// Victim
 	UPROPERTY(Replicated)
 	AFightingCharacter* GrabbedByCharacter;
 };

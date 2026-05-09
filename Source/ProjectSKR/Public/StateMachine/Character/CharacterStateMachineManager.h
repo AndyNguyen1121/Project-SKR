@@ -31,11 +31,11 @@ public:
 
 	void SwitchToIdle();
 
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_SwitchState(UCombatStateDataAsset* NextState);
+	UFUNCTION(Client, Reliable)
+	void Client_SwitchState(UCombatStateDataAsset* NextState);
 
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_SwitchStateWithString(const FName& StateName);
+	UFUNCTION(Client, Reliable)
+	void Client_SwitchStateWithString(const FName& StateName);
 
 	void SetCurrentTransitionStatesSetToIdle();
 	

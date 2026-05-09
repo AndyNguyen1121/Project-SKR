@@ -187,6 +187,14 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 	{
 		*Value = InputValue.Get<float>();
 
+		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
+		{
+			return Input.bIsBeingHeld;
+		});
+			
+		if (PreviousHeld)
+			PreviousHeld->bIsBeingHeld = false;
+
 		FBufferedInput NewInput;
 		NewInput.Input = AxisType;
 		NewInput.bIsBeingHeld = true;
@@ -224,8 +232,14 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 			return;
 		}
 		
-		FVector DotA = FVector::ZeroVector;
-		FVector DotB = FightingCharacterOwner->GetDirectionToEnemy();
+		
+		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
+		{
+			return Input.bIsBeingHeld;
+		});
+			
+		if (PreviousHeld)
+			PreviousHeld->bIsBeingHeld = false;
 		
 		FBufferedInput NewInput;
 		NewInput.Input = TEXT("Right") == Direction ? EInputType::EIT_Right : EInputType::EIT_Left;
@@ -479,6 +493,15 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	}
 
 	if (InputBuffer.Num() < NumInputsToCheck || InputBuffer.Num() == 0)
+		return false;
+
+	bool bRequiresDirectionalInput = 
+	CopyOfInputsToSearch.Contains(EInputType::EIT_Left)  ||
+	CopyOfInputsToSearch.Contains(EInputType::EIT_Back)  ||
+	CopyOfInputsToSearch.Contains(EInputType::EIT_Up)    ||
+	CopyOfInputsToSearch.Contains(EInputType::EIT_Down);
+
+	if (bRequiresDirectionalInput && ClampedMovementDirection.IsNearlyZero())
 		return false;
 	
 	for (int i = 0; i < InputBuffer.Num(); ++i)

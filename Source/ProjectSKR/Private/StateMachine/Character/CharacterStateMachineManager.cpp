@@ -114,18 +114,18 @@ void UCharacterStateMachineManager::SwitchToIdle()
 	}
 }
 
+void UCharacterStateMachineManager::Client_SwitchState_Implementation(UCombatStateDataAsset* NextState)
+{
+	SwitchState(NextState);
+}
+
 void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
 {
 	CurrentState->ExitState();
 	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
 }
 
-void UCharacterStateMachineManager::Multicast_SwitchState_Implementation(UCombatStateDataAsset* NextState)
-{
-	SwitchState(NextState);
-}
-
-void UCharacterStateMachineManager::Multicast_SwitchStateWithString_Implementation(const FName& StateName)
+void UCharacterStateMachineManager::Client_SwitchStateWithString_Implementation(const FName& StateName)
 {
 	SwitchStateWithString(StateName);
 }
@@ -156,9 +156,12 @@ const TArray<UCombatStateDataAsset*>& UCharacterStateMachineManager::GetCurrentT
 
 void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionState)
 {
+	if (ReactionState == EReactionState::ERS_None)
+		return;
+	
 	if (DefaultDataAsset->ReactionStates.Contains(ReactionState) && DefaultDataAsset->ReactionStates[ReactionState])
 	{
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
+		Client_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
 		CurrentReactionState = ReactionState;
 	}
 	else
@@ -188,6 +191,7 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 {
 	if (!NextState || !CombatStateList.Contains(NextState) || !FightingCharacter->IsLocallyControlled())
 	{
+		DEBUG_ERR("Invalid Next State")
 		return false;
 	}
 	FightingCharacter->ResetAttackMovementValues();

@@ -69,6 +69,9 @@ public:
 
 	FORCEINLINE float GetTimeSinceLastGrounded() const { return TimeSinceLastGrounded; }
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FORCEINLINE AFightingCharacter* GetEnemy() const { return Enemy; }
+
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
 

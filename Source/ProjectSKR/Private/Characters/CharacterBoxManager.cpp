@@ -314,15 +314,23 @@ void UCharacterBoxManager::Server_CreateBoxPools_Implementation()
 	{
 		AHurtBox* HurtBox = GetWorld()->SpawnActor<AHurtBox>(HurtBoxBP);
 		HurtBoxPool.Add(HurtBox);
-		
+		HurtBox->SetOwner(FightingCharacterOwner);
+		HurtBox->SetInstigator(FightingCharacterOwner);
+
 		AHitBox* HitBox = GetWorld()->SpawnActor<AHitBox>(HitBoxBP);
 		HitBoxPool.Add(HitBox);
-		
+		HitBox->SetOwner(FightingCharacterOwner);
+		HitBox->SetInstigator(FightingCharacterOwner);
+
 		ABlockBox* BlockBox = GetWorld()->SpawnActor<ABlockBox>(BlockBoxBP);
 		BlockBoxPool.Add(BlockBox);
+		BlockBox->SetOwner(FightingCharacterOwner);
+		BlockBox->SetInstigator(FightingCharacterOwner);
 
 		AGrabBox* GrabBox = GetWorld()->SpawnActor<AGrabBox>(GrabBoxBP);
 		GrabBoxPool.Add(GrabBox);
+		GrabBox->SetOwner(FightingCharacterOwner);
+		GrabBox->SetInstigator(FightingCharacterOwner);
 	}
 
 	DisableAllBoxes();

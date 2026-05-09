@@ -3,10 +3,13 @@
 
 #include "Characters/CharacterActionManager.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
+#include "DataAssets/GrabReactDataAsset.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
+#include "StateMachine/Character/CharacterStateMachineManager.h"
 
 
 // Sets default values for this component's properties
@@ -36,13 +39,18 @@ void UCharacterActionManager::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	if (bIsGrabbed && GrabbedByCharacter)
+	if (bIsGrabbed && GrabbedByCharacter && TestReaction)
 	{
 		USkeletalMeshComponent* EnemyMesh = GrabbedByCharacter->GetMesh();
 		if (EnemyMesh && EnemyMesh->DoesSocketExist(FName("Hand_L")))
 		{
-			FTransform BoneTransform = EnemyMesh->GetSocketTransform(FName("Hand_L"), RTS_World);
-			FightingCharacterOwner->SetActorLocation(BoneTransform.GetLocation());
+			FTransform BoneTransform = EnemyMesh->GetSocketTransform(FName("Hand_R"), RTS_World);
+			FVector Offset = TestReaction->GrabBoneOffset;
+			FVector FinalizedLocation = GrabbedByCharacter->GetActorForwardVector() * Offset.X;
+			FinalizedLocation += GrabbedByCharacter->GetActorRightVector() * Offset.Y;
+			FinalizedLocation += GrabbedByCharacter->GetActorUpVector() * Offset.Z;
+			FinalizedLocation += BoneTransform.GetLocation();
+			FightingCharacterOwner->SetActorLocation(FinalizedLocation);
 		}
 	}
 
@@ -54,31 +62,63 @@ void UCharacterActionManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UCharacterActionManager, bIsGrabbed)
 	DOREPLIFETIME(UCharacterActionManager, GrabbedByCharacter)
+	DOREPLIFETIME(UCharacterActionManager, TestReaction)
 }
 
-void UCharacterActionManager::InitiateGrab(AFightingCharacter* Enemy)
+void UCharacterActionManager::Server_AttemptToGrab_Implementation(AFightingCharacter* Enemy)
 {
-	//Server_TryInitiateGrab()
-}
-
-void UCharacterActionManager::Server_TryInitiateGrab_Implementation(AFightingCharacter* Enemy)
-{
-	if (!Enemy || !FightingCharacterOwner)
+	if (!Enemy)
 		return;
 
-	Enemy->SetCameraTrackingActive(false);
+	if (Enemy->GetCombatManager()->StunDuration > 0 || Enemy->GetCombatManager()->bIsKnockedDown)
+		return;
+	
+	Server_InitiateGrab();
+	Enemy->GetActionManager()->Server_GetGrabbed(FightingCharacterOwner);
+}
+
+void UCharacterActionManager::Server_ReleaseFromGrab_Implementation()
+{
+	GrabbedByCharacter = nullptr;
+	bIsGrabbed = false;
+	FightingCharacterOwner->Client_SetCameraTrackingActive(true);
+	FightingCharacterOwner->GetCharacterMovement()->SetMovementMode(MOVE_Walking);
+	FightingCharacterOwner->bIsPushBoxActive = true;
+}
+
+void UCharacterActionManager::Server_InitiateGrab_Implementation()
+{
+	if (!FightingCharacterOwner)
+		return;
+	
 	FightingCharacterOwner->SetCameraTrackingActive(false);
-
-	Enemy->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
-
-	Enemy->bIsPushBoxActive = false;
 	FightingCharacterOwner->bIsPushBoxActive = false;
 
-	Enemy->GetActionManager()->bIsGrabbed = true;
-	Enemy->GetActionManager()->GrabbedByCharacter = FightingCharacterOwner;
-	
+	// Attacker
+	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(FightingCharacterOwner->GetStateMachineManager()->GrabAttackDataAsset);
 }
+
+void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacter* Grabber)
+{
+	if (!Grabber || !FightingCharacterOwner)
+		return;
+
+	DEBUG_ERR("Get grabbed")
+	FightingCharacterOwner->SetCameraTrackingActive(false);
+	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
+	FightingCharacterOwner->bIsPushBoxActive = false;
+	bIsGrabbed = true;
+	GrabbedByCharacter = Grabber;
+
+	// Defender
+	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(TestReaction);
+}
+	
+
+
+
+
 
 
 

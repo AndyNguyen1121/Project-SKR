@@ -44,7 +44,7 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
 		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
-		FightingCharacterOwner->GetActionManager()->Server_TryInitiateGrab(EnemyCharacter);
+		FightingCharacterOwner->GetActionManager()->Server_AttemptToGrab(EnemyCharacter);
 	}
 }
 
