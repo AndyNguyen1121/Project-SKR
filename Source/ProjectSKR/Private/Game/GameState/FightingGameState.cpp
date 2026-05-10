@@ -2,6 +2,8 @@
 
 
 #include "Game/GameState/FightingGameState.h"
+
+#include "Characters/CharacterActionManager.h"
 #include "UI/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Net/UnrealNetwork.h"
@@ -17,6 +19,8 @@ AFightingGameState::AFightingGameState()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	CurrentGameState = EGameState::WaitingForConnection;
+	bCanThrowBreak = true;
+	ThrowBreakCooldown = 0.25f;
 }
 
 AFightingCharacter* AFightingGameState::GetPlayerOne()
@@ -115,6 +119,23 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 		HandlePlayerJoined();
 }
 
+void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
+{
+	if (IsValid(Player1))
+	{
+		Player1->StopAnimMontage();
+		Player1->GetActionManager()->Server_ReleaseFromGrab();
+		Player1->GetActionManager()->ActivateThrowBreak();
+	}
+    
+	if (IsValid(Player2))
+	{
+		Player2->StopAnimMontage();
+		Player2->GetActionManager()->Server_ReleaseFromGrab();
+		Player2->GetActionManager()->ActivateThrowBreak();
+	}
+}
+
 void AFightingGameState::OnRep_PlayerJoined()
 {
 	OnPlayerJoin.Broadcast();
@@ -173,8 +194,9 @@ void AFightingGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AFightingGameState, Player1)
-		DOREPLIFETIME(AFightingGameState, Player2)
-		DOREPLIFETIME(AFightingGameState, ElapsedTime)
+	DOREPLIFETIME(AFightingGameState, Player2)
+	DOREPLIFETIME(AFightingGameState, ElapsedTime)
+	DOREPLIFETIME(AFightingGameState, bCanThrowBreak)
 }
 
 void AFightingGameState::Tick(float DeltaTime)
@@ -206,6 +228,23 @@ void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
 		Player2->CustomTimeDilation = IsEnabled ? 1 : 0;
 		Player2->GetInputManager()->SetActive(IsEnabled);
 	}*/
+}
+
+void AFightingGameState::Server_ActivateThrowBreaks_Implementation()
+{
+	if (!bCanThrowBreak)
+		return;
+
+	bCanThrowBreak = false;
+	Multicast_ActivateThrowBreaks();
+	
+	FTimerHandle TimerHandle;
+	GetWorldTimerManager().SetTimer(
+		TimerHandle,
+		[this]() { bCanThrowBreak = true; },
+	   ThrowBreakCooldown,
+	   false
+   );
 }
 
 

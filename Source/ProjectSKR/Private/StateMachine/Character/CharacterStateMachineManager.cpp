@@ -10,12 +10,20 @@
 #include "GameFramework/PawnMovementComponent.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
+#include "DataAssets/GrabReactDataAsset.h"
+#include "Net/UnrealNetwork.h"
 #include "StateMachine/Character/CharacterCombatBaseState.h"
 
 
 UCharacterStateMachineManager::UCharacterStateMachineManager()
 {
-	
+	SetIsReplicatedByDefault(true);
+}
+
+void UCharacterStateMachineManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UCharacterStateMachineManager, CurrentReactionState)
 }
 
 void UCharacterStateMachineManager::BeginPlay()
@@ -162,11 +170,11 @@ void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionSta
 	if (DefaultDataAsset->ReactionStates.Contains(ReactionState) && DefaultDataAsset->ReactionStates[ReactionState])
 	{
 		Client_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
-		CurrentReactionState = ReactionState;
+		Server_SetCurrentReactionState(ReactionState);
 	}
 	else
 	{
-		CurrentReactionState = EReactionState::ERS_None;
+		Server_SetCurrentReactionState(EReactionState::ERS_None);
 		CONSOLE_ERR(FString::Printf(TEXT("%s does not exist"), *UEnum::GetValueAsString(ReactionState)));
 	}
 	
@@ -180,6 +188,11 @@ EReactionState UCharacterStateMachineManager::GetCurrentReactionState()
 void UCharacterStateMachineManager::SetReactionStateToNone()
 {
 	CurrentReactionState = EReactionState::ERS_None;
+}
+
+void UCharacterStateMachineManager::Server_SetCurrentReactionState_Implementation(EReactionState Reaction)
+{
+	CurrentReactionState = Reaction;
 }
 
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
@@ -216,8 +229,11 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
 		}
-
-CONSOLE_ERR(FString::Printf(TEXT("Boxes set for %s"), *FightingCharacter->GetName()))	}
+	}
+	else if (UGrabReactDataAsset* ReactDataAsset = Cast<UGrabReactDataAsset>(NextState))
+	{
+		FightingCharacter->GetBoxManager()->DisableAllBoxes();
+	}
 	
 	return true;
 }

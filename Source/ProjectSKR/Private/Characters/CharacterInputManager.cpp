@@ -189,9 +189,13 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
+			if (Input.Input == EInputType::EIT_Left || Input.Input == EInputType::EIT_Right)
+			{
+				return false;
+			}
 			return Input.bIsBeingHeld;
 		});
-			
+		
 		if (PreviousHeld)
 			PreviousHeld->bIsBeingHeld = false;
 
@@ -208,6 +212,10 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
+			if (Input.Input == EInputType::EIT_Left || Input.Input == EInputType::EIT_Right)
+			{
+				return false;
+			}
 			return Input.bIsBeingHeld;
 		});
 		
@@ -235,6 +243,10 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 		
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
+			if (Input.Input == EInputType::EIT_Up || Input.Input == EInputType::EIT_Down)
+			{
+				return false;
+			}
 			return Input.bIsBeingHeld;
 		});
 			
@@ -254,6 +266,10 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
+			if (Input.Input == EInputType::EIT_Up || Input.Input == EInputType::EIT_Down)
+			{
+				return false;
+			}
 			return Input.bIsBeingHeld;
 		});
 		
@@ -313,7 +329,7 @@ void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemo
 
 		if (InputsToRemove.Contains(InputType))
 		{
-			InputBuffer.RemoveAt(i);
+			InputBuffer[i].bIsConsumed = true;
 		}
 	}
 }
@@ -398,6 +414,18 @@ void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
 void UCharacterInputManager::Server_SetClampedMovementDirection_Implementation(FVector2D Direction)
 {
 	ClampedMovementDirection = Direction;
+}
+
+bool UCharacterInputManager::CheckIfInputExists(EInputType Input, int32 FramesToCheck)
+{
+	for (int32 i = 0; i < InputBuffer.Num(); ++i)
+	{
+		if (InputBuffer[i].Input == Input && InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 bool UCharacterInputManager::CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset)
@@ -507,7 +535,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 	for (int i = 0; i < InputBuffer.Num(); ++i)
 	{
 
-		if (InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck || InputBuffer[i].bIsBeingHeld)
+		if (!InputBuffer[i].bIsConsumed && (InputBuffer[i].FramesElapsedSincePressed <= FramesToCheck || InputBuffer[i].bIsBeingHeld))
 		{
 			if (CopyOfInputsToSearch.Contains(InputBuffer[i].Input))
 			{

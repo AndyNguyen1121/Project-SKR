@@ -26,9 +26,6 @@ protected:
 	AFightingCharacter* FightingCharacterOwner;
 	
 public:
-	
-
-public:
 	UFUNCTION(Server, Reliable)
 	void Server_AttemptToGrab(AFightingCharacter* Enemy);
 	
@@ -41,6 +38,10 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ReleaseFromGrab();
 
+	void ActivateThrowBreak();
+
+
+public:
 	UPROPERTY(Replicated, EditAnywhere)
 	UGrabReactDataAsset* TestReaction;
 
@@ -53,4 +54,8 @@ public:
 	// Victim
 	UPROPERTY(Replicated)
 	AFightingCharacter* GrabbedByCharacter;
+
+	UPROPERTY(Replicated)
+	int32 FramesSinceGrabbed;
+	
 };

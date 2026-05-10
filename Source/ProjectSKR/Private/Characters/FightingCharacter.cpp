@@ -428,6 +428,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
 		float InterpSpeed = 100.f;
 		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
+		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
 
 		if (AnyPlayersAreAttackMoving)
 		{
@@ -439,9 +440,13 @@ void AFightingCharacter::HandlePushBoxCollision()
 		{
 			InterpSpeed = 100.f;
 		}
-		else if (BothPlayersInAir && BothMovingSameVerticalDirection)
+		else if (BothPlayersInAir && BothMovingSameVerticalDirection && AnyPlayersLaunched)
 		{
 			InterpSpeed = 400.f;
+		}
+		else if (BothPlayersInAir && BothMovingSameVerticalDirection)
+		{
+			InterpSpeed = 5000.f;
 		}
 		else if (BothPlayersInAir && !BothMovingSameVerticalDirection)
 		{

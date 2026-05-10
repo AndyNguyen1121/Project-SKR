@@ -238,12 +238,13 @@ void UCharacterBoxManager::SetAllGrabBoxesActive(bool SetActive)
 	{
 		if (SetActive)
 		{
-			GrabBox->EnableGrabBox();
+			GrabBox->Server_SetGrabBoxEnabled(true);
 			++ActiveGrabBoxes;
 		}
 		else
 		{
-			GrabBox->DisableGrabBox();
+			GrabBox->Server_SetGrabBoxEnabled(false);
+
 		}
 	}
 

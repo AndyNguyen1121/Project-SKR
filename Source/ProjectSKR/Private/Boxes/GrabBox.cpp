@@ -7,6 +7,8 @@
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
+#include "Game/GameState/FightingGameState.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -22,6 +24,12 @@ void AGrabBox::BeginPlay()
 {
 	Super::BeginPlay();
 	BoxCollider->OnComponentBeginOverlap.AddDynamic(this, &AGrabBox::OnBoxOverlap);
+}
+
+void AGrabBox::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGrabBox, bGrabBoxEnabled)
 }
 
 // Called every frame
@@ -40,7 +48,15 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 		|| !CurrentDataAsset)
 		return;
 
-	DEBUG_ERR("Collided")
+	
+	if (AGrabBox* GrabBox = Cast<AGrabBox>(OtherActor))
+	{
+		DEBUG_ERR("Grab")
+		FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
+		
+		return;
+	}
+	
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
 		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
@@ -48,24 +64,24 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 	}
 }
 
-void AGrabBox::EnableGrabBox()
+void AGrabBox::OnRep_GrabBoxEnabled(bool Active)
 {
-	bGrabBoxEnabled = true;
-	BoxCollider->SetCollisionProfileName(FName("GrabBox"));
-	if (!HasAuthority())
+	if (Active)
 	{
+		BoxCollider->SetCollisionProfileName(FName("GrabBox"));
 		Server_ChangeDebugColor(FColor::Magenta);
+	}
+	else
+	{
+		BoxCollider->SetCollisionProfileName(FName("NoCollision"));
+		Server_ChangeDebugColor(FColor::Orange);
 	}
 }
 
-void AGrabBox::DisableGrabBox()
+void AGrabBox::Server_SetGrabBoxEnabled_Implementation(bool Active)
 {
-	bGrabBoxEnabled = false;
-	BoxCollider->SetCollisionProfileName(FName("NoCollision"));
-	if (!HasAuthority())
-	{
-		Server_ChangeDebugColor(FColor::Orange);
-	}
+	bGrabBoxEnabled = Active;
+	OnRep_GrabBoxEnabled(Active);
 }
 
 void AGrabBox::Server_ChangeDebugColor_Implementation(const FColor& Color)

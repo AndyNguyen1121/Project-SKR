@@ -4,8 +4,10 @@
 #include "Characters/CharacterActionManager.h"
 
 #include "Characters/CharacterCombatManager.h"
+#include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
 #include "DataAssets/GrabReactDataAsset.h"
+#include "Game/GameState/FightingGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -53,6 +55,16 @@ void UCharacterActionManager::TickComponent(float DeltaTime, ELevelTick TickType
 			FightingCharacterOwner->SetActorLocation(FinalizedLocation);
 			FightingCharacterOwner->SetActorRotation(NewRotation);
 		}
+
+		if (FightingCharacterOwner->IsLocallyControlled() && FramesSinceGrabbed < 10)
+		{
+			if (FightingCharacterOwner->GetInputManager()->CheckIfInputExists(EInputType::EIT_Grab, 5))
+			{
+				FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
+			}
+
+			FramesSinceGrabbed++;
+		}
 	}
 
 		
@@ -65,6 +77,14 @@ void UCharacterActionManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterActionManager, GrabbedByCharacter)
 	DOREPLIFETIME(UCharacterActionManager, TestReaction)
 	DOREPLIFETIME(UCharacterActionManager, NewRotation)
+	DOREPLIFETIME(UCharacterActionManager, FramesSinceGrabbed)
+}
+
+void UCharacterActionManager::ActivateThrowBreak()
+{
+	Server_ReleaseFromGrab();
+	FVector ThrowBreakDistance = -FightingCharacterOwner->GetDirectionToEnemy() * 3000;
+	FightingCharacterOwner->GetCombatManager()->ActivateAttackMovement(ThrowBreakDistance, true);
 }
 
 void UCharacterActionManager::Server_AttemptToGrab_Implementation(AFightingCharacter* Enemy)
@@ -114,6 +134,7 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 	FightingCharacterOwner->bIsPushBoxActive = false;
 	bIsGrabbed = true;
 	GrabbedByCharacter = Grabber;
+	FramesSinceGrabbed = 0;
 	
 	// Defender
 	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(TestReaction);

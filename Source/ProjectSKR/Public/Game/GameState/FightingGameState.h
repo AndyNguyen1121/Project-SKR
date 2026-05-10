@@ -62,6 +62,11 @@ public:
 	void ChangeCharacterInput(bool IsEnabled);
 	void ChangeCharacterInput_Implementation(bool IsEnabled);
 
+	UFUNCTION(Server, Reliable)
+	void Server_ActivateThrowBreaks();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ActivateThrowBreaks();
 
 private:
 	
@@ -98,6 +103,12 @@ private:
 	APlayerController* PlayerControllerOne;
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
 	APlayerController* PlayerControllerTwo;
+
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	float ThrowBreakCooldown;
+
+	UPROPERTY(Replicated)
+	bool bCanThrowBreak;
 
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)
