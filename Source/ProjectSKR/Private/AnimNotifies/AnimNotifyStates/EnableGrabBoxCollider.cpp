@@ -29,12 +29,9 @@ void UEnableGrabBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnim
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
 		UCharacterBoxManager* BoxManager = Character->GetBoxManager();
-		
 		if (Character->GetBoxManager() && Character->IsLocallyControlled())
 		{
 			BoxManager->SetAllGrabBoxesActive(true);
-
-			DEBUG_ERR("Activated")
 
 			for (AGrabBox* GrabBox : BoxManager->AttachedGrabBoxes)
 			{

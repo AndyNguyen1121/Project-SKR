@@ -45,6 +45,9 @@ public:
 	UGrabReactDataAsset* TestReaction;
 
 	UPROPERTY(Replicated)
+	FRotator NewRotation;
+
+	UPROPERTY(Replicated)
 	bool bIsGrabbed;
 
 	// Victim

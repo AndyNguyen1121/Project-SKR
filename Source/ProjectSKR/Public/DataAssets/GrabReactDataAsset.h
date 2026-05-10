@@ -18,4 +18,7 @@ class PROJECTSKR_API UGrabReactDataAsset : public UCombatStateDataAsset
 public:
 	UPROPERTY(EditAnywhere)
 	FVector GrabBoneOffset;
+
+	UPROPERTY(EditAnywhere)
+	FRotator RotationOffset;
 };

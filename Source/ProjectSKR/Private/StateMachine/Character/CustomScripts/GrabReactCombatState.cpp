@@ -9,7 +9,7 @@ void UGrabReactCombatState::EnterState()
 {
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
-		FightingCharacter->PlayActionAnimation(StateInformation->AnimMontage);
+		FightingCharacter->PlayActionAnimation(StateInformation->AnimMontage, true, false);
 	}
 }
 

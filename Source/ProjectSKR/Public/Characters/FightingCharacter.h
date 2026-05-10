@@ -110,6 +110,9 @@ public:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_AddActorWorldOffset(FVector Offset);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_AddActorWorldRotation(FRotator Rotation);
 	
 	UFUNCTION(Server, Reliable)
 	void Server_SetMovementMode(EMovementMode MovementMode);

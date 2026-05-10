@@ -44,6 +44,8 @@ AFightingCharacter::AFightingCharacter()
 	PushBox->SetupAttachment(GetRootComponent());
 
 	bIsPushBoxActive = true;
+
+	SetReplicateMovement(true);
 	
 }
 
@@ -146,6 +148,11 @@ void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
 	}
 }
 
+
+void AFightingCharacter::Multicast_AddActorWorldRotation_Implementation(FRotator Rotation)
+{
+	AddActorWorldRotation(Rotation);
+}
 
 void AFightingCharacter::PossessedBy(AController* NewController)
 {

@@ -51,6 +51,7 @@ void UCharacterActionManager::TickComponent(float DeltaTime, ELevelTick TickType
 			FinalizedLocation += GrabbedByCharacter->GetActorUpVector() * Offset.Z;
 			FinalizedLocation += BoneTransform.GetLocation();
 			FightingCharacterOwner->SetActorLocation(FinalizedLocation);
+			FightingCharacterOwner->SetActorRotation(NewRotation);
 		}
 	}
 
@@ -63,6 +64,7 @@ void UCharacterActionManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterActionManager, bIsGrabbed)
 	DOREPLIFETIME(UCharacterActionManager, GrabbedByCharacter)
 	DOREPLIFETIME(UCharacterActionManager, TestReaction)
+	DOREPLIFETIME(UCharacterActionManager, NewRotation)
 }
 
 void UCharacterActionManager::Server_AttemptToGrab_Implementation(AFightingCharacter* Enemy)
@@ -94,9 +96,10 @@ void UCharacterActionManager::Server_InitiateGrab_Implementation()
 	FightingCharacterOwner->SetCameraTrackingActive(false);
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->bIsPushBoxActive = false;
-
+	
 	// Attacker
 	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(FightingCharacterOwner->GetStateMachineManager()->GrabAttackDataAsset);
+	FightingCharacterOwner->GetCombatManager()->bCanRotate = false;
 }
 
 void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacter* Grabber)
@@ -105,14 +108,18 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 		return;
 
 	DEBUG_ERR("Get grabbed")
+	FightingCharacterOwner->GetCombatManager()->bCanRotate = false;
 	FightingCharacterOwner->SetCameraTrackingActive(false);
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->bIsPushBoxActive = false;
 	bIsGrabbed = true;
 	GrabbedByCharacter = Grabber;
-
+	
 	// Defender
 	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(TestReaction);
+	FightingCharacterOwner->RotateTowardsEnemy();
+	NewRotation = FightingCharacterOwner->GetActorRotation() + TestReaction->RotationOffset;
+	//FightingCharacterOwner->Multicast_AddActorWorldRotation(TestReaction->RotationOffset);
 }
 	
 
