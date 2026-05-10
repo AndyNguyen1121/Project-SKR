@@ -211,7 +211,7 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	// if stunned in air, knockdown
 	if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
 		StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL ||
-		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.05f))
+		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.15f))
 	{
 		StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
 	}
