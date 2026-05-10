@@ -53,7 +53,7 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 	{
 		DEBUG_ERR("Grab")
 		FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
-		
+		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
 		return;
 	}
 	

@@ -40,6 +40,11 @@ public:
 
 	void ActivateThrowBreak();
 
+	UFUNCTION()
+	void OnRep_IsGrabbed(bool Grabbed);
+
+	UFUNCTION(Server, Reliable)
+	void Server_TryActivateThrowBreak();
 
 public:
 	UPROPERTY(Replicated, EditAnywhere)
@@ -48,7 +53,7 @@ public:
 	UPROPERTY(Replicated)
 	FRotator NewRotation;
 
-	UPROPERTY(Replicated)
+	UPROPERTY(ReplicatedUsing=OnRep_IsGrabbed)
 	bool bIsGrabbed;
 
 	// Victim

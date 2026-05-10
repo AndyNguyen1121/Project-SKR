@@ -60,9 +60,12 @@ void UCharacterActionManager::TickComponent(float DeltaTime, ELevelTick TickType
 		{
 			if (FightingCharacterOwner->GetInputManager()->CheckIfInputExists(EInputType::EIT_Grab, 5))
 			{
-				FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
+				Server_TryActivateThrowBreak();
 			}
+		}
 
+		if (FightingCharacterOwner->HasAuthority() && FramesSinceGrabbed < 10)
+		{
 			FramesSinceGrabbed++;
 		}
 	}
@@ -85,6 +88,19 @@ void UCharacterActionManager::ActivateThrowBreak()
 	Server_ReleaseFromGrab();
 	FVector ThrowBreakDistance = -FightingCharacterOwner->GetDirectionToEnemy() * 3000;
 	FightingCharacterOwner->GetCombatManager()->ActivateAttackMovement(ThrowBreakDistance, true);
+}
+
+void UCharacterActionManager::OnRep_IsGrabbed(bool Grabbed)
+{
+	if (bIsGrabbed)
+	{
+		FightingCharacterOwner->GetStateMachineManager()->SwitchState(TestReaction);
+	}
+}
+
+void UCharacterActionManager::Server_TryActivateThrowBreak_Implementation()
+{
+	FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
 }
 
 void UCharacterActionManager::Server_AttemptToGrab_Implementation(AFightingCharacter* Enemy)
@@ -120,6 +136,7 @@ void UCharacterActionManager::Server_InitiateGrab_Implementation()
 	// Attacker
 	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(FightingCharacterOwner->GetStateMachineManager()->GrabAttackDataAsset);
 	FightingCharacterOwner->GetCombatManager()->bCanRotate = false;
+	OnRep_IsGrabbed(false);
 }
 
 void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacter* Grabber)
@@ -135,11 +152,9 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 	bIsGrabbed = true;
 	GrabbedByCharacter = Grabber;
 	FramesSinceGrabbed = 0;
-	
-	// Defender
-	FightingCharacterOwner->GetStateMachineManager()->Client_SwitchState(TestReaction);
 	FightingCharacterOwner->RotateTowardsEnemy();
 	NewRotation = FightingCharacterOwner->GetActorRotation() + TestReaction->RotationOffset;
+	OnRep_IsGrabbed(false);
 	//FightingCharacterOwner->Multicast_AddActorWorldRotation(TestReaction->RotationOffset);
 }
 	

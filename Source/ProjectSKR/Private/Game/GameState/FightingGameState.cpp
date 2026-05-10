@@ -123,14 +123,14 @@ void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
 {
 	if (IsValid(Player1))
 	{
-		Player1->StopAnimMontage();
+		Player1->CancelAnimMontage();
 		Player1->GetActionManager()->Server_ReleaseFromGrab();
 		Player1->GetActionManager()->ActivateThrowBreak();
 	}
     
 	if (IsValid(Player2))
 	{
-		Player2->StopAnimMontage();
+		Player2->CancelAnimMontage();
 		Player2->GetActionManager()->Server_ReleaseFromGrab();
 		Player2->GetActionManager()->ActivateThrowBreak();
 	}
