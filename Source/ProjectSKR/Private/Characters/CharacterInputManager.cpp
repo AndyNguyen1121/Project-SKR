@@ -263,7 +263,8 @@ int UCharacterInputManager::FindLastInput(EInputType InputType)
 
 void UCharacterInputManager::TriggerPause(const FInputActionValue& Value)
 {
-	FightingCharacterOwner->CachedGameState->UpdateGameState(FightingCharacterOwner->PauseMenuWidget->IsVisible() ? EGameState::Playing : EGameState::Paused);
+	if(FightingCharacterOwner->CachedGameState->GetGameType() != EGameType::Online)
+		FightingCharacterOwner->CachedGameState->UpdateGameState(FightingCharacterOwner->PauseMenuWidget->IsVisible() ? EGameState::Playing : EGameState::Paused);
 }
 
 /*void UCharacterInputManager::PauseHoldFill(const FInputActionInstance& Value)

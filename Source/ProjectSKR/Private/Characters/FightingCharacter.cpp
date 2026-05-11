@@ -97,7 +97,9 @@ void AFightingCharacter::BeginPlay()
 	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
 	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
 
+	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic(this, &AFightingCharacter::OnGamestateChanged);
 	OnCharacterLanded.AddDynamic(this, &AFightingCharacter::CancelAirAttackAnimation);
+
 }
 
 

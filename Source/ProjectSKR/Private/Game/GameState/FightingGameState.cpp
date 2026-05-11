@@ -39,22 +39,17 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	{
 	case EGameState::Playing:
 		IsRunning = true;
-		ChangeCharacterInput(true);
 		break;
 	case EGameState::Menu:
-		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::PreRound:
-		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::WaitingForConnection:
-		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Paused:
-		ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Super:
@@ -115,9 +110,13 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 		HandlePlayerJoined();
 }
 
+void AFightingGameState::SetGameType(EGameType gametype)
+{
+	GameType = gametype;
+}
+
 void AFightingGameState::OnRep_PlayerJoined()
 {
-	OnPlayerJoin.Broadcast();
 	HandlePlayerJoined();
 }
 
@@ -192,20 +191,7 @@ void AFightingGameState::BeginPlay()
 {
 	Super::BeginPlay();
 
-	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-}
-
-void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)
-{
-	/*
-	if (IsValid(Player1)) {
-		Player1->CustomTimeDilation = IsEnabled ? 1 : 0;
-		Player1->GetInputManager()->SetActive(IsEnabled);
-	}
-	if (IsValid(Player2)) {
-		Player2->CustomTimeDilation = IsEnabled ? 1 : 0;
-		Player2->GetInputManager()->SetActive(IsEnabled);
-	}*/
+	//instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 }
 
 
