@@ -11,6 +11,8 @@
 #include "UI/CharacterSelectDisplay.h"
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "UI/CharacterSelectConfirm.h"
+
 
 
 void UCharacterSelectUI::NativeConstruct() {
@@ -19,6 +21,8 @@ void UCharacterSelectUI::NativeConstruct() {
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
+	ConfirmWidget = CreateWidget<UCharacterSelectConfirm>(GetWorld(), ConfirmWidgetClass);
+	BothCharacterLockedIn = false;
 	
 
 	for (UWidget* child : CharacterGrid->GetAllChildren()) {
@@ -97,6 +101,11 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 {
 	UPlayerCharacterHover* hover = Players[PlayerIndex];
 	if (hover == nullptr) { return false; }
+	if(BothCharacterLockedIn) { 
+		SelectedCharater = hover->GetSelectedCharacter(); 
+		ConfirmWidget->FinishedCharacterSelect();
+		return true;
+	}
 	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
 	if (CharacterButtonList.Contains(hover->GetPosition())) {
 		if (URandomSelectButton* rand = Cast<URandomSelectButton>(CharacterButtonList[hover->GetPosition()])) {
@@ -154,6 +163,17 @@ void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 
 void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 {
+	if (BothCharacterLockedIn) {
+		if (IsLockedIn) {
+			BothCharacterLockedIn = false;
+			ConfirmWidget->RemoveFromParent();
+		}
+		else {
+			ConfirmWidget->FinishedCharacterSelect();
+			return;
+		}
+	}
+
 	if (PlayerIndex == 0) {
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Player 1 Lock In"))); 
 		Character1Display->SetLockedInStatus(IsLockedIn);
@@ -165,6 +185,8 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 
 	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
 		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+		BothCharacterLockedIn = true;
+		ConfirmWidget->AddToViewport();
 		FinishCharacterSelect();
 	}
 }
