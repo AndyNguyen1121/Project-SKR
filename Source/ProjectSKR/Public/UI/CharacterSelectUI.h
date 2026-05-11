@@ -43,6 +43,10 @@ protected:
 	UFUNCTION(BlueprintImplementableEvent)
 	void FinishCharacterSelect();
 
+public:
+	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
+	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
+
 protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
@@ -86,5 +90,14 @@ protected:
 	EGameType SelectType;
 
 	class UFightingGameInstance* GameInstance;
+
+	UPROPERTY(BlueprintGetter = GetAreBothLockedIn)
+	bool BothCharacterLockedIn = false;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UCharacterSelectConfirm> ConfirmWidgetClass;
+
+	UPROPERTY(BlueprintReadOnly)
+	class UCharacterSelectConfirm* ConfirmWidget;
 
 };
