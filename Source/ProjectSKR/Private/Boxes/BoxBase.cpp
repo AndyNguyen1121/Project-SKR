@@ -29,6 +29,9 @@ void ABoxBase::BeginPlay()
 	Super::BeginPlay();
 	SetReplicateMovement(true);
 	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Wakeup();
+	DisableActor();
+	
 }
 
 void ABoxBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -50,8 +53,6 @@ void ABoxBase::Tick(float DeltaTime)
 	{
 		BoxCollider->SetWorldRotation(FightingCharacterOwner->GetActorForwardVector().Rotation());
 	}
-
-	
 }
 
 
@@ -169,6 +170,16 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 	}
 
 	
+}
+
+void ABoxBase::Wakeup()
+{
+	SetReplicateMovement(true);
+	SetNetDormancy(DORM_Awake);
+	ForceNetUpdate();
+	SetActorHiddenInGame(false);
+	SetActorTickEnabled(true);
+	SetActorEnableCollision(true);
 }
 
 

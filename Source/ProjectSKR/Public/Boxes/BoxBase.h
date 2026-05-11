@@ -62,6 +62,8 @@ protected:
 	
 	virtual void DrawDebugBoxes(FColor Color);
 
+	void Wakeup();
+
 protected:
 	UPROPERTY(Replicated)
 	FColor DebugColor;

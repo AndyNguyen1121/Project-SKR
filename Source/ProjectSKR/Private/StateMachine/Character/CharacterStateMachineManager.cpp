@@ -34,17 +34,16 @@ void UCharacterStateMachineManager::BeginPlay()
 	RetrieveStates(DefaultDataAsset, CombatStateList);
 	InitializeStates();
 	
-	if (DefaultDataAsset)
-	{
-		CurrentState = CombatStateMap[DefaultDataAsset];
-		CurrentState->EnterState();
-	}
-	else
+	if (!DefaultDataAsset)
 	{
 		DEBUG_ERR(TEXT("Default state is not set."));
 	}
-
-	AddTickPrerequisiteActor(FightingCharacter);
+	
+	GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
+	   {
+			SwitchState(DefaultDataAsset);
+		   AddTickPrerequisiteComponent(FightingCharacter->GetBoxManager());
+	   });
 }
 
 bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset)
@@ -193,7 +192,11 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 	}
 	FightingCharacter->ResetAttackMovementValues();
 	FightingCharacter->GetCombatManager()->bHitOpponent = false;
-	CurrentState->ExitState();
+
+	if (CurrentState)
+	{
+		CurrentState->ExitState();
+	}
 	CurrentState = CombatStateMap[NextState];
 
 	// must set transition states before enter state. some scripts change to DDA on enter
@@ -209,7 +212,8 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 		{
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
 		}
-	}
+
+CONSOLE_ERR(FString::Printf(TEXT("Boxes set for %s"), *FightingCharacter->GetName()))	}
 	
 	return true;
 }

@@ -98,6 +98,8 @@ void AFightingCharacter::BeginPlay()
 	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
 
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic(this, &AFightingCharacter::OnGamestateChanged);
+	OnCharacterLanded.AddDynamic(this, &AFightingCharacter::CancelAirAttackAnimation);
+
 }
 
 
@@ -293,6 +295,14 @@ void AFightingCharacter::CancelAnimMontage()
 		Server_CancelAnimMontage();
 	}
 	else
+	{
+		Multicast_CancelAnimMontage();
+	}
+}
+
+void AFightingCharacter::CancelAirAttackAnimation()
+{
+	if (HasAuthority() && BoxManager->AttachedHitBoxes.Num() > 0)
 	{
 		Multicast_CancelAnimMontage();
 	}
@@ -501,7 +511,7 @@ void AFightingCharacter::ResetAttackMovementValues()
 	CombatManager->bStopAttackMoveOnHit = false;
 	CombatManager->Server_SetAttackMoveCancelled(false);;
 	CombatManager->Server_SetAttackMoveIsActive(false);
-	CombatManager->CurrentAttackMoveVelocity = FVector::ZeroVector;
+	CombatManager->Server_SetCurrentAttackMoveVelocity(FVector::ZeroVector);
 }
 
 FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)

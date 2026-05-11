@@ -58,7 +58,7 @@ public:
 	
 	void ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
-	void ProcessStun(const FAttackAttributes& AttackAttributes);
+	void ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
 	void ProcessDamage(const FAttackAttributes& AttackAttributes);
 
 	void RegisterSuccessfulHit();
@@ -93,6 +93,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetAttackMoveCancelled(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetCurrentAttackMoveVelocity(FVector Velocity);
 	
 public:
 	// Flags
@@ -124,7 +127,8 @@ public:
 	bool bStopAttackMoveOnHit;
 	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveCancelled;
-	
+
+	UPROPERTY(Replicated)
 	FVector CurrentAttackMoveVelocity;
 
 	FOnUpdateComboMeter OnUpdateComboMeter;

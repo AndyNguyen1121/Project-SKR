@@ -14,7 +14,7 @@ void UCharacterCombatStateTemplate::EnterState()
 {
 	FightingCharacter->GetCombatManager()->Server_SetAttackMoveCancelled(false);
 	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
-	FightingCharacter->GetCombatManager()->CurrentAttackMoveVelocity = FVector::ZeroVector;
+	FightingCharacter->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(FVector::ZeroVector);
 	
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
@@ -29,7 +29,7 @@ void UCharacterCombatStateTemplate::EnterState()
 
 void UCharacterCombatStateTemplate::UpdateState()
 {
-	if (!FightingCharacter->IsLocallyControlled())
+	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled())
 		return;
 	
 	if (CombatStateMachine)

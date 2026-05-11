@@ -148,7 +148,7 @@ protected:
 
 protected:
 	// Input Buffer
-	UPROPERTY(VisibleAnywhere, Replicated)
+	UPROPERTY(VisibleAnywhere)
 	TArray<FBufferedInput> InputBuffer;
 
 	UPROPERTY()

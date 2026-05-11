@@ -369,7 +369,6 @@ void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty
 	DOREPLIFETIME(UCharacterInputManager, LocalMovementDirection)
 	DOREPLIFETIME(UCharacterInputManager, MoveAmount)
 	DOREPLIFETIME(UCharacterInputManager, ClampedMovementDirection)
-	DOREPLIFETIME(UCharacterInputManager, InputBuffer)
 }
 
 void UCharacterInputManager::CleanupExpiredInputs(int MaxFrames)
@@ -506,7 +505,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 		// SUCCESS: consume inputs if check is successful
 		if (CopyOfInputsToSearch.Num() == 0)
 		{
-			ConsumeInput(CopyOfInputsToSearch);
+			ConsumeInput(InputsToSearch);
 			return true;
 		}
 	}

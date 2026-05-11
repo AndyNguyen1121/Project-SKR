@@ -83,10 +83,14 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_CancelAnimMontage();
 
+	UFUNCTION()
 	void CancelAnimMontage();
 
 	UFUNCTION(Server, Reliable)
 	void Server_CancelAnimMontage();
+
+	UFUNCTION()
+	void CancelAirAttackAnimation();
 	
 	UFUNCTION(Server, Reliable)
 	void Server_HandleJumpInput(int Direction);
