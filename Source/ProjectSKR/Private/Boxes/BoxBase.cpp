@@ -84,7 +84,7 @@ void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 		Server_SetBoxSize(BoxInfo.BoxSize);
 
 	FAttachmentTransformRules Rules(EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoxAttachmentBone);
+	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
 
 	FVector AdjustedOffset(FVector::Zero());
 	FVector LocalOffset = BoxInfo.LocalOffset;

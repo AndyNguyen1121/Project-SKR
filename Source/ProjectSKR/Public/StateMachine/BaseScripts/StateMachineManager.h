@@ -6,7 +6,6 @@
 #include "Components/ActorComponent.h"
 #include "StateMachineManager.generated.h"
 
-class UGrabReactDataAsset;
 class UFightingCharacterDataAsset;
 class UCombatDefaultDataAsset;
 class UCombatStateDataAsset;
@@ -27,9 +26,6 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Combat States")
 	UCombatDefaultDataAsset* DefaultDataAsset;
-
-	UPROPERTY(VisibleAnywhere)
-	UCombatStateDataAsset* GrabAttackDataAsset;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UCombatBaseState* CurrentState;

@@ -122,10 +122,7 @@ struct FBoxInfo
 	FVector LocalOffset;
 	
 	UPROPERTY(EditAnywhere, meta=(GetOptions="GetBoneNames", ShowOnlyInnerProperties))
-	FName BoxAttachmentBone;
-
-	UPROPERTY(EditAnywhere, meta=(GetOptions="GetBoneNames", ShowOnlyInnerProperties, EditCondition = "BoxType == EBoxType::EBT_Grab", EditConditionHides ))
-	FName VictimAttachmentBone;
+	FName BoneName;
 };
 
 USTRUCT()

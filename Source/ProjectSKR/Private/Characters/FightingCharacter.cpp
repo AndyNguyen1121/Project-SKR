@@ -5,7 +5,6 @@
 #include "EnhancedInputSubsystems.h"
 #include "Blueprint/UserWidget.h"
 #include "Camera/FightingGameCamera.h"
-#include "Characters/CharacterActionManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
@@ -27,6 +26,7 @@
 
 
 
+UPROPERTY(BlueprintReadOnly)
 // Sets default values
 AFightingCharacter::AFightingCharacter()
 {
@@ -35,17 +35,13 @@ AFightingCharacter::AFightingCharacter()
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
-	ActionManager = CreateDefaultSubobject<UCharacterActionManager>(FName("ActionManager"));
 	SetCanBeDamaged(true);
 
 	
 	PushBox = CreateDefaultSubobject<UBoxComponent>(FName("PushBox"));
 	PushBox->SetCollisionProfileName(FName("PushBox"));
 	PushBox->SetupAttachment(GetRootComponent());
-
-	bIsPushBoxActive = true;
-
-	SetReplicateMovement(true);
+	PushBox->SetIsReplicated(true);
 	
 }
 
@@ -77,13 +73,6 @@ void AFightingCharacter::BeginPlay()
 		{
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
-
-		// Initialize Camera
-		if (GetWorld()->GetNetMode() == NM_Client || GetWorld()->GetNetMode() == NM_ListenServer)
-		{
-			CachedCamera = Cast<AFightingGameCamera>(GetWorld()->SpawnActor(Camera));
-			PlayerController->SetViewTarget(CachedCamera);
-		}
 	}
 
 	// Spawn boxes
@@ -91,7 +80,11 @@ void AFightingCharacter::BeginPlay()
 	{
 		BoxManager->Server_CreateBoxPools();
 	}
-	
+
+	// Initialize Camera
+	if (GetWorld()->GetNetMode() == NM_ListenServer || GetWorld()->GetNetMode() == NM_Client)
+		CachedCamera = GetWorld()->SpawnActor(Camera);
+
 	if (IsLocallyControlled() && PlayerUI && (GetWorld()->GetNetMode() == NM_ListenServer || GetWorld()->GetNetMode() == NM_Client))
 	{
 		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
@@ -117,7 +110,7 @@ void AFightingCharacter::Tick(float DeltaTime)
 
 	if (!IsValid(CachedCamera))
 	{
-		CachedCamera = Cast<AFightingGameCamera>(UGameplayStatics::GetActorOfClass(GetWorld(), AFightingGameCamera::StaticClass()));
+		CachedCamera = UGameplayStatics::GetActorOfClass(GetWorld(), AFightingGameCamera::StaticClass());
 	}
 
 	// Change physics profile when grounded/not grounded
@@ -151,11 +144,6 @@ void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
 }
 
 
-void AFightingCharacter::Multicast_AddActorWorldRotation_Implementation(FRotator Rotation)
-{
-	AddActorWorldRotation(Rotation);
-}
-
 void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
@@ -169,7 +157,6 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
 		{
 			GameState->JoinPlayer(PlayerController);
-			PlayerController->ClientSetViewTarget(CachedCamera);
 		}
 	}
 
@@ -204,19 +191,7 @@ bool AFightingCharacter::IsGrounded()
 
 void AFightingCharacter::RotateTowardsEnemy()
 {
-	if (HasAuthority())
-	{
-		SetActorRotation(GetDirectionToEnemy().Rotation());
-	}
-	else
-	{
-		Server_RotateTowardsEnemy();
-	}
-}
-
-void AFightingCharacter::Server_RotateTowardsEnemy_Implementation()
-{
-	RotateTowardsEnemy();
+	SetActorRotation(GetDirectionToEnemy().Rotation());
 }
 
 void AFightingCharacter::Server_LaunchCharacter_Implementation(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ)
@@ -369,7 +344,6 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, GravityEffectStartTime)
 	DOREPLIFETIME(AFightingCharacter, GravityEffectDuration)
 	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
-	DOREPLIFETIME(AFightingCharacter, bIsPushBoxActive)
 }
 
 bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
@@ -409,7 +383,7 @@ float AFightingCharacter::GetDistanceToEnemy()
 
 void AFightingCharacter::HandlePushBoxCollision()
 {
-	if (bIsOverlapping && Enemy && HasAuthority() && bIsPushBoxActive)
+	if (bIsOverlapping && Enemy && HasAuthority())
 	{
 		AFightingCharacter* EnemyCharacter = Enemy;
 		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
@@ -430,7 +404,6 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
 		float InterpSpeed = 100.f;
 		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
-		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
 
 		if (AnyPlayersAreAttackMoving)
 		{
@@ -442,13 +415,9 @@ void AFightingCharacter::HandlePushBoxCollision()
 		{
 			InterpSpeed = 100.f;
 		}
-		else if (BothPlayersInAir && BothMovingSameVerticalDirection && AnyPlayersLaunched)
-		{
-			InterpSpeed = 400.f;
-		}
 		else if (BothPlayersInAir && BothMovingSameVerticalDirection)
 		{
-			InterpSpeed = 5000.f;
+			InterpSpeed = 400.f;
 		}
 		else if (BothPlayersInAir && !BothMovingSameVerticalDirection)
 		{
@@ -590,11 +559,6 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 
 }
 
-void AFightingCharacter::Server_ActivatePushBoxCollisions_Implementation(bool Active)
-{
-	bIsPushBoxActive = Active;
-}
-
 void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
 {
 	if (StopCurrentVelocity)
@@ -613,27 +577,6 @@ void AFightingCharacter::Server_ChangeGravity_Implementation(float GravityScale,
 	{
 		GetCharacterMovement()->Velocity = FVector::ZeroVector;
 	}
-}
-
-void AFightingCharacter::SetCameraTrackingActive(bool Active)
-{
-	if (!CachedCamera)
-		return;
-
-	if (IsLocallyControlled())
-	{
-		CachedCamera->bActive = Active;
-	}
-	else if (HasAuthority())
-	{
-		Client_SetCameraTrackingActive(Active);
-	}
-	
-}
-
-void AFightingCharacter::Client_SetCameraTrackingActive_Implementation(bool Active)
-{
-	SetCameraTrackingActive(Active);
 }
 
 void AFightingCharacter::HandleMovement()

@@ -24,9 +24,6 @@ public:
 	float MoveZ;
 
 	UPROPERTY(EditAnywhere)
-	bool bYRelativeToCamera;
-
-	UPROPERTY(EditAnywhere)
 	bool bStopOnHit;
 
 	UPROPERTY(EditAnywhere)
