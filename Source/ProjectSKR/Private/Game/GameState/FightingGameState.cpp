@@ -272,6 +272,7 @@ void AFightingGameState::Server_ActivateThrowBreaks_Implementation()
 
 
 
+
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)
 {
 	if (!Cast<AFightingCharacter>(Player))

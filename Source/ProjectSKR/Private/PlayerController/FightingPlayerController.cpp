@@ -32,6 +32,12 @@ void AFightingPlayerController::OnDestroySessionComplete(FName SessionName, bool
 	}
 }
 
+/*void AFightingPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AFightingPlayerController, ChosenCharacter);
+}*/
+
 void AFightingPlayerController::Client_LeaveSession_Implementation()
 {
 	IOnlineSubsystem* OSS = IOnlineSubsystem::Get();

@@ -21,4 +21,7 @@ class PROJECTSKR_API AFightingPlayerController : public APlayerController
 	FDelegateHandle DestroySessionDelegateHandle;
 
 	void OnDestroySessionComplete(FName SessionName, bool bWasSuccessful);
+
+//public:
+	//void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 };
