@@ -187,12 +187,31 @@ void AFightingGameState::Tick(float DeltaTime)
 	}
 }
 
+void AFightingGameState::BeginDestroy()
+{
+	if (IsValid(instance)) {
+		instance->SavedGameType = GameType;
+		instance->SavedGameState = CurrentGameState;
+	}
+	
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Being Destroyed")));
+
+	Super::BeginDestroy();
+}
+
 void AFightingGameState::BeginPlay()
 {
 	Super::BeginPlay();
 
-	//instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+
+	//OnDestroyed.AddDynamic(this, &AFightingGameState::WhenDestroyed);
+	GameType = instance->SavedGameType;
+	CurrentGameState = instance->SavedGameState;
+
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
 }
+
 
 
 AFightingCharacter* AFightingGameState::GetEnemyPlayer(const APawn* Player)

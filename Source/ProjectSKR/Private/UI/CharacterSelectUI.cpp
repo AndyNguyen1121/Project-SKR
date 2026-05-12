@@ -12,6 +12,8 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/CharacterSelectConfirm.h"
+#include "PlayerController/FightingPlayerController.h"
+
 
 
 
@@ -105,6 +107,7 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 	if(BothCharacterLockedIn) { 
 		SelectedCharater = hover->GetSelectedCharacter(); 
 		ConfirmWidget->FinishedCharacterSelect();
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("P1 Chose: %s"), *Controllers[0]->ChosenCharacter->GetFName().ToString()));
 		return true;
 	}
 	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }

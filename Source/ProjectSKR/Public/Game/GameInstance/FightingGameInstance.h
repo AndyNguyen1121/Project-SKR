@@ -8,9 +8,8 @@
 #include "FightingGameInstance.generated.h"
 
 class AFightingCharacter;
-/**
- * 
- */
+enum class EGameState : uint8;
+enum class EGameType : uint8;
 
 UCLASS()
 class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
@@ -49,5 +48,7 @@ protected:
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<class AFightingCharacter> Player2Character;
 
-	
+public:
+	EGameState SavedGameState;
+	EGameType SavedGameType;
 };

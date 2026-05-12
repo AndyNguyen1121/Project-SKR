@@ -79,8 +79,7 @@ private:
 
 	void Tick(float DeltaTime) override;
 
-	
-	//class UFightingGameInstance* instance;
+	void BeginDestroy() override;
 
 private:
 
@@ -116,4 +115,6 @@ protected:
 
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
 	AFightingCharacter* Player2;
+
+	class UFightingGameInstance* instance;
 };

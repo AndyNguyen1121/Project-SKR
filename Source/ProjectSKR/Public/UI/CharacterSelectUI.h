@@ -100,4 +100,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	class UCharacterSelectConfirm* ConfirmWidget;
 
+	//UPROPERTY(BlueprintReadWrite)
+	//TArray<class AFightingPlayerController*> Controllers;
+	
 };

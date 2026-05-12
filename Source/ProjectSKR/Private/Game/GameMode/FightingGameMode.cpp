@@ -2,7 +2,7 @@
 
 
 #include "Game/GameMode/FightingGameMode.h"
-
+#include "PlayerController/FightingPlayerController.h"
 #include "OnlineSubsystem.h"
 #include "Characters/FightingCharacter.h"
 #include "Game/GameState/FightingGameState.h"
@@ -28,6 +28,11 @@ void AFightingGameMode::PostLogin(APlayerController* NewPlayer)
 
 	if (instance == nullptr) {
 		instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	}
+	if (PlayerStarts.IsEmpty()) {
+		UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
+		//SpawnPlayer(Player);
+		//return;
 	}
 	
 	SpawnPlayer(NewPlayer);
@@ -83,16 +88,37 @@ AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
-	if (PlayerStarts.IsEmpty()) {
+	/*if (PlayerStarts.IsEmpty()) {
 		UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
-		SpawnPlayer(Player);
-		return;
-	}
+		//SpawnPlayer(Player);
+		//return;
+	}*/
 
 	if (!PlayerStarts.IsValidIndex(PlayersJoined)) {
 		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Index of join")));
 		return; 
 	}
+
+	//Player->GetLocalPlayer();
+	//AFightingPlayerController* con = Cast<AFightingPlayerController>(Player); //TSubclassOf<class AFightingCharacter>()
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("P1 Chose: %s"), *con->ChosenCharacter->GetFName().ToString()));
+	/*if (con->ChosenCharacter.Get() != nullptr) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("%i Valid Subclass"), PlayersJoined));
+	}
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("%i NOT Valid Subclass"), PlayersJoined));
+	}*/
+
+	/*
+	if (instance->GetPlayerPawn(PlayersJoined) == TSubclassOf<class AFightingCharacter>()) {
+		if (AFightingPlayerController* con = Cast<AFightingPlayerController>(Player)) {
+			instance->Server_SetPlayerCharacterByIndex(PlayersJoined, con->ChosenCharacter);
+		}
+		else {
+			return;
+		}
+	}*/
+
 	FActorSpawnParameters params;
 	
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
