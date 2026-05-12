@@ -58,6 +58,12 @@ public:
 	UPROPERTY(EditAnywhere)
 	TMap<EReactionState, UCombatStateDataAsset*> ReactionStates;
 
+	UPROPERTY(EditAnywhere)
+	TArray<UCombatStateDataAsset*> GrabReactionStates;
+
+	UPROPERTY(EditAnywhere)
+	UCombatStateDataAsset* GrabAttack;
+
 	void SyncReactions();
 	
 	virtual void PostLoad() override;
