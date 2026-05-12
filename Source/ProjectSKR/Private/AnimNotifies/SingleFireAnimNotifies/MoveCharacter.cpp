@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/AnimNotifies/MoveCharacter.h"
 
+#include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -46,10 +47,19 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 			{
 				ForwardDir = -Character->GetDirectionToEnemy();
 			}
+
+			FVector YMovementDir = (Character->GetActorRightVector()) * MoveY;
+			if (bYRelativeToCamera)
+			{
+				YMovementDir = Character->CachedCamera->GetActorForwardVector();
+				YMovementDir.Z = 0;
+				YMovementDir.Normalize();
+				YMovementDir *= MoveY;
+			}
 			
 			FVector DesiredDistance =
-				ForwardDir * MoveX  +
-				Character->GetActorRightVector() * MoveY +
+				(ForwardDir * MoveX)  +
+				YMovementDir +
 				FVector::UpVector * MoveZ;
 
 			//Character->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(DesiredDistance);

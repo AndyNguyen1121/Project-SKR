@@ -67,5 +67,6 @@ private:
 	
 	bool bCameraViewSet;
 
+	void SetPositionImmediately();
 
 };
