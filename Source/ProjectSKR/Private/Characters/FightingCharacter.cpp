@@ -243,6 +243,7 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 
 	if (IsLocallyControlled())
 	{
+		ActionManager->Server_ReleaseFromGrab();
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
 		ResetAttackMovementValues();
@@ -434,7 +435,10 @@ void AFightingCharacter::HandlePushBoxCollision()
 		{
 			InterpSpeed = 5000.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+			{
+				DEBUG_ERR("what")
 				CombatManager->StopAttackMovement();
+			}
 		}
 		else if (BothPlayersGrounded)
 		{
