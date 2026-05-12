@@ -8,7 +8,6 @@
 #include "CharacterCombatManager.generated.h"
 
 
-enum class EReactionState : uint8;
 struct FHitBoxInfo;
 struct FAttackAttributes;
 enum class ESpecialAttributes : uint8;
@@ -58,23 +57,9 @@ public:
 	void Server_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 	
 	void ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
-	void ProcessKnockBack(float Distance);
-	
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
-	void ProcessKnockup(float Distance);
-	
 	void ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
-	void ProcessStun(int32 StunFrames);
-
-	
 	void ProcessDamage(const FAttackAttributes& AttackAttributes);
-	void ProcessDamage(float Damage);
-
-	UFUNCTION(Server, Reliable)
-	void Server_DealDamageRawToEnemy(float Damage, EReactionState HitReaction, float KnockupDistance, float KnockbackDistance, int32 StunFrames);
-
-	UFUNCTION(Server, Reliable)
-	void Server_DealDamageRaw(float Damage, EReactionState HitReaction, float KnockupDistance, float KnockbackDistance, int32 StunFrames);
 
 	void RegisterSuccessfulHit();
 
@@ -140,7 +125,7 @@ public:
 	bool bAttackMoveIsActive;
 	UPROPERTY(VisibleAnywhere)
 	bool bStopAttackMoveOnHit;
-	UPROPERTY(Replicated, VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere)
 	bool bAttackMoveCancelled;
 
 	UPROPERTY(Replicated)
@@ -153,10 +138,6 @@ public:
 	// Hitstop
 	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
 	int32 HitstopDuration;
-
-	// Stun
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	int32 StunDuration;
 
 private:
 	void FixedUpdate();
@@ -181,6 +162,10 @@ private:
 
 private:
 	AFightingCharacter* FightingCharacterOwner;
+	
+	// Stun
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	int32 StunDuration;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 MaxStunFrames;

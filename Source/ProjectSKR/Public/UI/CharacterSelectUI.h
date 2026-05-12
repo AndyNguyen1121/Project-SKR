@@ -5,14 +5,9 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Image.h"
+#include "Game/GameState/FightingGameState.h"
 #include "CharacterSelectUI.generated.h"
 
-UENUM(BlueprintType)
-enum class ECharacterSelectType : uint8 {
-	Local = 0,
-	Training = 1,
-	Online = 2,
-};
 
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
@@ -21,22 +16,12 @@ class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
 
 protected:
 	void NativeConstruct() override;
-	
-
-	//UFUNCTION(BlueprintCallable)
-	//void MoveHover(class UPlayerCharacterHover* hover, FVector2D MoveBy);
 
 	UFUNCTION(BlueprintCallable)
 	void MoveHoverInt(int PlayerIndex, FVector2D MoveBy);
 
-	//UFUNCTION(BlueprintCallable)
-	//bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
-
 	UFUNCTION(BlueprintCallable)
 	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
-
-	//UFUNCTION(BlueprintCallable)
-	//bool DeselectCharacter(class UPlayerCharacterHover* hover);
 
 	UFUNCTION(BlueprintCallable)
 	bool DeselectCharacterInt(int PlayerIndex);
@@ -55,6 +40,13 @@ protected:
 
 	bool RandomSelect(class URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void FinishCharacterSelect();
+
+public:
+	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
+	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
+
 protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
@@ -66,8 +58,6 @@ protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UCharacterSelectDisplay* Character2Display;
-	//UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
-	//FVector2D P1Pos = {0,1};
 
 	UPROPERTY(BlueprintReadWrite)
 	TMap<FVector2D, class UCharacterSelectButton*> CharacterButtonList;
@@ -95,8 +85,19 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hover Formatting")
 	TArray<FColor> PlayerHoverColors;
-	//class UGridSlot* P1Slot;
 
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
-	ECharacterSelectType SelectType;
+	EGameType SelectType;
+
+	class UFightingGameInstance* GameInstance;
+
+	UPROPERTY(BlueprintGetter = GetAreBothLockedIn)
+	bool BothCharacterLockedIn = false;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UCharacterSelectConfirm> ConfirmWidgetClass;
+
+	UPROPERTY(BlueprintReadOnly)
+	class UCharacterSelectConfirm* ConfirmWidget;
+
 };
