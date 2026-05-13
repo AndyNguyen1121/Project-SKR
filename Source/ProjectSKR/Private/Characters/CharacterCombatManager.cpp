@@ -21,13 +21,7 @@ UCharacterCombatManager::UCharacterCombatManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetIsReplicatedByDefault(true);
-}
 
-
-// Called when the game starts
-void UCharacterCombatManager::BeginPlay()
-{
-	Super::BeginPlay();
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacterOwner = Character;
@@ -36,7 +30,13 @@ void UCharacterCombatManager::BeginPlay()
 	{
 		DEBUG_ERR("No fighting character found for CombatManager.")
 	}
-	
+}
+
+
+// Called when the game starts
+void UCharacterCombatManager::BeginPlay()
+{
+	Super::BeginPlay();
 	if (IsValid(FightingCharacterOwner))
 	{
 		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
@@ -53,8 +53,6 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, HitstopDuration)
 	DOREPLIFETIME(UCharacterCombatManager, bIsKnockedDown)
 	DOREPLIFETIME(UCharacterCombatManager, CurrentAttackMoveVelocity)
-	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveIsActive)
-	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveCancelled)
 }
 
 
@@ -211,7 +209,7 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	// if stunned in air, knockdown
 	if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
 		StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL ||
-		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.15f))
+		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.05f))
 	{
 		StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
 	}
@@ -392,12 +390,11 @@ void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bo
 		{
 			FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
 		}
-		CurrentAttackMoveVelocity = DesiredDistance;
 		FightingCharacterOwner->GetMovementComponent()->Velocity = DesiredDistance;
 	}
 	else
 	{
-		//Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+		Server_SetCurrentAttackMoveVelocity(DesiredDistance);
 		//CurrentAttackMoveVelocity = DesiredDistance;
 		Server_ActivateAttackMovement(Distance, OverrideVelocity);
 	}
@@ -437,12 +434,6 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	ActivateAttackMovement(KnockBackDir, true);
 }
 
-void UCharacterCombatManager::ProcessKnockBack(float Distance)
-{
-	FVector KnockBackDistance = FightingCharacterOwner->ClampDirToEnemy(-FightingCharacterOwner->GetActorForwardVector()) * Distance;
-	ActivateAttackMovement(KnockBackDistance, true);
-}
-
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
@@ -459,12 +450,6 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 		
 	if (FinalKnockupForce > 0)	
 		Knockup(FinalKnockupForce);
-}
-
-void UCharacterCombatManager::ProcessKnockup(float Distance)
-{
-	if (Distance > 0)	
-		Knockup(Distance);
 }
 
 void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity)
@@ -529,11 +514,6 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	FightingCharacterOwner->SetActorRotation(KnockBackDir.Rotation(), ETeleportType::None);
 }
 
-void UCharacterCombatManager::ProcessStun(int32 StunFrames)
-{
-	StunDuration = StunFrames;
-}
-
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
@@ -552,32 +532,6 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 		Multicast_UpdateComboCounter(1);
 	}
 	FightingCharacterOwner->bGravityEffectActive = false;
-}
-
-void UCharacterCombatManager::ProcessDamage(float Damage)
-{
-	FightingCharacterOwner->Server_ApplyDamage(Damage);
-
-	if (Damage > 0)
-	{
-		Multicast_UpdateComboCounter(1);
-	}
-}
-
-void UCharacterCombatManager::Server_DealDamageRawToEnemy_Implementation(float Damage, EReactionState HitReaction,
-	float KnockupDistance, float KnockbackDistance, int32 StunFrames)
-{
-	FightingCharacterOwner->GetEnemy()->GetCombatManager()->Server_DealDamageRaw(Damage, HitReaction, KnockupDistance, KnockbackDistance, StunFrames);
-}
-
-void UCharacterCombatManager::Server_DealDamageRaw_Implementation(float Damage, EReactionState HitReaction,
-                                                                  float KnockupDistance, float KnockbackDistance, int32 StunFrames)
-{
-	ProcessKnockBack(KnockbackDistance);
-	ProcessKnockup(KnockbackDistance);
-	FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(HitReaction);
-	ProcessDamage(Damage);
-	ProcessStun(StunFrames);
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()

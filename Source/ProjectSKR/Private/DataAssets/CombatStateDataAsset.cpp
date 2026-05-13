@@ -3,9 +3,6 @@
 
 #include "DataAssets/CombatStateDataAsset.h"
 
-#include "StateMachine/Character/CharacterCombatStateTemplate.h"
-
 UCombatStateDataAsset::UCombatStateDataAsset()
 {
-	StateClass = UCharacterCombatStateTemplate::StaticClass();
 }

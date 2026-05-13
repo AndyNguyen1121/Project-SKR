@@ -20,16 +20,12 @@ struct FBufferedInput
 	UPROPERTY(EditAnywhere)
 	bool bIsBeingHeld;
 
-	UPROPERTY(EditAnywhere)
-	bool bIsConsumed;
-
 	FBufferedInput()
 	{
 		Input = EInputType::EIT_Neutral;
 		FramesElapsedSincePressed = 0;
 		FramesHeld = 0;
 		bIsBeingHeld = false;
-		bIsConsumed = false;
 	}
 
 	FBufferedInput(EInputType InputType)
@@ -38,7 +34,5 @@ struct FBufferedInput
 		FramesElapsedSincePressed = 0;
 		FramesHeld = 0;
 		bIsBeingHeld = false;
-		bIsConsumed = false;
-
 	}
 };

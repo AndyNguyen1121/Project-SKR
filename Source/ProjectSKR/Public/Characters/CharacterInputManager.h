@@ -55,9 +55,6 @@ public:
 	void Server_SetClampedMovementDirection(FVector2D Direction);
 
 	UFUNCTION()
-	bool CheckIfInputExists(EInputType Input, int32 FramesToCheck);
-	
-	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
 	UFUNCTION()

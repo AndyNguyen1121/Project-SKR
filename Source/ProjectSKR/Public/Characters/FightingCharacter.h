@@ -6,7 +6,6 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
-class UCharacterActionManager;
 class AFightingGameState;
 class AFightingGameMode;
 class UBoxComponent;
@@ -58,9 +57,6 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FORCEINLINE UCharacterCombatManager* GetCombatManager() const { return CombatManager; }
 
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	FORCEINLINE UCharacterActionManager* GetActionManager() const { return ActionManager; }
-
 	UFUNCTION()
 	FORCEINLINE float GetHealth() const  { return Health; }
 
@@ -68,9 +64,6 @@ public:
 	FORCEINLINE float GetMaxHealth() const { return MaxHealth; }
 
 	FORCEINLINE float GetTimeSinceLastGrounded() const { return TimeSinceLastGrounded; }
-
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	FORCEINLINE AFightingCharacter* GetEnemy() const { return Enemy; }
 
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
@@ -110,14 +103,11 @@ public:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_AddActorWorldOffset(FVector Offset);
-
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_AddActorWorldRotation(FRotator Rotation);
 	
 	UFUNCTION(Server, Reliable)
 	void Server_SetMovementMode(EMovementMode MovementMode);
 
-	UFUNCTION(Server, Reliable, BlueprintCallable)
+	UFUNCTION(Server, Reliable)
 	void Server_SetCanRotate(bool CanRotate);
 
 	UFUNCTION(Server, Reliable)
@@ -130,9 +120,6 @@ public:
 	bool IsGrounded();
 
 	void RotateTowardsEnemy();
-
-	UFUNCTION(Server, Reliable)
-	void Server_RotateTowardsEnemy();
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetIsOverlapping(bool active);
@@ -172,7 +159,8 @@ public:
 
 	// Tick-driven evaluation (no elapsed time replicated)
 	void EvaluateGravityCurve(float DeltaTime);
-	
+
+
 	void ResetAttackMovementValues();
 
 	UFUNCTION(Server, Reliable)
@@ -184,14 +172,6 @@ public:
 	void OnGamestateChanged(EGameState NewState);
 	//void OnGamestateChanged_Implementation(EGameState NewState);
 
-	UFUNCTION(Server, Reliable, BlueprintCallable)
-	void Server_ActivatePushBoxCollisions(bool Active);
-
-	UFUNCTION(BlueprintCallable)
-	void SetCameraTrackingActive(bool Active);
-
-	UFUNCTION(Client, Reliable)
-	void Client_SetCameraTrackingActive(bool Active);
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -202,7 +182,7 @@ public:
 	TSubclassOf<AFightingGameCamera> Camera;
 
 	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
-	AFightingGameCamera* CachedCamera;
+	AActor * CachedCamera;
 
 	// UI
 	UPROPERTY(BlueprintReadWrite)
@@ -247,9 +227,6 @@ public:
 
 	// Called in Multicast_OnDamageTaken
 	FOnDamageTaken OnDamageTaken;
-
-	UPROPERTY(Replicated);
-	bool bIsPushBoxActive;
 	
 protected:
 	
@@ -276,15 +253,11 @@ protected:
 	UPROPERTY(VisibleAnywhere)
 	UCharacterCombatManager* CombatManager;
 
-	UPROPERTY(VisibleAnywhere)
-	UCharacterActionManager* ActionManager;
-
 	UPROPERTY(VisibleAnywhere, Instanced)
 	UBoxComponent* PushBox;
 	
 	float TimeSinceLastJumped;
 
-	UPROPERTY(BlueprintReadOnly)
 	AFightingCharacter* Enemy;
 private:
 	
@@ -299,7 +272,7 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);
-	
+
 	UFUNCTION(Server, Reliable)
 	void Server_SetJumpBool(bool CanJump);
 

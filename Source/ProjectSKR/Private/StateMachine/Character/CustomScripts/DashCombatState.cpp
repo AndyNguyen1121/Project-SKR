@@ -19,8 +19,7 @@ void UDashCombatState::EnterState()
 			CombatInformation->bCanJump,
 			CombatInformation->bCanRotate);
 
-		// Server sync
-		FightingCharacter->Server_RotateTowardsEnemy();
+
 		//FightingCharacter->InitiateDash(FightingCharacter->GetInputManager()->GetCameraInputDir(), StateInformation->AnimMontage->GetPlayLength() * 0.5f);
 	}
 }
