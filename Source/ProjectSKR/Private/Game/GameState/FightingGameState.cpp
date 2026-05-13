@@ -119,6 +119,11 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 		HandlePlayerJoined();
 }
 
+void AFightingGameState::SetGameType(EGameType gametype)
+{
+	GameType = gametype;
+}
+
 void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
 {
 	if (IsValid(Player1))
