@@ -21,7 +21,6 @@ void UCharacterSelectDisplay::LoadData(FString CharacterName)
 
 void UCharacterSelectDisplay::SetLockedInStatus(bool isLockedIn)
 {
-	IsLockedIn = isLockedIn;
 	if (isLockedIn) {
 		LockedInView->SetText(FText::FromString("Locked In"));
 		LockedInView->SetColorAndOpacity(FSlateColor(FLinearColor(0, 1, 0, 1)));

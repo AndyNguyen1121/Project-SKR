@@ -12,7 +12,6 @@ class UCameraComponent;
 /**
  * 
  */
-
 UCLASS()
 class PROJECTSKR_API AFightingGameMode : public AGameModeBase
 {
