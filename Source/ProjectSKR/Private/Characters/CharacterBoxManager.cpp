@@ -94,6 +94,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 		if (Box.BoxType == EBoxType::EBT_Block)
 			SpawnBox(Box, BoxDataAsset, i, CurrentBlockBoxIndex++);
 	}
+	
 
 	for (int32 i = 0; i < CurrentBoxSet.BoxInfos.Num(); ++i)
 	{
@@ -104,7 +105,7 @@ void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharac
 
 	if (CurrentBlockBoxIndex == 0)
 	{
-		//FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
+		FightingCharacterOwner->GetCombatManager()->Server_SetBlockState(EBlockBoxType::EBBT_None);
 	}
 	
 }
