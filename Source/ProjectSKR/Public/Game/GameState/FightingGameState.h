@@ -13,6 +13,12 @@ class AFightingGameMode;
  * 
  */
 UENUM(BlueprintType)
+enum class EGameType : uint8 {
+	Local = 0,
+	Training = 1,
+	Online = 2,
+};
+UENUM(BlueprintType)
 enum class EGameState : uint8 {
 	Playing = 0,
 	Menu = 1,
@@ -21,14 +27,9 @@ enum class EGameState : uint8 {
 	Paused = 4,
 	Super = 5
 };
-UENUM(BlueprintType)
-enum class EGameType : uint8 {
-	Local = 0,
-	Training = 1,
-	Online = 2,
-};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPlayerJoin);
 UCLASS()
 class PROJECTSKR_API AFightingGameState : public AGameStateBase
 {
@@ -60,12 +61,23 @@ public:
 	void UpdateGameState(EGameState NewState);
 
 	virtual void JoinPlayer(APlayerController* Controller);
+	
+
+	UFUNCTION(Client, Reliable)
+	void ChangeCharacterInput(bool IsEnabled);
+	void ChangeCharacterInput_Implementation(bool IsEnabled);
 
 	UFUNCTION(BlueprintCallable)
 	void SetGameType(EGameType gametype);
 
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	EGameType GetGameType() { return GameType; }
+
+	UFUNCTION(Server, Reliable)
+	void Server_ActivateThrowBreaks();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ActivateThrowBreaks();
 
 private:
 	
@@ -80,7 +92,7 @@ private:
 	void Tick(float DeltaTime) override;
 
 	void BeginDestroy() override;
-
+	
 private:
 
 	FVector LastNonZeroDirectionToEnemy;
@@ -102,9 +114,19 @@ private:
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined)
 	APlayerController* PlayerControllerTwo;
 
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	float ThrowBreakCooldown;
+
+	UPROPERTY(Replicated)
+	bool bCanThrowBreak;
+
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)
 	FOnGameStateChange OnGameStateChange;
+
+	UPROPERTY(Replicated, BlueprintAssignable)
+	FOnPlayerJoin OnPlayerJoin;
+
 
 	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere, BlueprintGetter = GetGameType)
 	EGameType GameType;
@@ -117,4 +139,5 @@ protected:
 	AFightingCharacter* Player2;
 
 	class UFightingGameInstance* instance;
+
 };

@@ -20,13 +20,13 @@
 void UCharacterSelectUI::NativeConstruct() {
 	Super::NativeConstruct();
 
+	//CharacterGrid->GetC
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 	ConfirmWidget = CreateWidget<UCharacterSelectConfirm>(GetWorld(), ConfirmWidgetClass);
 	BothCharacterLockedIn = false;
 	
-
 	for (UWidget* child : CharacterGrid->GetAllChildren()) {
 		UCharacterSelectButton* CharBut = Cast<UCharacterSelectButton>(child);
 
@@ -48,17 +48,6 @@ void UCharacterSelectUI::NativeConstruct() {
 		
 	}
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Min Value (%f, %f)"), MinGridPos.X, MinGridPos.Y));
-	
-	//UCharacterSelectButton* temp;
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Enum Value: %s"), *UEnum::GetValueAsString(SelectType)));
-	if (SelectType == EGameType::Online) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Online")));
-		NumberOfPlayers = 1;
-		Character2Display->SetVisibility(ESlateVisibility::Hidden);
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Any other")));
-	}
 
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
@@ -70,7 +59,6 @@ void UCharacterSelectUI::NativeConstruct() {
 		hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
 		hover->MoveHover();
 		hover->SetPlayerIndex(i);
-		LoadPlayerDisplayData(i);
 	}
 	
 	CheckAllOverlap();
@@ -107,7 +95,6 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 	if(BothCharacterLockedIn) { 
 		SelectedCharater = hover->GetSelectedCharacter(); 
 		ConfirmWidget->FinishedCharacterSelect();
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("P1 Chose: %s"), *Controllers[0]->ChosenCharacter->GetFName().ToString()));
 		return true;
 	}
 	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
@@ -119,9 +106,6 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
 		LockInCharacter(hover->GetPlayerIndex(), true);
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Character %s"), *CharacterButtonList[hover->GetPosition()]->GetCharacter()->GetFName().ToString()));
-		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[hover->GetPosition()]->GetCharacter());
-
 		return true;
 	}
 	return false;
@@ -179,11 +163,9 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 	}
 
 	if (PlayerIndex == 0) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Player 1 Lock In"))); 
 		Character1Display->SetLockedInStatus(IsLockedIn);
 	}
 	else if (PlayerIndex == 1) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Player 2 Lock In"))); 
 		Character2Display->SetLockedInStatus(IsLockedIn);
 	}
 
@@ -214,5 +196,3 @@ bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D
 
 	return true;
 }
-
-

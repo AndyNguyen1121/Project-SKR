@@ -28,7 +28,7 @@ void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>
 void UFightingGameInstance::Server_SetPlayerCharacterByIndex_Implementation(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass)
 {
 	if (PlayerIndex == 0) { Player1Character = PawnClass; }
-	else if (PlayerIndex == 1) { Player2Character = PawnClass; }
+	if (PlayerIndex == 1) { Player2Character = PawnClass; }
 }
 
 TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer1PawnClass()
