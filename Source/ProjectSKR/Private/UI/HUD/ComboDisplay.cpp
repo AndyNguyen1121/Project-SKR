@@ -39,24 +39,16 @@ void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
 		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, FString::Printf(TEXT("Valid Player")));
 		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
-		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboInfo);
+		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboMeter);
+		player->GetCombatManager()->OnUpdateComboCount.BindUObject(this, &UComboDisplay::UpdateComboCount);
+
 		IsDecaying = false;
 	}
 
 }
 
-void UComboDisplay::UpdateComboInfo(float comboSpinOutPercent)
+void UComboDisplay::UpdateComboCount()
 {
-	if (comboSpinOutPercent < 0 ) { 
-		if (!IsDecaying) {
-			CurrentTime = 0;
-			IsDecaying = true;
-		}
-		ComboCount = 0;
-		return; 
-	}
-	
-	
 	ComboCountDisplay->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ComboSpinOutMeter->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ComboCount++;
@@ -71,5 +63,21 @@ void UComboDisplay::UpdateComboInfo(float comboSpinOutPercent)
 	}
 	
 	ComboCountDisplay->SetText(FText::FromString(FString::FromInt(ComboCount)));
-	ComboSpinOutMeter->SetPercent(comboSpinOutPercent);
+	
+}
+
+void UComboDisplay::UpdateComboMeter(float MeterPercent)
+{
+	if (MeterPercent < 0 ) { 
+		if (!IsDecaying) {
+			CurrentTime = 0;
+			IsDecaying = true;
+		}
+		ComboCount = 0;
+		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
+		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
+		return; 
+	}
+	
+	ComboSpinOutMeter->SetPercent(MeterPercent);
 }

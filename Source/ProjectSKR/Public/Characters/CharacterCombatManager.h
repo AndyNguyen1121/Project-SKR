@@ -22,6 +22,7 @@ namespace EEasingFunc
 }
 
 DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
+DECLARE_DELEGATE(FOnUpdateComboCount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageStopped, AFightingCharacter*, Character);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -98,7 +99,7 @@ public:
 	void Server_UpdateComboCounter(float Value);
 	
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_UpdateComboCounter(float Value);
+	void Multicast_UpdateComboMeter(float Value);
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_OnDamageStopped();
@@ -147,9 +148,10 @@ public:
 	FVector CurrentAttackMoveVelocity;
 
 	FOnUpdateComboMeter OnUpdateComboMeter;
+	FOnUpdateComboCount OnUpdateComboCount;
 
 	FOnDamageStopped OnDamageStopped;
-
+	
 	// Hitstop
 	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
 	int32 HitstopDuration;
@@ -178,7 +180,13 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
 
+	UFUNCTION()
+	void AddToComboMeter(int ComboAddition, int ComboStarter);
 
+	void ResetComboMeter();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnUpdateComboCount();
 private:
 	AFightingCharacter* FightingCharacterOwner;
 
@@ -199,5 +207,12 @@ private:
 
 	UPROPERTY()
 	FVector LastVelocityBeforeHitstun;
+
+	// Combo meter 
+	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float ComboLimiter;
+
+	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float ComboMeter;
 	
 };

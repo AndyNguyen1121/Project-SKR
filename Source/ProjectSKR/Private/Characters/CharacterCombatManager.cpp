@@ -55,6 +55,8 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, CurrentAttackMoveVelocity)
 	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveIsActive)
 	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveCancelled)
+	DOREPLIFETIME(UCharacterCombatManager, ComboLimiter)
+	DOREPLIFETIME(UCharacterCombatManager, ComboMeter)
 }
 
 
@@ -142,8 +144,8 @@ void UCharacterCombatManager::HandleStunDuration()
 		if (StunDuration <= 0) {
 
 			// calls event on both clients
-			Multicast_UpdateComboCounter(-1);
 			Multicast_OnDamageStopped();
+			ResetComboMeter();
 		}
 	}
 	/*else {
@@ -215,6 +217,39 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	{
 		StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
 	}
+}
+
+void UCharacterCombatManager::AddToComboMeter(int ComboAddition, int ComboStarter)
+{
+	if (ComboLimiter == 0)
+	{
+		ComboLimiter = ComboStarter;
+	}
+	
+	ComboMeter += ComboAddition;
+
+	if (ComboMeter >= ComboLimiter)
+	{
+		ResetComboMeter();
+		//StartCoroutine(ActivateIFrames(15 + characterAnimator.stunDuration));
+	}
+	else
+	{
+		Multicast_UpdateComboMeter(ComboMeter / ComboLimiter);
+	}
+	
+}
+
+void UCharacterCombatManager::ResetComboMeter()
+{
+	ComboLimiter = 0;
+	ComboMeter = 0;
+	Multicast_UpdateComboMeter(-1);
+}
+
+void UCharacterCombatManager::Multicast_OnUpdateComboCount_Implementation()
+{
+	OnUpdateComboCount.ExecuteIfBound();
 }
 
 bool UCharacterCombatManager::ResolveAttackMovementCollision()
@@ -308,6 +343,7 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	return true;
 }
 
+
 void UCharacterCombatManager::Server_SetCurrentAttackMoveVelocity_Implementation(FVector Velocity)
 {
 	CurrentAttackMoveVelocity = Velocity;
@@ -330,10 +366,10 @@ void UCharacterCombatManager::Multicast_OnDamageStopped_Implementation()
 
 void UCharacterCombatManager::Server_UpdateComboCounter_Implementation(float Value)
 {
-	Multicast_UpdateComboCounter(Value);
+	Multicast_UpdateComboMeter(Value);
 }
 
-void UCharacterCombatManager::Multicast_UpdateComboCounter_Implementation(float Value)
+void UCharacterCombatManager::Multicast_UpdateComboMeter_Implementation(float Value)
 {
 	OnUpdateComboMeter.ExecuteIfBound(Value);
 }
@@ -373,7 +409,7 @@ void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAtt
 	ProcessKnockback(AttackAttributes, AttackVelocity);
 	ProcessKnockup(AttackAttributes);
 	ProcessDamage(AttackAttributes);
-
+	AddToComboMeter(AttackAttributes.ComboAddition, AttackAttributes.ComboStarter);
 	SetHitstopDuration(HitStunFrames);
 	
 	
@@ -546,22 +582,15 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
-		Multicast_UpdateComboCounter(0);
 	}
-	else if (AttackIsBlocked) {
-		Multicast_UpdateComboCounter(1);
-	}
+
+	Multicast_OnUpdateComboCount();
 	FightingCharacterOwner->bGravityEffectActive = false;
 }
 
 void UCharacterCombatManager::ProcessDamage(float Damage)
 {
 	FightingCharacterOwner->Server_ApplyDamage(Damage);
-
-	if (Damage > 0)
-	{
-		Multicast_UpdateComboCounter(1);
-	}
 }
 
 void UCharacterCombatManager::Server_DealDamageRawToEnemy_Implementation(float Damage, EReactionState HitReaction,
