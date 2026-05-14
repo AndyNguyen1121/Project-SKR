@@ -187,18 +187,6 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 	{
 		*Value = InputValue.Get<float>();
 
-		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
-		{
-			if (Input.Input == EInputType::EIT_Left || Input.Input == EInputType::EIT_Right)
-			{
-				return false;
-			}
-			return Input.bIsBeingHeld;
-		});
-		
-		if (PreviousHeld)
-			PreviousHeld->bIsBeingHeld = false;
-
 		FBufferedInput NewInput;
 		NewInput.Input = AxisType;
 		NewInput.bIsBeingHeld = true;
@@ -212,10 +200,8 @@ void UCharacterInputManager::BindVerticalMovementAxisInput(UEnhancedInputCompone
 
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
-			if (Input.Input == EInputType::EIT_Left || Input.Input == EInputType::EIT_Right)
-			{
+			if (Input.Input != EInputType::EIT_Up && Input.Input != EInputType::EIT_Down)
 				return false;
-			}
 			return Input.bIsBeingHeld;
 		});
 		
@@ -233,25 +219,10 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 	InputComponent->BindActionValueLambda(InputAction, ETriggerEvent::Started, [this, Direction, Value](const FInputActionValue& InputValue)
 	{
 		*Value = InputValue.Get<float>();
-		
-
 		if (!CachedPawn || !CachedCamera || !FightingCharacterOwner)
 		{
 			return;
 		}
-		
-		
-		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
-		{
-			if (Input.Input == EInputType::EIT_Up || Input.Input == EInputType::EIT_Down)
-			{
-				return false;
-			}
-			return Input.bIsBeingHeld;
-		});
-			
-		if (PreviousHeld)
-			PreviousHeld->bIsBeingHeld = false;
 		
 		FBufferedInput NewInput;
 		NewInput.Input = TEXT("Right") == Direction ? EInputType::EIT_Right : EInputType::EIT_Left;
@@ -266,10 +237,9 @@ void UCharacterInputManager::BindHorizontalMovementAxisInput(UEnhancedInputCompo
 
 		FBufferedInput* PreviousHeld = InputBuffer.FindByPredicate([](const FBufferedInput& Input)
 		{
-			if (Input.Input == EInputType::EIT_Up || Input.Input == EInputType::EIT_Down)
-			{
+			if (Input.Input != EInputType::EIT_Left && Input.Input != EInputType::EIT_Right)
 				return false;
-			}
+			
 			return Input.bIsBeingHeld;
 		});
 		
@@ -541,7 +511,7 @@ bool UCharacterInputManager::CheckInputsInBuffer(const TArray<EInputType>& Input
 			{
 				CopyOfInputsToSearch.Remove(InputBuffer[i].Input);
 			}
-			else if ((InputBuffer[i].Input == EInputType::EIT_Left || InputBuffer[i].Input == EInputType::EIT_Right))
+			else if ((InputBuffer[i].Input == EInputType::EIT_Left || InputBuffer[i].Input == EInputType::EIT_Right) && ClampedMovementDirection.X != 0)
 			{
 				EInputType DirectionalInput = GetDirectionalInputInBuffer(InputBuffer[i].Input);
 	
