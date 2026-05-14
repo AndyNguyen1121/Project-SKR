@@ -119,21 +119,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 		HandlePlayerJoined();
 }
 
-void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
+void AFightingGameState::SetGameType(EGameType gametype)
 {
-	if (IsValid(Player1))
-	{
-		Player1->CancelAnimMontage();
-		Player1->GetActionManager()->Server_ReleaseFromGrab();
-		Player1->GetActionManager()->ActivateThrowBreak();
-	}
-    
-	if (IsValid(Player2))
-	{
-		Player2->CancelAnimMontage();
-		Player2->GetActionManager()->Server_ReleaseFromGrab();
-		Player2->GetActionManager()->ActivateThrowBreak();
-	}
+	GameType = gametype;
 }
 
 void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
@@ -152,6 +140,7 @@ void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
 		Player2->GetActionManager()->ActivateThrowBreak();
 	}
 }
+
 
 void AFightingGameState::OnRep_PlayerJoined()
 {

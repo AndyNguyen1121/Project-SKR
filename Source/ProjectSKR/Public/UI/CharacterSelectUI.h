@@ -53,6 +53,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
 
+	UFUNCTION(BlueprintImplementableEvent)
+	void FinishCharacterSelect();
+
 protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))

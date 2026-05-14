@@ -67,20 +67,11 @@ public:
 	void ChangeCharacterInput(bool IsEnabled);
 	void ChangeCharacterInput_Implementation(bool IsEnabled);
 
-	virtual void JoinPlayer(APlayerController* Controller);
-	
 	UFUNCTION(BlueprintCallable)
 	void SetGameType(EGameType gametype);
 
-	UFUNCTION(Server, Reliable)
-	void Server_ActivateThrowBreaks();
-
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_ActivateThrowBreaks();
-
-	UFUNCTION(Client, Reliable)
-	void ChangeCharacterInput(bool IsEnabled);
-	void ChangeCharacterInput_Implementation(bool IsEnabled);
+	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
+	EGameType GetGameType() { return GameType; }
 
 	UFUNCTION(Server, Reliable)
 	void Server_ActivateThrowBreaks();
@@ -102,8 +93,6 @@ private:
 
 	void BeginDestroy() override;
 	
-	class UFightingGameInstance* instance;
-
 private:
 
 	FVector LastNonZeroDirectionToEnemy;
