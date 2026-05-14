@@ -1,17 +1,17 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/CharacterSelectUI.h"
+#include "UI/CharacterSelect/CharacterSelectUI.h"
 #include "Components/GridPanel.h"
 #include "Components/GridSlot.h"
-#include "UI/CharacterSelectButton.h"
-#include "UI/PlayerCharacterHover.h"
+#include "UI/CharacterSelect/CharacterSelectButton.h"
+#include "UI/CharacterSelect/PlayerCharacterHover.h"
 #include "Blueprint/WidgetTree.h"
 #include "Kismet/KismetMathLibrary.h"
-#include "UI/CharacterSelectDisplay.h"
+#include "UI/CharacterSelect/CharacterSelectDisplay.h"
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Kismet/GameplayStatics.h"
-#include "UI/CharacterSelectConfirm.h"
+#include "UI/CharacterSelect/CharacterSelectConfirm.h"
 #include "PlayerController/FightingPlayerController.h"
 
 
@@ -170,7 +170,7 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 	}
 
 	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
 		BothCharacterLockedIn = true;
 		ConfirmWidget->AddToViewport();
 		FinishCharacterSelect();

@@ -4,11 +4,11 @@
 #include "Game/GameState/FightingGameState.h"
 
 #include "Characters/CharacterActionManager.h"
-#include "UI/ComboDisplay.h"
+#include "UI/HUD/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
-#include "UI/BattleUI.h"
+#include "UI/HUD/BattleUI.h"
 #include "Kismet/GameplayStatics.h"
 #include "Characters/CharacterInputManager.h"
 #include "Game/GameInstance/FightingGameInstance.h"
@@ -35,9 +35,12 @@ AFightingCharacter* AFightingGameState::GetPlayerTwo()
 
 void AFightingGameState::UpdateGameState(EGameState NewState)
 {
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Updating")));
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Current State: %s\nNew State: %s"), *UEnum::GetValueAsString(CurrentGameState), *UEnum::GetValueAsString(NewState))); //, *UEnum::GetValueAsString<EGameState>(NewState) 
 	if (NewState == CurrentGameState) { return; }
 	CurrentGameState = NewState;
 	OnGameStateChange.Broadcast(CurrentGameState);
+	
 	
 	switch (NewState)
 	{
@@ -235,10 +238,17 @@ void AFightingGameState::BeginPlay()
 	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 
 	//OnDestroyed.AddDynamic(this, &AFightingGameState::WhenDestroyed);
-	GameType = instance->SavedGameType;
-	CurrentGameState = instance->SavedGameState;
+	
+	if (instance->SavedGameType != EGameType::None) {
+		GameType = instance->SavedGameType;
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
+	}
+	if(instance->SavedGameState != EGameState::None) {
+		CurrentGameState = instance->SavedGameState;
+	}
+	//CurrentGameState = instance->SavedGameState;
 
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
 }
 
 void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)

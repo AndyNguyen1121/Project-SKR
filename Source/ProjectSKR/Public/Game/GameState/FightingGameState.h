@@ -14,18 +14,20 @@ class AFightingGameMode;
  */
 UENUM(BlueprintType)
 enum class EGameType : uint8 {
-	Local = 0,
-	Training = 1,
-	Online = 2,
+	None = 0,
+	Local = 1,
+	Training = 2,
+	Online = 3
 };
 UENUM(BlueprintType)
 enum class EGameState : uint8 {
-	Playing = 0,
-	Menu = 1,
-	PreRound = 2,
-	WaitingForConnection = 3,
-	Paused = 4,
-	Super = 5
+	None = 0,
+	Playing = 1,
+	Menu = 2,
+	PreRound = 3,
+	WaitingForConnection = 4,
+	Paused = 5,
+	Super = 6
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);

@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/RandomSelectButton.h"
+#include "UI/CharacterSelect/RandomSelectButton.h"
 #include "Math/UnrealMathUtility.h"
 
 TSubclassOf<class AFightingCharacter> URandomSelectButton::GetCharacter()

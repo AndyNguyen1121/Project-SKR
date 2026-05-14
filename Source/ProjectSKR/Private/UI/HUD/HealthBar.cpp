@@ -1,13 +1,12 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/HealthBar.h"
-
+#include "UI/HUD/HealthBar.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Components/ProgressBar.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
-#include "UI/BattleUI.h"
+#include "UI/HUD/BattleUI.h"
 
 
 void UHealthBar::NativeConstruct()

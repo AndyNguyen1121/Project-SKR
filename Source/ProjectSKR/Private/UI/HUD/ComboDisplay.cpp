@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/ComboDisplay.h"
+#include "UI/HUD/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/TextBlock.h"
 #include "Components/ProgressBar.h"
@@ -36,7 +36,7 @@ void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
 {
 	Player = player;
 	if (Player != nullptr) {
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, FString::Printf(TEXT("Valid Player")));
+		//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Green, FString::Printf(TEXT("Valid Player")));
 		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
 		player->GetCombatManager()->OnUpdateComboMeter.BindUObject(this, &UComboDisplay::UpdateComboInfo);

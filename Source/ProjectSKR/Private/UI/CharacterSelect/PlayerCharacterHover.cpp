@@ -1,9 +1,9 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/PlayerCharacterHover.h"
+#include "UI/CharacterSelect/PlayerCharacterHover.h"
 #include "Components/GridSlot.h"
-#include "UI/CharacterSelectButton.h"
+#include "UI/CharacterSelect/CharacterSelectButton.h"
 
 
 UGridSlot* UPlayerCharacterHover::GetGridSlot() {

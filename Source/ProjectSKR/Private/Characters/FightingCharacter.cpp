@@ -20,10 +20,10 @@
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
-#include "UI/BattleUI.h"
+#include "UI/HUD/BattleUI.h"
 #include "Misc/EnumClassFlags.h"
-#include "UI/PauseMenu.h"
-#include "UI/HealthBar.h"
+#include "UI/Menus/PauseMenu.h"
+#include "UI/HUD/HealthBar.h"
 
 
 

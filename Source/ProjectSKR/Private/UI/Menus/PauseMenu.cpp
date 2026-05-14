@@ -1,7 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/PauseMenu.h"
+#include "UI/Menus/PauseMenu.h"
 #include "Kismet/GameplayStatics.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Components/Button.h"

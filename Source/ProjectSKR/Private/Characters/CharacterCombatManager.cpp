@@ -2,7 +2,7 @@
 
 
 #include "Characters/CharacterCombatManager.h"
-#include "UI/HealthBar.h"
+#include "UI/HUD/HealthBar.h"
 #include "Boxes/HitBox.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"

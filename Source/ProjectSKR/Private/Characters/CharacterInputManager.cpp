@@ -13,7 +13,7 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "Structs/BufferedInput.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
-#include "UI/PauseMenu.h"
+#include "UI/Menus/PauseMenu.h"
 #include "Game/GameState/FightingGameState.h"
 
 

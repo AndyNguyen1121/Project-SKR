@@ -5,7 +5,7 @@
 
 #include "Camera/FightingGameCamera.h"
 #include "Kismet/GameplayStatics.h"
-#include "UI/BattleUI.h"
+#include "UI/HUD/BattleUI.h"
 
 
 void ALocalFightingGameState::BeginPlay()

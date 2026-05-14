@@ -1,9 +1,9 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "UI/BattleUI.h"
-#include "UI/ComboDisplay.h"
-#include "UI/HealthBar.h"
+#include "UI/HUD/BattleUI.h"
+#include "UI/HUD/ComboDisplay.h"
+#include "UI/HUD/HealthBar.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
@@ -46,7 +46,7 @@ void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 
 void UBattleUI::UpdateTime_Implementation(float time)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Called")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Called")));
 	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
 }
 

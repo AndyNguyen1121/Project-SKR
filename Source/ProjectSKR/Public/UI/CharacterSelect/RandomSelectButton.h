@@ -3,7 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "UI/CharacterSelectButton.h"
+#include "UI/CharacterSelect/CharacterSelectButton.h"
 #include "RandomSelectButton.generated.h"
 
 /**
