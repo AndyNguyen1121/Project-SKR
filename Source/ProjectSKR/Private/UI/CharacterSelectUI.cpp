@@ -21,7 +21,12 @@ void UCharacterSelectUI::NativeConstruct() {
 	Super::NativeConstruct();
 
 	//CharacterGrid->GetC
+	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
+	ConfirmWidget = CreateWidget<UCharacterSelectConfirm>(GetWorld(), ConfirmWidgetClass);
+	BothCharacterLockedIn = false;
+	
 	for (UWidget* child : CharacterGrid->GetAllChildren()) {
 		UCharacterSelectButton* CharBut = Cast<UCharacterSelectButton>(child);
 
@@ -90,7 +95,6 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 	if(BothCharacterLockedIn) { 
 		SelectedCharater = hover->GetSelectedCharacter(); 
 		ConfirmWidget->FinishedCharacterSelect();
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("P1 Chose: %s"), *Controllers[0]->ChosenCharacter->GetFName().ToString()));
 		return true;
 	}
 	if (hover->IsLockedIn()) { SelectedCharater = hover->GetSelectedCharacter(); return true; }
@@ -147,11 +151,29 @@ void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 
 void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 {
+	if (BothCharacterLockedIn) {
+		if (IsLockedIn) {
+			BothCharacterLockedIn = false;
+			ConfirmWidget->RemoveFromParent();
+		}
+		else {
+			ConfirmWidget->FinishedCharacterSelect();
+			return;
+		}
+	}
+
 	if (PlayerIndex == 0) {
 		Character1Display->SetLockedInStatus(IsLockedIn);
 	}
 	else if (PlayerIndex == 1) {
 		Character2Display->SetLockedInStatus(IsLockedIn);
+	}
+
+	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+		BothCharacterLockedIn = true;
+		ConfirmWidget->AddToViewport();
+		FinishCharacterSelect();
 	}
 }
 

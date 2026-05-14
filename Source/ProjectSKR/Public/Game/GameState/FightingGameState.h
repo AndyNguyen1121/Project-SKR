@@ -13,6 +13,12 @@ class AFightingGameMode;
  * 
  */
 UENUM(BlueprintType)
+enum class EGameType : uint8 {
+	Local = 0,
+	Training = 1,
+	Online = 2,
+};
+UENUM(BlueprintType)
 enum class EGameState : uint8 {
 	Playing = 0,
 	Menu = 1,
@@ -54,9 +60,23 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void UpdateGameState(EGameState NewState);
 
+	virtual void JoinPlayer(APlayerController* Controller);
+	
+
+	UFUNCTION(Client, Reliable)
+	void ChangeCharacterInput(bool IsEnabled);
+	void ChangeCharacterInput_Implementation(bool IsEnabled);
 
 	virtual void JoinPlayer(APlayerController* Controller);
 	
+	UFUNCTION(BlueprintCallable)
+	void SetGameType(EGameType gametype);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ActivateThrowBreaks();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ActivateThrowBreaks();
 
 	UFUNCTION(Client, Reliable)
 	void ChangeCharacterInput(bool IsEnabled);
@@ -118,6 +138,10 @@ public:
 	UPROPERTY(Replicated, BlueprintAssignable)
 	FOnPlayerJoin OnPlayerJoin;
 
+
+	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere, BlueprintGetter = GetGameType)
+	EGameType GameType;
+
 protected:
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
 	AFightingCharacter* Player1;
@@ -126,4 +150,5 @@ protected:
 	AFightingCharacter* Player2;
 
 	class UFightingGameInstance* instance;
+
 };
