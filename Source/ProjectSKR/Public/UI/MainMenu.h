@@ -10,7 +10,6 @@
 /**
  * 
  */
-
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnPlayModeSelected, EGameType, SelectedType);
 UCLASS(Blueprintable)
 class PROJECTSKR_API UMainMenu : public UUserWidget

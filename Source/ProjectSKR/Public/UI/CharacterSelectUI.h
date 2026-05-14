@@ -5,8 +5,14 @@
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Image.h"
-#include "Game/GameState/FightingGameState.h"
 #include "CharacterSelectUI.generated.h"
+
+UENUM(BlueprintType)
+enum class ECharacterSelectType : uint8 {
+	Local = 0,
+	Training = 1,
+	Online = 2,
+};
 
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
@@ -48,10 +54,6 @@ protected:
 	void LockInCharacter(int PlayerIndex, bool IsLockedIn);
 
 	bool RandomSelect(class URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
-
-public:
-	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
-	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
 
 protected:
 
@@ -112,6 +114,6 @@ protected:
 	//UPROPERTY(BlueprintReadWrite)
 	//TArray<class AFightingPlayerController*> Controllers;
 	
-	//ECharacterSelectType SelectType;
+	ECharacterSelectType SelectType;
  
 };
