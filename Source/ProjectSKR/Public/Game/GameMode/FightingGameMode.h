@@ -31,8 +31,11 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SpawnPlayer(APlayerController* Player);
 
+protected:
+	class UFightingGameInstance* instance;
+
 private:
 	TArray<AActor*> PlayerStarts;
 	int PlayersJoined;
-	class UFightingGameInstance* instance;
+	
 };

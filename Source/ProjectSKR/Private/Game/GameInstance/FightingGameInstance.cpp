@@ -21,14 +21,15 @@ void UFightingGameInstance::Server_SetPlayer2Character_Implementation(AFightingC
 void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	//DOREPLIFETIME(UFightingGameInstance, Player1Character);
-	//DOREPLIFETIME(UFightingGameInstance, Player2Character);
+	//DOREPLIFETIME(UFightingGameInstance, Player1ControllerID);
+	//DOREPLIFETIME(UFightingGameInstance, Player2ControllerID);
 }
 
 void UFightingGameInstance::Server_SetPlayerCharacterByIndex_Implementation(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass)
 {
 	if (PlayerIndex == 0) { Player1Character = PawnClass; }
 	if (PlayerIndex == 1) { Player2Character = PawnClass; }
+
 }
 
 TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer1PawnClass()
@@ -47,3 +48,31 @@ TSubclassOf<class AFightingCharacter> UFightingGameInstance::GetPlayerPawn(int I
 	if (Index == 1) { return Player2Character; }
 	return TSubclassOf<class AFightingCharacter>();
 }
+
+void UFightingGameInstance::Server_SetControllerID_Implementation(int PlayerIndex, int ControllerID)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));
+	if (PlayerIndex == 0) { Player1ControllerID = ControllerID; }
+	if (PlayerIndex == 1) { Player2ControllerID = ControllerID; }
+}
+
+int UFightingGameInstance::GetControllerID(int PlayerIndex)
+{
+	if (PlayerIndex == 0) { return Player1ControllerID; }
+	if (PlayerIndex == 1) { return Player2ControllerID; }
+	return -1;
+}
+
+FPlatformUserId UFightingGameInstance::GetControllerPlatform(int PlayerIndex)
+{
+	if (PlayerIndex == 0) { return Player1Platform; }
+	if (PlayerIndex == 1) { return Player2Platform; }
+	return FPlatformUserId::CreateFromInternalId(-1);
+}
+
+void UFightingGameInstance::Server_SetControllerPlatform_Implementation(int PlayerIndex, FPlatformUserId Platform)
+{
+	if (PlayerIndex == 0) { Player1Platform = Platform; }
+	if (PlayerIndex == 1) { Player2Platform = Platform; }
+}
+

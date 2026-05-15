@@ -14,4 +14,35 @@ class PROJECTSKR_API UControllerSelectWidget : public UUserWidget
 {
 	GENERATED_BODY()
 	
+protected:
+	void NativeConstruct() override;
+
+public:
+	UFUNCTION()
+	void MoveController(int MoveChange, class UControllerIcon* IconToMove);
+
+	UFUNCTION()
+	void ConfirmCharacters();
+
+private:
+	int GetControllerIDFromBox(class UVerticalBox* VertBox);
+
+protected:
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	class UVerticalBox* DefaultControllerBox;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	class UVerticalBox* Player1Box;
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
+	class UVerticalBox* Player2Box;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Subclass Setting")
+	TSubclassOf<class UControllerIcon> ControllerWidget;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Subclass Setting")
+	TSubclassOf<class AControllerSelectPawn> ControllerPawn;
+
+	UPROPERTY()
+	TArray<class UControllerIcon*> Controllers;
 };

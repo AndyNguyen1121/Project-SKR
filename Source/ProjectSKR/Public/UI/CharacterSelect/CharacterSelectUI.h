@@ -49,6 +49,9 @@ protected:
 
 	bool RandomSelect(class URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
 
+	UFUNCTION()
+	void DoneWithPlayer(bool IsDone, class ACharacterSelectPawn* Pawn);
+
 public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
@@ -101,6 +104,7 @@ protected:
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	EGameType SelectType;
 
+	UPROPERTY(BlueprintReadOnly)
 	class UFightingGameInstance* GameInstance;
 
 	UPROPERTY(BlueprintGetter = GetAreBothLockedIn)
@@ -112,9 +116,7 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	class UCharacterSelectConfirm* ConfirmWidget;
 
-	//UPROPERTY(BlueprintReadWrite)
-	//TArray<class AFightingPlayerController*> Controllers;
-	
-	//ECharacterSelectType SelectType;
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class ACharacterSelectPawn> PlayerToSpawn;
  
 };
