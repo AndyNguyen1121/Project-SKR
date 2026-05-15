@@ -25,7 +25,7 @@ public:
 	void ConfirmCharacters();
 
 private:
-	int GetControllerIDFromBox(class UVerticalBox* VertBox);
+	FPlatformUserId GetPlatformFromBox(class UVerticalBox* VertBox);
 
 protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))

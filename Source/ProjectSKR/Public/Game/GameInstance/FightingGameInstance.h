@@ -41,6 +41,7 @@ public:
 	UFUNCTION()
 	TSubclassOf<class AFightingCharacter> GetPlayerPawn(int Index);
 
+	
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	int GetControllerID(int PlayerIndex);
 

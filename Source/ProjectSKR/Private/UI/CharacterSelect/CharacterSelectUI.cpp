@@ -97,6 +97,9 @@ void UCharacterSelectUI::NativeConstruct() {
 			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 			Player2Pawn->Number = 1;
 			Player2Pawn->UI = this;
+			if (GameInstance->GetControllerPlatform(1) == -1) {
+				GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
+			}
 			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->Possess(Player2Pawn);
 			break;
 		case EGameType::Training:

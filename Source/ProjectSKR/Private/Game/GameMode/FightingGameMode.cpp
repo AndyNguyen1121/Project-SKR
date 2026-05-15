@@ -118,8 +118,11 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 			return;
 		}
 	}*/
-	if(instance->GetControllerID(PlayersJoined) == -1)
-		instance->Server_SetControllerID(PlayersJoined, Player->GetLocalPlayer()->GetControllerId());
+	if (instance->GetControllerPlatform(PlayersJoined) == -1) {
+		instance->Server_SetControllerPlatform(PlayersJoined, FPlatformUserId::CreateFromInternalId(PlayersJoined));
+	}
+
+	Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
 
 	FActorSpawnParameters params;
 	

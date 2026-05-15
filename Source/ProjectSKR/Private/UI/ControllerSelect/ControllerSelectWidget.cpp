@@ -105,31 +105,31 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 
 void UControllerSelectWidget::ConfirmCharacters()
 {
-	int p1 = GetControllerIDFromBox(Player1Box);
-	int p2 = GetControllerIDFromBox(Player2Box);
+	FPlatformUserId p1 = GetPlatformFromBox(Player1Box);
+	FPlatformUserId p2 = GetPlatformFromBox(Player2Box);
 	UFightingGameInstance* instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 
 	if (p1 != -1) {
-		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 0)->GetLocalPlayer()->SetControllerId(p1);
-		instance->Server_SetControllerID(0, p1);
-		instance->Server_SetControllerPlatform(0, Cast<UControllerIcon>(Player1Box->GetChildAt(0))->Platform);
+		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 0)->GetLocalPlayer()->SetPlatformUserId(p1);
+		//instance->Server_SetControllerID(0, Cast<UControllerIcon>(Player1Box->GetChildAt(0))->IconControllerID());
+		instance->Server_SetControllerPlatform(0, p1);
 	}
 
 	if (p2 != -1) {
-		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetControllerId(p2);
-		instance->Server_SetControllerID(1, p2);
-		instance->Server_SetControllerPlatform(1, Cast<UControllerIcon>(Player2Box->GetChildAt(0))->Platform);
+		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
+		//instance->Server_SetControllerID(1, p2);
+		instance->Server_SetControllerPlatform(1, p2);
 	}
 }
 
-int UControllerSelectWidget::GetControllerIDFromBox(UVerticalBox* VertBox)
+FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBox)
 {
 	if (VertBox->HasAnyChildren()) {
 		if (UControllerIcon* con = Cast<UControllerIcon>(VertBox->GetChildAt(0))) {
-			return con->IconControllerID;
+			return con->Platform;
 		}
 	}
-	return -1;
+	return FPlatformUserId::CreateFromInternalId(-1);
 }
 
 
