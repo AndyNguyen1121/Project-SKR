@@ -13,7 +13,9 @@
 #include "Kismet/GameplayStatics.h"
 #include "UI/CharacterSelect/CharacterSelectConfirm.h"
 #include "PlayerController/FightingPlayerController.h"
-
+#include "GameFramework/InputDeviceLibrary.h"
+#include "UI/CharacterSelect/CharacterSelectPawn.h"
+#include "TimerManager.h"
 
 
 
@@ -65,6 +67,49 @@ void UCharacterSelectUI::NativeConstruct() {
 	}
 	
 	CheckAllOverlap();
+
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Player 1 Platform %i, Player 2 Platform %i"), GameInstance->GetControllerPlatform(0).GetInternalId(), GameInstance->GetControllerPlatform(1).GetInternalId()));
+
+	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
+
+		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(0).GetInternalId() == -1) {
+
+			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
+			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
+		}
+		
+
+		FActorSpawnParameters params;
+		ACharacterSelectPawn* Player1Pawn;
+		ACharacterSelectPawn* Player2Pawn;
+
+		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
+		Player1Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
+		Player1Pawn->Number = 0;
+		Player1Pawn->UI = this;
+		UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))->Possess(Player1Pawn);
+
+		switch (SelectType)
+		{
+		case EGameType::Local:
+
+			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1));
+			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
+			Player2Pawn->Number = 1;
+			Player2Pawn->UI = this;
+			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->Possess(Player2Pawn);
+			break;
+		case EGameType::Training:
+			Player1Pawn->OnDoneWithPlayer.BindDynamic(this, &UCharacterSelectUI::DoneWithPlayer);
+
+			break;
+		case EGameType::Online:
+
+			break;
+		default:
+			break;
+		}
+		});
 }
 
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
@@ -198,5 +243,12 @@ bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D
 	LockInCharacter(PlayerIndex, true);
 
 	return true;
+}
+
+void UCharacterSelectUI::DoneWithPlayer(bool IsDone, ACharacterSelectPawn* Pawn) {
+	Pawn->Number = IsDone ? 1 : 0;
+	if (!IsDone) {
+		DeselectCharacterInt(0);
+	}
 }
 

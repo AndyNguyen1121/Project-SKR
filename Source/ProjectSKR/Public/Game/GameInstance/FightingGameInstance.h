@@ -47,6 +47,13 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_SetControllerID(int PlayerIndex, int ControllerID);
 
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FPlatformUserId GetControllerPlatform(int PlayerIndex);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetControllerPlatform(int PlayerIndex,  FPlatformUserId Platform);
+
 protected:
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<class AFightingCharacter> Player1Character;
@@ -59,6 +66,12 @@ protected:
 
 	UPROPERTY(Replicated, BlueprintReadWrite)
 	int Player2ControllerID = -1;
+
+	UPROPERTY(Replicated, BlueprintReadWrite)
+	FPlatformUserId Player1Platform;
+
+	UPROPERTY(Replicated, BlueprintReadWrite)
+	FPlatformUserId Player2Platform;
 
 public:
 	EGameState SavedGameState;

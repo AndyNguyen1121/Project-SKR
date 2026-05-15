@@ -15,12 +15,11 @@
 void UControllerSelectWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
-	FTimerHandle handle;
-	FTimerManagerTimerParameters manager;
 
 	TArray<FInputDeviceId> ConnectedDevices;
 	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
 
+	//UInputDeviceLibrary::GetAll
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	/*for (int j = 0; j < DeviceCount; j++) {
 		APlayerController* con = UGameplayStatics::CreatePlayer(GetWorld(), j);
@@ -30,12 +29,15 @@ void UControllerSelectWidget::NativeConstruct()
 	FActorSpawnParameters Params;
 	for (int i = 0; i < DeviceCount && i < 4; i++) {
 	
-			UGameplayStatics::CreatePlayer(GetWorld(), i);
+			
 			UControllerIcon* icon = CreateWidget<UControllerIcon>(GetWorld(), ControllerWidget);
 			icon->IconControllerID = ConnectedDevices[i].GetId();
 			icon->SetPlayerControllerIndex(i);
 			Controllers.Add(icon);
 			DefaultControllerBox->AddChild(icon);
+			icon->Platform = FPlatformUserId::CreateFromInternalId(i);
+
+			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
 			AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
 			pawn->ControllerToMove = Controllers[i];
@@ -44,7 +46,7 @@ void UControllerSelectWidget::NativeConstruct()
 
 			//UInputDeviceLibrary::Name
 
-			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Device %i"), ConnectedDevices[i].GetId()));
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Device %i"), ConnectedDevices[i].GetId()));
 			/*
 			if (IsValid(UGameplayStatics::GetPlayerController(GetWorld(), i))) {
 				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Valid Controller")));
@@ -78,18 +80,23 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 	switch (IconToMove->CurrentPosition)
 	{
 	case 0:
-		IconToMove->RemoveFromParent();
-		if(!Player1Box->HasAnyChildren())
+		
+		if (!Player1Box->HasAnyChildren()) {
+			IconToMove->RemoveFromParent();
 			Player1Box->AddChild(IconToMove);
+			
+		}
 		break;
 	case 1:
 		IconToMove->RemoveFromParent();
 		DefaultControllerBox->AddChild(IconToMove);
 		break;
 	case 2:
-		IconToMove->RemoveFromParent();
-		if (!Player2Box->HasAnyChildren())
+		if (!Player2Box->HasAnyChildren()) {
+			IconToMove->RemoveFromParent();
 			Player2Box->AddChild(IconToMove);
+			
+		}
 		break;
 	default:
 		break;
@@ -105,11 +112,13 @@ void UControllerSelectWidget::ConfirmCharacters()
 	if (p1 != -1) {
 		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 0)->GetLocalPlayer()->SetControllerId(p1);
 		instance->Server_SetControllerID(0, p1);
+		instance->Server_SetControllerPlatform(0, Cast<UControllerIcon>(Player1Box->GetChildAt(0))->Platform);
 	}
 
 	if (p2 != -1) {
 		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetControllerId(p2);
 		instance->Server_SetControllerID(1, p2);
+		instance->Server_SetControllerPlatform(1, Cast<UControllerIcon>(Player2Box->GetChildAt(0))->Platform);
 	}
 }
 

@@ -34,6 +34,9 @@ protected:
 public:
 	UPROPERTY(BlueprintReadOnly)
 	int IconControllerID;
+	UPROPERTY(BlueprintReadOnly)
+	FPlatformUserId Platform;
+
 
 	int CurrentPosition = 1;
 };

@@ -62,3 +62,17 @@ int UFightingGameInstance::GetControllerID(int PlayerIndex)
 	if (PlayerIndex == 1) { return Player2ControllerID; }
 	return -1;
 }
+
+FPlatformUserId UFightingGameInstance::GetControllerPlatform(int PlayerIndex)
+{
+	if (PlayerIndex == 0) { return Player1Platform; }
+	if (PlayerIndex == 1) { return Player2Platform; }
+	return FPlatformUserId::CreateFromInternalId(-1);
+}
+
+void UFightingGameInstance::Server_SetControllerPlatform_Implementation(int PlayerIndex, FPlatformUserId Platform)
+{
+	if (PlayerIndex == 0) { Player1Platform = Platform; }
+	if (PlayerIndex == 1) { Player2Platform = Platform; }
+}
+
