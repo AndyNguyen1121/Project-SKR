@@ -101,6 +101,7 @@ protected:
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	EGameType SelectType;
 
+	UPROPERTY(BlueprintReadOnly)
 	class UFightingGameInstance* GameInstance;
 
 	UPROPERTY(BlueprintGetter = GetAreBothLockedIn)

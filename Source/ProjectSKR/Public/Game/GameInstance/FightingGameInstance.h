@@ -41,6 +41,12 @@ public:
 	UFUNCTION()
 	TSubclassOf<class AFightingCharacter> GetPlayerPawn(int Index);
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	int GetControllerID(int PlayerIndex);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetControllerID(int PlayerIndex, int ControllerID);
+
 protected:
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<class AFightingCharacter> Player1Character;
@@ -48,7 +54,15 @@ protected:
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	TSubclassOf<class AFightingCharacter> Player2Character;
 
+	UPROPERTY(Replicated, BlueprintReadWrite)
+	int Player1ControllerID = -1;
+
+	UPROPERTY(Replicated, BlueprintReadWrite)
+	int Player2ControllerID = -1;
+
 public:
 	EGameState SavedGameState;
 	EGameType SavedGameType;
+	
+	
 };

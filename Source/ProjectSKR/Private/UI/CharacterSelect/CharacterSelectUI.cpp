@@ -22,7 +22,9 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	//CharacterGrid->GetC
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	//SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+
+	//Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic();
 
 	ConfirmWidget = CreateWidget<UCharacterSelectConfirm>(GetWorld(), ConfirmWidgetClass);
 	BothCharacterLockedIn = false;
@@ -59,6 +61,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
 		hover->MoveHover();
 		hover->SetPlayerIndex(i);
+		LoadPlayerDisplayData(i);
 	}
 	
 	CheckAllOverlap();
@@ -196,3 +199,4 @@ bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D
 
 	return true;
 }
+
