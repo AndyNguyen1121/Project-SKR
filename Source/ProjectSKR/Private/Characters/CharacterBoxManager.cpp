@@ -56,6 +56,7 @@ void UCharacterBoxManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 
 	DOREPLIFETIME(UCharacterBoxManager, AttachedHitBoxes);
 	DOREPLIFETIME(UCharacterBoxManager, AttachedGrabBoxes);
+	DOREPLIFETIME(UCharacterBoxManager, AttachedHurtBoxes);
 }
 
 void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset, int SetIndex)
@@ -124,6 +125,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	{
 		if (!HurtBoxPool.IsValidIndex(IndexInInfo)) return;
 		Box = HurtBoxPool[IndexInInfo];
+		AttachedHurtBoxes.Add(HurtBoxPool[IndexInInfo]);
 	}
 	else if (BoxInfo.BoxType == EBoxType::EBT_Block)
 	{
@@ -184,6 +186,7 @@ void UCharacterBoxManager::DisableAllBoxes()
 		HurtBox->DisableActor();
 		Multicast_DisableBox(HurtBox);
 	}
+	AttachedHurtBoxes.Empty();
 
 	for (auto& BlockBox : BlockBoxPool)
 	{
@@ -252,6 +255,33 @@ void UCharacterBoxManager::SetAllGrabBoxesActive(bool SetActive)
 	if (!SetActive)
 	{
 		ActiveGrabBoxes = 0;
+	}
+}
+
+void UCharacterBoxManager::SetAllHurtBoxesActive(bool SetActive)
+{
+	if (AttachedHurtBoxes.IsEmpty())
+	{
+		ActiveHurtBoxes = 0;
+		return;
+	}
+	
+	for (AHurtBox* HurtBox : AttachedHurtBoxes)
+	{
+		if (SetActive)
+		{
+			HurtBox->Server_SetHurtBoxEnabled(true);
+			++ActiveHurtBoxes;
+		}
+		else
+		{
+			HurtBox->Server_SetHurtBoxEnabled(false);
+		}
+	}
+
+	if (!SetActive)
+	{
+		ActiveHurtBoxes = 0;
 	}
 }
 

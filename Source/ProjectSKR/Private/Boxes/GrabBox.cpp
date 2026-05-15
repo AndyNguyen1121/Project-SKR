@@ -66,7 +66,7 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 
 void AGrabBox::OnRep_GrabBoxEnabled(bool Active)
 {
-	if (Active)
+	if (!Active)
 	{
 		BoxCollider->SetCollisionProfileName(FName("GrabBox"));
 		Server_ChangeDebugColor(FColor::Magenta);
@@ -74,18 +74,14 @@ void AGrabBox::OnRep_GrabBoxEnabled(bool Active)
 	else
 	{
 		BoxCollider->SetCollisionProfileName(FName("NoCollision"));
-		Server_ChangeDebugColor(FColor::Orange);
+		Server_ChangeDebugColor(FColor::White);
 	}
 }
 
 void AGrabBox::Server_SetGrabBoxEnabled_Implementation(bool Active)
 {
 	bGrabBoxEnabled = Active;
-	OnRep_GrabBoxEnabled(Active);
+	OnRep_GrabBoxEnabled(!Active);
 }
 
-void AGrabBox::Server_ChangeDebugColor_Implementation(const FColor& Color)
-{
-	DebugColor = Color;
-}
 
