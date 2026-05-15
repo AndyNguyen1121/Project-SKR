@@ -54,6 +54,9 @@ public:
 	UPROPERTY()
 	AFightingCharacter* FightingCharacterOwner;
 
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeDebugColor(const FColor& Color);
+
 protected:
 	
 	virtual void BeginPlay() override;

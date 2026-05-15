@@ -23,6 +23,12 @@ ABoxBase::ABoxBase()
 	BoxCollider->SetCollisionProfileName(FName("OverlapAllDynamic"));
 }
 
+
+void ABoxBase::Server_ChangeDebugColor_Implementation(const FColor& Color)
+{
+	DebugColor = Color;
+}
+
 // Called when the game starts or when spawned
 void ABoxBase::BeginPlay()
 {

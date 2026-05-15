@@ -145,9 +145,3 @@ void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingChar
 	}
 }
 
-
-void AHitBox::Server_ChangeDebugColor_Implementation(const FColor& Color)
-{
-	DebugColor = Color;
-}
-

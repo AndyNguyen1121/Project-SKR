@@ -26,7 +26,10 @@ public:
 
 
 	UFUNCTION(BlueprintCallable)
-	void UpdateComboInfo(float comboSpinOutPercent);
+	void UpdateComboCount();
+
+	UFUNCTION(BlueprintCallable)
+	void UpdateComboMeter(float MeterPercent);
 protected:
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* ComboCountDisplay;

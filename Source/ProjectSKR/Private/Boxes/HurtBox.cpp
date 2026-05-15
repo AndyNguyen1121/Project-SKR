@@ -3,6 +3,8 @@
 
 #include "Boxes/HurtBox.h"
 #include "Components/BoxComponent.h"
+#include "GenericPlatform/GenericPlatformApplicationMisc.h"
+#include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 
 
@@ -22,10 +24,37 @@ void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 	SetActorEnableCollision(true);
 }
 
+void AHurtBox::OnRep_HurtBoxEnabled(bool Active)
+{
+	if (!Active)
+	{
+		SoftEnable();
+		Server_ChangeDebugColor(FColor::Green);
+	}
+	else
+	{
+		SoftDisable();
+		Server_ChangeDebugColor(FColor::White);
+
+	}
+}
+
+void AHurtBox::Server_SetHurtBoxEnabled_Implementation(bool Enabled)
+{
+	bHurtBoxEnabled = Enabled;
+	OnRep_HurtBoxEnabled(!Enabled);
+}
+
 // Called when the game starts or when spawned
 void AHurtBox::BeginPlay()
 {
 	Super::BeginPlay();
+}
+
+void AHurtBox::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AHurtBox, bHurtBoxEnabled)
 }
 
 void AHurtBox::DrawDebugBoxes(FColor Color)
@@ -39,4 +68,17 @@ void AHurtBox::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 }
+
+void AHurtBox::SoftDisable()
+{
+	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+}
+
+void AHurtBox::SoftEnable()
+{
+	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
+
+}
+
+
 

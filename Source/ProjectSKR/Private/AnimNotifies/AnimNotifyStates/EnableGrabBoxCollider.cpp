@@ -32,11 +32,6 @@ void UEnableGrabBoxCollider::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnim
 		if (Character->GetBoxManager() && Character->IsLocallyControlled())
 		{
 			BoxManager->SetAllGrabBoxesActive(true);
-
-			for (AGrabBox* GrabBox : BoxManager->AttachedGrabBoxes)
-			{
-				GrabBox->Server_ChangeDebugColor(FColor::Magenta);
-			}
 		}
 	}
 	
@@ -90,10 +85,5 @@ void UEnableGrabBoxCollider::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSe
 			return;
 
 		BoxManager->SetAllGrabBoxesActive(false);
-		for (AGrabBox* GrabBox : BoxManager->AttachedGrabBoxes)
-		{
-			GrabBox->Server_ChangeDebugColor(FColor::Orange);
-		}
-		DEBUG_ERR("Disable")
 	}
 }
