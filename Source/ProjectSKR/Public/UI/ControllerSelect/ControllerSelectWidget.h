@@ -24,6 +24,9 @@ public:
 	UFUNCTION()
 	void ConfirmCharacters();
 
+	UFUNCTION()
+	FPlatformUserId CreatePlayerID(int index);
+
 private:
 	FPlatformUserId GetPlatformFromBox(class UVerticalBox* VertBox);
 
@@ -45,4 +48,7 @@ protected:
 
 	UPROPERTY()
 	TArray<class UControllerIcon*> Controllers;
+
+	TArray<FPlatformUserId> PlatformIDs;
+	class UFightingGameInstance* instance;
 };

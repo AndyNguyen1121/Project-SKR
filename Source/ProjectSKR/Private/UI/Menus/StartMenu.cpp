@@ -32,8 +32,9 @@ void UStartMenu::NativeConstruct()
 		LocalControllers.Add(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), pawn->PlatformID));
 
 		LocalControllers[i]->Possess(pawn);
+		
 	}
-
+	//SetFocus();
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
 }
 

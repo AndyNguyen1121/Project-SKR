@@ -122,7 +122,7 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 		instance->Server_SetControllerPlatform(PlayersJoined, FPlatformUserId::CreateFromInternalId(PlayersJoined));
 	}
 
-	Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+	//Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
 
 	FActorSpawnParameters params;
 	

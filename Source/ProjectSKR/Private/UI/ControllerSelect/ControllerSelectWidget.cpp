@@ -18,7 +18,8 @@ void UControllerSelectWidget::NativeConstruct()
 
 	TArray<FInputDeviceId> ConnectedDevices;
 	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
-
+	
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	//UInputDeviceLibrary::GetAll
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	/*for (int j = 0; j < DeviceCount; j++) {
@@ -35,7 +36,8 @@ void UControllerSelectWidget::NativeConstruct()
 			icon->SetPlayerControllerIndex(i);
 			Controllers.Add(icon);
 			DefaultControllerBox->AddChild(icon);
-			icon->Platform = FPlatformUserId::CreateFromInternalId(i);
+			icon->Platform = CreatePlayerID(i);
+			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
 
 			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
@@ -44,38 +46,19 @@ void UControllerSelectWidget::NativeConstruct()
 			pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
 			pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
 
-			//UInputDeviceLibrary::Name
-
-			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Device %i"), ConnectedDevices[i].GetId()));
-			/*
-			if (IsValid(UGameplayStatics::GetPlayerController(GetWorld(), i))) {
-				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Valid Controller")));
-			}
-			else {
-				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("NOT Valid Controller")));
-			}
-
-			if (IsValid(pawn)) {
-				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Valid Pawn")));
-			}
-			else {
-				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("NOT Valid Pawn")));
-			}*/
-
-			//con->Possess(pawn);
 			UGameplayStatics::GetPlayerController(GetWorld(), i)->Possess(pawn);
 		
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	}
-	//if (DeviceCount < 1) {
-		//UGameplayStatics::CreatePlayer(GetWorld(), -1);
-	//}
+	//SetFocus();
 	
 }
 
 void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* IconToMove)
 {
+	
 	IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
+
 
 	switch (IconToMove->CurrentPosition)
 	{
@@ -85,34 +68,42 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 			IconToMove->RemoveFromParent();
 			Player1Box->AddChild(IconToMove);
 			
+			//IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
 		}
+		//else { IconToMove->CurrentPosition++; }
 		break;
 	case 1:
 		IconToMove->RemoveFromParent();
 		DefaultControllerBox->AddChild(IconToMove);
+		
+		//IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
 		break;
 	case 2:
 		if (!Player2Box->HasAnyChildren()) {
 			IconToMove->RemoveFromParent();
 			Player2Box->AddChild(IconToMove);
-			
 		}
+		//else { IconToMove->CurrentPosition--; }
 		break;
 	default:
 		break;
 	}
+
+	
+	
 }
 
 void UControllerSelectWidget::ConfirmCharacters()
 {
 	FPlatformUserId p1 = GetPlatformFromBox(Player1Box);
 	FPlatformUserId p2 = GetPlatformFromBox(Player2Box);
-	UFightingGameInstance* instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	//UFightingGameInstance* instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 
 	if (p1 != -1) {
 		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 0)->GetLocalPlayer()->SetPlatformUserId(p1);
 		//instance->Server_SetControllerID(0, Cast<UControllerIcon>(Player1Box->GetChildAt(0))->IconControllerID());
 		instance->Server_SetControllerPlatform(0, p1);
+		
 	}
 
 	if (p2 != -1) {
@@ -120,6 +111,26 @@ void UControllerSelectWidget::ConfirmCharacters()
 		//instance->Server_SetControllerID(1, p2);
 		instance->Server_SetControllerPlatform(1, p2);
 	}
+
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
+}
+
+FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
+{
+	if (instance->GetControllerPlatform(index) != -1) {
+		PlatformIDs.Add(instance->GetControllerPlatform(index));
+		return instance->GetControllerPlatform(index);
+	}
+
+	for (FPlatformUserId id : PlatformIDs) {
+		if (id == index) {
+			FPlatformUserId::CreateFromInternalId(-1);
+		}
+	}
+
+	FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index);
+
+	return createdID;
 }
 
 FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBox)
