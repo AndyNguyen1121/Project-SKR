@@ -47,6 +47,7 @@ void UControllerSelectWidget::NativeConstruct()
 			pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
 
 			UGameplayStatics::GetPlayerController(GetWorld(), i)->Possess(pawn);
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player %i platform %i"), i, icon->Platform.GetInternalId()));
 		
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	}
@@ -119,16 +120,26 @@ FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
 {
 	if (instance->GetControllerPlatform(index) != -1) {
 		PlatformIDs.Add(instance->GetControllerPlatform(index));
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Player %i platform %i"), index, instance->GetControllerPlatform(index).GetInternalId()));
 		return instance->GetControllerPlatform(index);
 	}
 
 	for (FPlatformUserId id : PlatformIDs) {
-		if (id == index) {
-			FPlatformUserId::CreateFromInternalId(-1);
+		if (id.GetInternalId() == index) {
+			/*if (index > 0) {
+				return CreatePlayerID(index--);
+			}*/
+			FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index-1);
+			PlatformIDs.Add(createdID);
+
+			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player %i Set to %i"), index, createdID.GetInternalId()));
+			return createdID;
 		}
 	}
 
 	FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index);
+	PlatformIDs.Add(createdID);
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player %i platform %i"), index, createdID.GetInternalId()));
 
 	return createdID;
 }

@@ -53,9 +53,10 @@ void UCharacterSelectUI::NativeConstruct() {
 	}
 
 	
-	for (size_t i = UGameplayStatics::GetNumLocalPlayerControllers(GetWorld()); i > 0; i--) {
+	/*for (size_t i = UGameplayStatics::GetNumPlayerControllers(GetWorld()); i > 0; i--) {
+		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Destroying")));
 		//UGameplayStatics::GetPlayerController(GetWorld(), i)->GetLocalPlayer()->BeginDestroy();
-	}
+	}*/
 
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
@@ -76,8 +77,8 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 
-		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(0).GetInternalId() == -1) {
-
+		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
 			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
@@ -88,6 +89,10 @@ void UCharacterSelectUI::NativeConstruct() {
 		ACharacterSelectPawn* Player2Pawn;
 
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
+		/*if (UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))) {
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn p1")));
+		}*/
+		
 		Player1Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 		Player1Pawn->Number = 0;
 		Player1Pawn->UI = this;
@@ -98,6 +103,10 @@ void UCharacterSelectUI::NativeConstruct() {
 		case EGameType::Local:
 
 			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1));
+			/*if (UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))) {
+				GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn p1")));
+			}*/
+
 			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 			Player2Pawn->Number = 1;
 			Player2Pawn->UI = this;
@@ -161,6 +170,7 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
 		LockInCharacter(hover->GetPlayerIndex(), true);
+		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[hover->GetPosition()]->GetCharacter());
 		return true;
 	}
 	return false;
@@ -219,17 +229,21 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 
 	if (PlayerIndex == 0) {
 		Character1Display->SetLockedInStatus(IsLockedIn);
+		Player1Locked = IsLockedIn;
 	}
 	else if (PlayerIndex == 1) {
+		Player2Locked = IsLockedIn;
 		Character2Display->SetLockedInStatus(IsLockedIn);
 	}
+	//  && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online) 
 
-	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+	if (Player1Locked && (Player2Locked || SelectType == EGameType::Online)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
 		BothCharacterLockedIn = true;
 		ConfirmWidget->AddToViewport();
 		FinishCharacterSelect();
 	}
+	
 }
 
 bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater)
