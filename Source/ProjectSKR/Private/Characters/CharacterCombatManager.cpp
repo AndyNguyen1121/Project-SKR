@@ -57,6 +57,7 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveCancelled)
 	DOREPLIFETIME(UCharacterCombatManager, ComboLimiter)
 	DOREPLIFETIME(UCharacterCombatManager, ComboMeter)
+	DOREPLIFETIME(UCharacterCombatManager, IFrames)
 }
 
 
@@ -80,6 +81,7 @@ void UCharacterCombatManager::FixedUpdate()
 	ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
+	HandleInvincibiltyFrames();
 }
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
@@ -148,13 +150,26 @@ void UCharacterCombatManager::HandleStunDuration()
 			ResetComboMeter();
 		}
 	}
-	/*else {
-		Server_UpdateComboCounter(-1);
-		if(IsValid(FightingCharacterOwner->PlayerHealthBar))
-			FightingCharacterOwner->PlayerHealthBar->StoppedTakingDamage_Implementation();
-	}
-	*/
+}
+
+void UCharacterCombatManager::HandleInvincibiltyFrames()
+{
+	if (!FightingCharacterOwner->HasAuthority())
+		return;
+
+	if (HitstopDuration > 0)
+		return;
 	
+	if (IFrames > 0)
+	{
+		--IFrames;
+
+		if (IFrames <= 0)
+		{
+			FightingCharacterOwner->GetBoxManager()->Server_SetAllHurtBoxesActive(true);
+		}
+	}
+
 }
 
 bool UCharacterCombatManager::CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes)
@@ -227,11 +242,12 @@ void UCharacterCombatManager::AddToComboMeter(int ComboAddition, int ComboStarte
 	}
 	
 	ComboMeter += ComboAddition;
-
+	DEBUG_ERR(FString::SanitizeFloat(ComboMeter))
+	DEBUG_ERR(FString::SanitizeFloat(ComboLimiter))
 	if (ComboMeter >= ComboLimiter)
 	{
 		ResetComboMeter();
-		//StartCoroutine(ActivateIFrames(15 + characterAnimator.stunDuration));
+		Server_SetInvincibilityFrames(15 + StunDuration);
 	}
 	else
 	{
@@ -341,6 +357,18 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		DEBUG_LOG("Crash")
 	}
 	return true;
+}
+
+void UCharacterCombatManager::Server_SetInvincibilityFrames_Implementation(int32 Frames)
+{
+	if (Frames <= 0)
+	{
+		IFrames = 0;
+		return;
+	}
+
+	IFrames = Frames;
+	FightingCharacterOwner->BoxManager->Server_SetAllHurtBoxesActive(false);
 }
 
 

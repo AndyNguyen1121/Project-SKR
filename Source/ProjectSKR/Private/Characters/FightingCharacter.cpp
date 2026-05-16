@@ -433,7 +433,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 
 		if (AnyPlayersAreAttackMoving)
 		{
-			InterpSpeed = 5000.f;
+			InterpSpeed = 10000.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
 			{
 				DEBUG_ERR("what")

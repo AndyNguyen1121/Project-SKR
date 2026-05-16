@@ -112,6 +112,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetCurrentAttackMoveVelocity(FVector Velocity);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetInvincibilityFrames(int32 Frames);
 	
 public:
 	// Flags
@@ -160,6 +163,10 @@ public:
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 StunDuration;
 
+	// IFrames
+	UPROPERTY(Replicated, VisibleAnywhere)
+	int32 IFrames;
+
 private:
 	void FixedUpdate();
 	
@@ -169,6 +176,8 @@ private:
 	void Multicast_Knockup(float KnockUpForce);
 
 	void HandleStunDuration();
+	
+	void HandleInvincibiltyFrames();
 
 	bool CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes);
 	

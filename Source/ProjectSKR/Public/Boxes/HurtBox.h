@@ -24,7 +24,7 @@ public:
 
 	void SoftEnable();
 
-	UPROPERTY(ReplicatedUsing = OnRep_HurtBoxEnabled)
+	UPROPERTY(ReplicatedUsing = OnRep_HurtBoxEnabled, VisibleAnywhere)
 	bool bHurtBoxEnabled;
 
 	UFUNCTION()
