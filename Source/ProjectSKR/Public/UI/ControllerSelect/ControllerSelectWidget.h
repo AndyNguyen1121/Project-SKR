@@ -24,8 +24,11 @@ public:
 	UFUNCTION()
 	void ConfirmCharacters();
 
+	UFUNCTION()
+	FPlatformUserId CreatePlayerID(int index);
+
 private:
-	int GetControllerIDFromBox(class UVerticalBox* VertBox);
+	FPlatformUserId GetPlatformFromBox(class UVerticalBox* VertBox);
 
 protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
@@ -45,4 +48,7 @@ protected:
 
 	UPROPERTY()
 	TArray<class UControllerIcon*> Controllers;
+
+	TArray<FPlatformUserId> PlatformIDs;
+	class UFightingGameInstance* instance;
 };

@@ -49,6 +49,7 @@ TSubclassOf<class AFightingCharacter> UFightingGameInstance::GetPlayerPawn(int I
 	return TSubclassOf<class AFightingCharacter>();
 }
 
+
 void UFightingGameInstance::Server_SetControllerID_Implementation(int PlayerIndex, int ControllerID)
 {
 	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));

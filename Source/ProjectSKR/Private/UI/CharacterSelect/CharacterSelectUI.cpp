@@ -51,7 +51,11 @@ void UCharacterSelectUI::NativeConstruct() {
 		}
 		
 	}
-	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Min Value (%f, %f)"), MinGridPos.X, MinGridPos.Y));
+
+	
+	for (size_t i = UGameplayStatics::GetNumLocalPlayerControllers(GetWorld()); i > 0; i--) {
+		//UGameplayStatics::GetPlayerController(GetWorld(), i)->GetLocalPlayer()->BeginDestroy();
+	}
 
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
@@ -68,7 +72,7 @@ void UCharacterSelectUI::NativeConstruct() {
 	
 	CheckAllOverlap();
 
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Player 1 Platform %i, Player 2 Platform %i"), GameInstance->GetControllerPlatform(0).GetInternalId(), GameInstance->GetControllerPlatform(1).GetInternalId()));
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Player 1 Platform %i, Player 2 Platform %i"), GameInstance->GetControllerPlatform(0).GetInternalId(), GameInstance->GetControllerPlatform(1).GetInternalId()));
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 
@@ -97,6 +101,9 @@ void UCharacterSelectUI::NativeConstruct() {
 			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 			Player2Pawn->Number = 1;
 			Player2Pawn->UI = this;
+			if (GameInstance->GetControllerPlatform(1) == -1) {
+				GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
+			}
 			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->Possess(Player2Pawn);
 			break;
 		case EGameType::Training:
