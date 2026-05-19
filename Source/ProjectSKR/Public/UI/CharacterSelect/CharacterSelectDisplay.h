@@ -27,7 +27,7 @@ public:
 	void SetLockedInStatus(bool isLockedIn);
 
 	UFUNCTION()
-	bool GetIsLockedIn() { return IsLockedIn; }
+	bool GetIsLockedIn();
 protected:
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UTextBlock* CharacterNameDisplay;

@@ -28,29 +28,34 @@ void UControllerSelectWidget::NativeConstruct()
 	
 		
 	FActorSpawnParameters Params;
+
+	FInputModeGameAndUI mode;
 	for (int i = 0; i < DeviceCount && i < 4; i++) {
 	
 			
-			UControllerIcon* icon = CreateWidget<UControllerIcon>(GetWorld(), ControllerWidget);
-			icon->IconControllerID = ConnectedDevices[i].GetId();
-			icon->SetPlayerControllerIndex(i);
-			Controllers.Add(icon);
-			DefaultControllerBox->AddChild(icon);
-			icon->Platform = CreatePlayerID(i);
+		UControllerIcon* icon = CreateWidget<UControllerIcon>(GetWorld(), ControllerWidget);
+		icon->IconControllerID = ConnectedDevices[i].GetId();
+		icon->SetPlayerControllerIndex(i);
+		Controllers.Add(icon);
+		DefaultControllerBox->AddChild(icon);
+		icon->Platform = CreatePlayerID(i);
 			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
-
-			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
+		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
 			AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
-			pawn->ControllerToMove = Controllers[i];
-			pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
-			pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
+		pawn->ControllerToMove = Controllers[i];
+		pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
+		pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
 
-			UGameplayStatics::GetPlayerController(GetWorld(), i)->Possess(pawn);
+		UGameplayStatics::GetPlayerController(GetWorld(), i)->Possess(pawn);
+		UGameplayStatics::GetPlayerController(GetWorld(), i)->SetInputMode(mode);
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player %i platform %i"), i, icon->Platform.GetInternalId()));
 		
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	}
 	//SetFocus();
+
+
 	
 }
 
@@ -115,24 +120,6 @@ void UControllerSelectWidget::ConfirmCharacters()
 	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
 }
 
-FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
-{
-	if (instance->GetControllerPlatform(index) != -1) {
-		PlatformIDs.Add(instance->GetControllerPlatform(index));
-		return instance->GetControllerPlatform(index);
-	}
-
-	for (FPlatformUserId id : PlatformIDs) {
-		if (id == index) {
-			FPlatformUserId::CreateFromInternalId(-1);
-		}
-	}
-
-	FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index);
-
-	return createdID;
-}
-
 FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBox)
 {
 	if (VertBox->HasAnyChildren()) {
@@ -142,5 +129,37 @@ FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBo
 	}
 	return FPlatformUserId::CreateFromInternalId(-1);
 }
+
+FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
+{
+	if (instance->GetControllerPlatform(index) != -1) {
+		PlatformIDs.Add(instance->GetControllerPlatform(index));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Player %i platform %i"), index, instance->GetControllerPlatform(index).GetInternalId()));
+		return instance->GetControllerPlatform(index);
+	}
+
+	for (FPlatformUserId id : PlatformIDs) {
+		if (id.GetInternalId() == index) {
+			/*if (index > 0) {
+				return CreatePlayerID(index--);
+			}*/
+			FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index - 1);
+			PlatformIDs.Add(createdID);
+
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player %i Set to %i"), index, createdID.GetInternalId()));
+			return createdID;
+		}
+
+		FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index);
+		PlatformIDs.Add(createdID);
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player %i platform %i"), index, createdID.GetInternalId()));
+
+		return createdID;
+	}
+
+	return FPlatformUserId::CreateFromInternalId(-1);
+}
+
+	
 
 

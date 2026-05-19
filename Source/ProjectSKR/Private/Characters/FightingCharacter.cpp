@@ -27,6 +27,7 @@
 
 
 
+
 // Sets default values
 AFightingCharacter::AFightingCharacter()
 {
@@ -738,6 +739,10 @@ void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
 	Health = FMath::Max(0, Health - Damage);
 	Multicast_OnDamageTaken(Health);
+
+	if (Health <= 0) {
+		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::EndRound);
+	}
 }
 
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)

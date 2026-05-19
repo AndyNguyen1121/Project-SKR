@@ -48,43 +48,6 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 	
 }
-/*
-
-AFightingCharacter* AFightingGameMode::PlayerJoined(APlayerController* Player)
-{
-	
-
-	APawn* Pawn = Player->GetPawnOrSpectator();
-	if (!Pawn) return nullptr;
-
-	AFightingGameState* FS = GetGameState<AFightingGameState>();
-	if (!FS) return nullptr;
-
-	AFightingCharacter* CurrentFightingCharacter = nullptr;
-
-	if (!FS->Player1)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-		{
-			CurrentFightingCharacter = FightingCharacter;
-			FS->Player1 = FightingCharacter;
-			ControllerOne = Player;
-		}
-	}
-	else if (!FS->Player2)
-	{
-		if (AFightingCharacter* FightingCharacter = Cast<AFightingCharacter>(Pawn))
-		{
-			CurrentFightingCharacter = FightingCharacter;
-			FS->Player2 = FightingCharacter;
-			ControllerTwo = Player;
-		}
-	}
-
-	FS->HandlePlayerJoined();
-	return CurrentFightingCharacter;
-}*/
-
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
@@ -99,28 +62,11 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 		return; 
 	}
 
-	//Player->GetLocalPlayer();
-	//AFightingPlayerController* con = Cast<AFightingPlayerController>(Player); //TSubclassOf<class AFightingCharacter>()
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("P1 Chose: %s"), *con->ChosenCharacter->GetFName().ToString()));
-	/*if (con->ChosenCharacter.Get() != nullptr) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("%i Valid Subclass"), PlayersJoined));
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("%i NOT Valid Subclass"), PlayersJoined));
-	}*/
-
-	/*
-	if (instance->GetPlayerPawn(PlayersJoined) == TSubclassOf<class AFightingCharacter>()) {
-		if (AFightingPlayerController* con = Cast<AFightingPlayerController>(Player)) {
-			instance->Server_SetPlayerCharacterByIndex(PlayersJoined, con->ChosenCharacter);
-		}
-		else {
-			return;
-		}
-	}*/
 
 	if(instance->GetControllerID(PlayersJoined) == -1 && Player->GetLocalPlayer())
-		instance->Server_SetControllerID(PlayersJoined, Player->GetLocalPlayer()->GetControllerId());
+		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+		//Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+		//instance->Server_SetControllerID(PlayersJoined, Player->GetLocalPlayer()->GetControllerId());
 
 	//Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
 
@@ -130,7 +76,10 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
 	Player->UnPossess();
 	Player->Possess(pawn);
+
 	PlayersJoined++;
+
+	
 
 	AFightingGameState* FS = GetGameState<AFightingGameState>();
 	if (!FS) return;

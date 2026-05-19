@@ -25,9 +25,10 @@ enum class EGameState : uint8 {
 	Playing = 1,
 	Menu = 2,
 	PreRound = 3,
-	WaitingForConnection = 4,
-	Paused = 5,
-	Super = 6
+	EndRound = 4,
+	WaitingForConnection = 5,
+	Paused = 6,
+	Super = 7
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGameStateChange, EGameState, NewGameState);

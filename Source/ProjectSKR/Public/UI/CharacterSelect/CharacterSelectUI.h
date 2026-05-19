@@ -119,4 +119,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class ACharacterSelectPawn> PlayerToSpawn;
  
+	bool Player1Locked = false;
+	bool Player2Locked = false;
 };

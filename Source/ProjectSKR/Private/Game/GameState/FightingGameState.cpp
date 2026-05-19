@@ -118,8 +118,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 	}
 
 	
-	if (Player1 && Player2)
+	if (Player1 && Player2) {
 		HandlePlayerJoined();
+	}
 }
 
 void AFightingGameState::SetGameType(EGameType gametype)

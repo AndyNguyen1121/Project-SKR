@@ -24,7 +24,7 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	//CharacterGrid->GetC
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+	
 
 	//Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic();
 
@@ -51,53 +51,62 @@ void UCharacterSelectUI::NativeConstruct() {
 		}
 		
 	}
+	
 
 	
-	for (size_t i = UGameplayStatics::GetNumLocalPlayerControllers(GetWorld()); i > 0; i--) {
-		//UGameplayStatics::GetPlayerController(GetWorld(), i)->GetLocalPlayer()->BeginDestroy();
-	}
+		for (size_t i = 0; i < NumberOfPlayers; i++) {
 
-	for (size_t i = 0; i < NumberOfPlayers; i++) {
-
-		FString name = FString::Printf(TEXT("Players%iHover"), i);
-		UPlayerCharacterHover* hover = WidgetTree->ConstructWidget<UPlayerCharacterHover>(UPlayerCharacterHover::StaticClass(), FName(*FString::Printf(TEXT("Player%iHover"), i)));
-		Players.Add(hover);
-		UGridSlot* c = CharacterGrid->AddChildToGrid(hover, 0, 0);
-		c->SetLayer(1);
-		hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
-		hover->MoveHover();
-		hover->SetPlayerIndex(i);
-		LoadPlayerDisplayData(i);
-	}
+			FString name = FString::Printf(TEXT("Players%iHover"), i);
+			UPlayerCharacterHover* hover = WidgetTree->ConstructWidget<UPlayerCharacterHover>(UPlayerCharacterHover::StaticClass(), FName(*FString::Printf(TEXT("Player%iHover"), i)));
+			Players.Add(hover);
+			UGridSlot* c = CharacterGrid->AddChildToGrid(hover, 0, 0);
+			c->SetLayer(1);
+			hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
+			hover->MoveHover();
+			hover->SetPlayerIndex(i);
+			LoadPlayerDisplayData(i);
+		}
 	
 	CheckAllOverlap();
+	
 
 	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Player 1 Platform %i, Player 2 Platform %i"), GameInstance->GetControllerPlatform(0).GetInternalId(), GameInstance->GetControllerPlatform(1).GetInternalId()));
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 
-		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(0).GetInternalId() == -1) {
-
+		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
 			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
 		
+		SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 		FActorSpawnParameters params;
 		ACharacterSelectPawn* Player1Pawn;
 		ACharacterSelectPawn* Player2Pawn;
+		FInputModeGameAndUI mode;
 
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
+		/*if (UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))) {
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn p1")));
+		}*/
+		
 		Player1Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 		Player1Pawn->Number = 0;
 		Player1Pawn->UI = this;
 		UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))->Possess(Player1Pawn);
+		UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))->SetInputMode(mode);
 
 		switch (SelectType)
 		{
 		case EGameType::Local:
 
 			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1));
+			/*if (UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))) {
+				GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn p1")));
+			}*/
+
 			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 			Player2Pawn->Number = 1;
 			Player2Pawn->UI = this;
@@ -105,18 +114,29 @@ void UCharacterSelectUI::NativeConstruct() {
 				GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 			}
 			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->Possess(Player2Pawn);
+			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->SetInputMode(mode);
 			break;
 		case EGameType::Training:
 			Player1Pawn->OnDoneWithPlayer.BindDynamic(this, &UCharacterSelectUI::DoneWithPlayer);
 
 			break;
 		case EGameType::Online:
-
+			Character2Display->SetVisibility(ESlateVisibility::Hidden);
+			if (Players.Num() > 1) {
+				UPlayerCharacterHover* toDelete = Players[1];
+				Players.RemoveAt(1);
+				//toDelete->RemoveFromParent();
+				CharacterGrid->RemoveChild(toDelete);
+				Players[0]->ToggleTexture(false);
+			}
 			break;
 		default:
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn set up")));
 			break;
 		}
+		
 		});
+	
 }
 
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
@@ -161,6 +181,7 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
 		LockInCharacter(hover->GetPlayerIndex(), true);
+		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[hover->GetPosition()]->GetCharacter());
 		return true;
 	}
 	return false;
@@ -219,17 +240,21 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 
 	if (PlayerIndex == 0) {
 		Character1Display->SetLockedInStatus(IsLockedIn);
+		Player1Locked = IsLockedIn;
 	}
 	else if (PlayerIndex == 1) {
+		Player2Locked = IsLockedIn;
 		Character2Display->SetLockedInStatus(IsLockedIn);
 	}
+	//  && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online) 
 
-	if (Character1Display->GetIsLockedIn() && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online)) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+	if (Player1Locked && (Player2Locked || SelectType == EGameType::Online)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
 		BothCharacterLockedIn = true;
 		ConfirmWidget->AddToViewport();
 		FinishCharacterSelect();
 	}
+	
 }
 
 bool UCharacterSelectUI::RandomSelect(URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater)
