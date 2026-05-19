@@ -591,6 +591,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	}
 	FVector KnockBackDir = -FightingCharacterOwner->ClampDirToEnemy(AttackVelocity);
 	FightingCharacterOwner->SetActorRotation(KnockBackDir.Rotation(), ETeleportType::None);
+	FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
 }
 
 void UCharacterCombatManager::ProcessStun(int32 StunFrames)

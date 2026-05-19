@@ -18,7 +18,7 @@
 UCharacterActionManager::UCharacterActionManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
-	SetIsReplicated(true);
+	SetIsReplicatedByDefault(true);
 }
 
 void UCharacterActionManager::BeginPlay()
