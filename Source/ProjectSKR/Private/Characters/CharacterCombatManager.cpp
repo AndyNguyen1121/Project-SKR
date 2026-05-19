@@ -210,8 +210,8 @@ void UCharacterCombatManager::HandleHitstopDuration()
 		if (HitstopDuration == 0)
 		{
 			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
-			FightingCharacterOwner->GetCharacterMovement()->Velocity = LastVelocityBeforeHitstun;
-			CONSOLE_WARN(LastVelocityBeforeHitstun.ToString())
+			FightingCharacterOwner->GetCharacterMovement()->Velocity = PendingAttackMoveVelocity;
+			CONSOLE_WARN(PendingAttackMoveVelocity.ToString())
 		}
 		else
 		{
@@ -498,6 +498,7 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = FightingCharacterOwner->ClampDirToEnemy(AttackVelocity) * FinalKnockbackDistance;
+	PendingAttackMoveVelocity = KnockBackDir;
 	ActivateAttackMovement(KnockBackDir, true);
 }
 
@@ -520,7 +521,7 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 	{
 		FinalKnockupForce = AttackAttributes.AttributesAgainstAerials.AerialKnockUp;
 	}
-		
+	PendingAttackMoveVelocity.Z = FinalKnockupForce;
 	if (FinalKnockupForce > 0)	
 		Knockup(FinalKnockupForce);
 }
@@ -662,7 +663,6 @@ void UCharacterCombatManager::SetHitstopDuration(int32 HitStopFrames)
 	
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		LastVelocityBeforeHitstun = FightingCharacterOwner->GetCharacterMovement()->Velocity;
 		HitstopDuration = HitStopFrames;
 	}
 	else
