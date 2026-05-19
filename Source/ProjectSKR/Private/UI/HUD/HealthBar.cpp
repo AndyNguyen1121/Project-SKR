@@ -48,7 +48,7 @@ void UHealthBar::HandleAnimateRedBar(FRedBarInfo& RedBarInfo, float InDeltaTime)
 	}
 }
 
-void UHealthBar::StartTakingDamage(AFightingCharacter* Character)
+void UHealthBar::StartTakingDamage(AFightingCharacter* Character, float RemainingHealth)
 {
 	if (!IsValid(Character))
 		return;
