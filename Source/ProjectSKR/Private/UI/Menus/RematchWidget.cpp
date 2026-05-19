@@ -4,6 +4,7 @@
 #include "UI/Menus/RematchWidget.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/Button.h"
+#include "Game/GameState/FightingGameState.h"
 
 void URematchWidget::NativeConstruct()
 {
@@ -16,15 +17,20 @@ void URematchWidget::NativeConstruct()
 
 void URematchWidget::Rematch()
 {
+	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::PreRound);
+
+
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), RematchWorld);
 }
 
 void URematchWidget::CharacterSelect()
 {
+	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), CharacterSelectWorld);
 }
 
 void URematchWidget::MainMenu()
 {
+	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), MainMenuWorld);
 }

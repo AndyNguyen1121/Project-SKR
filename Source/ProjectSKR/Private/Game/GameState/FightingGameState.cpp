@@ -254,10 +254,12 @@ void AFightingGameState::HandleRematch()
 
 	FInputModeGameAndUI input;
 	input.SetWidgetToFocus(widget->GetCachedWidget());
-	input.SetHideCursorDuringCapture(false);
+	//input.SetHideCursorDuringCapture(true);
 
 	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId())->SetInputMode(input);
+	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId())->bShowMouseCursor = true;
 	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId())->SetInputMode(input);
+	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId())->bShowMouseCursor = true;
 }
 
 void AFightingGameState::HandleNoConUIConnection()
