@@ -20,6 +20,10 @@ void UStartMenu::NativeConstruct()
 	TArray<FInputDeviceId> ConnectedDevices;
 	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
 	FActorSpawnParameters Params;
+	FInputModeGameAndUI mode;
+
+	mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	mode.SetWidgetToFocus(this->GetAccessibleWidget());
 
 	for (size_t i = 0; i < DeviceCount && i < 4; i++) {
 
@@ -32,6 +36,8 @@ void UStartMenu::NativeConstruct()
 		LocalControllers.Add(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), pawn->PlatformID));
 
 		LocalControllers[i]->Possess(pawn);
+
+		LocalControllers[i]->SetInputMode(mode);
 		
 	}
 	//SetFocus();

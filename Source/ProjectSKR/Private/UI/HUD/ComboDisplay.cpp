@@ -49,8 +49,8 @@ void UComboDisplay::RegisterPlayer(AFightingCharacter* player)
 
 void UComboDisplay::UpdateComboCount()
 {
-	ComboCountDisplay->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
-	ComboSpinOutMeter->SetVisibility(ComboCount >= 1 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	ComboCountDisplay->SetVisibility(ComboCount >= 0 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
+	ComboSpinOutMeter->SetVisibility(ComboCount >= 0 ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ComboCount++;
 	//GEngine->AddOnScreenDebugMessage(-1, 2.0f, FColor::Red, FString::Printf(TEXT("combo count %i"), ComboCount));
 	

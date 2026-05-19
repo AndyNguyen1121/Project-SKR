@@ -14,6 +14,12 @@ void UMainMenu::NativeConstruct()
 	LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
 	TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
 
+	FInputModeGameAndUI mode;
+
+	mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	mode.SetWidgetToFocus(this->GetAccessibleWidget());
+	UGameplayStatics::GetPlayerController(GetWorld(), 0)->SetInputMode(mode);
+
 	Super::NativeConstruct();
 }
 

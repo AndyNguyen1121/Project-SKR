@@ -24,7 +24,7 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	//CharacterGrid->GetC
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+	
 
 	//Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic();
 
@@ -51,22 +51,24 @@ void UCharacterSelectUI::NativeConstruct() {
 		}
 		
 	}
+	
 
+	
+		for (size_t i = 0; i < NumberOfPlayers; i++) {
 
-	for (size_t i = 0; i < NumberOfPlayers; i++) {
-
-		FString name = FString::Printf(TEXT("Players%iHover"), i);
-		UPlayerCharacterHover* hover = WidgetTree->ConstructWidget<UPlayerCharacterHover>(UPlayerCharacterHover::StaticClass(), FName(*FString::Printf(TEXT("Player%iHover"), i)));
-		Players.Add(hover);
-		UGridSlot* c = CharacterGrid->AddChildToGrid(hover, 0, 0);
-		c->SetLayer(1);
-		hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
-		hover->MoveHover();
-		hover->SetPlayerIndex(i);
-		LoadPlayerDisplayData(i);
-	}
+			FString name = FString::Printf(TEXT("Players%iHover"), i);
+			UPlayerCharacterHover* hover = WidgetTree->ConstructWidget<UPlayerCharacterHover>(UPlayerCharacterHover::StaticClass(), FName(*FString::Printf(TEXT("Player%iHover"), i)));
+			Players.Add(hover);
+			UGridSlot* c = CharacterGrid->AddChildToGrid(hover, 0, 0);
+			c->SetLayer(1);
+			hover->LoadCharacterHoverData(c, DefaultTexture, i % 2 == 1 ? TopHalfTexture : BottomHalfTexture, PlayerHoverColors[i]);
+			hover->MoveHover();
+			hover->SetPlayerIndex(i);
+			LoadPlayerDisplayData(i);
+		}
 	
 	CheckAllOverlap();
+	
 
 	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Player 1 Platform %i, Player 2 Platform %i"), GameInstance->GetControllerPlatform(0).GetInternalId(), GameInstance->GetControllerPlatform(1).GetInternalId()));
 
@@ -78,10 +80,12 @@ void UCharacterSelectUI::NativeConstruct() {
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
 		
+		SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 		FActorSpawnParameters params;
 		ACharacterSelectPawn* Player1Pawn;
 		ACharacterSelectPawn* Player2Pawn;
+		FInputModeGameAndUI mode;
 
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
 		/*if (UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))) {
@@ -92,6 +96,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		Player1Pawn->Number = 0;
 		Player1Pawn->UI = this;
 		UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))->Possess(Player1Pawn);
+		UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0))->SetInputMode(mode);
 
 		switch (SelectType)
 		{
@@ -109,18 +114,29 @@ void UCharacterSelectUI::NativeConstruct() {
 				GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 			}
 			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->Possess(Player2Pawn);
+			UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1))->SetInputMode(mode);
 			break;
 		case EGameType::Training:
 			Player1Pawn->OnDoneWithPlayer.BindDynamic(this, &UCharacterSelectUI::DoneWithPlayer);
 
 			break;
 		case EGameType::Online:
-
+			Character2Display->SetVisibility(ESlateVisibility::Hidden);
+			if (Players.Num() > 1) {
+				UPlayerCharacterHover* toDelete = Players[1];
+				Players.RemoveAt(1);
+				//toDelete->RemoveFromParent();
+				CharacterGrid->RemoveChild(toDelete);
+				Players[0]->ToggleTexture(false);
+			}
 			break;
 		default:
+			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn set up")));
 			break;
 		}
+		
 		});
+	
 }
 
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
