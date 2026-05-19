@@ -160,13 +160,14 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	Super::PossessedBy(NewController);
 
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Pawn name %s"), *NewController->GetPawn()->GetName()));
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Possessed Pawn")));
+	
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
 
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
 	{
 		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
 		{
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Joining")));
 			GameState->JoinPlayer(PlayerController);
 			PlayerController->ClientSetViewTarget(CachedCamera);
 		}
@@ -177,6 +178,7 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 	{
 		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
 		{
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Setting Context")));
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
 	}

@@ -13,34 +13,20 @@ void ALocalFightingGameState::BeginPlay()
 	Super::BeginPlay();
 	
 	Camera = Cast<AFightingGameCamera>(GetWorld()->SpawnActor(CameraBP));
-	BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
-	BattleUI->AddToViewport();
 }
 
 void ALocalFightingGameState::JoinPlayer(APlayerController* Controller)
 {
 	Super::JoinPlayer(Controller);
 
-	if (BattleUI == nullptr) {
-		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
-		BattleUI->AddToViewport();
-	}
-
 	if (IsValid(Player1) && IsValid(Player2))
 	{
+		if (BattleUI == nullptr) {
+			BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
+			BattleUI->AddToViewport();
+		}
+
 		BattleUI->RegisterPlayer1(Player1);
 		BattleUI->RegisterPlayer2(Player2);
-	}
-	if (IsValid(Player1)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player 1 Valid")));
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 NOT Valid")));
-	}
-	if (IsValid(Player2)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player 2 Valid")));
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 2 NOT Valid")));
 	}
 }
