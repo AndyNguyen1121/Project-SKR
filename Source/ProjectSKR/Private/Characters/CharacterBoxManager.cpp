@@ -57,6 +57,8 @@ void UCharacterBoxManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>&
 	DOREPLIFETIME(UCharacterBoxManager, AttachedHitBoxes);
 	DOREPLIFETIME(UCharacterBoxManager, AttachedGrabBoxes);
 	DOREPLIFETIME(UCharacterBoxManager, AttachedHurtBoxes);
+	DOREPLIFETIME(UCharacterBoxManager, ActiveHurtBoxes);
+
 }
 
 void UCharacterBoxManager::Server_InitializeBoxes_Implementation(UFightingCharacterDataAsset* BoxDataAsset, int SetIndex)
@@ -147,6 +149,17 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 	
 	//Box->InitializeBox(BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
 	Multicast_InitializeBox(Box, BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
+
+	if (AHurtBox* HurtBox = Cast<AHurtBox>(Box))
+	{
+		if (FightingCharacterOwner->GetCombatManager()->IFrames > 0)
+		{
+			HurtBox->Server_SetHurtBoxEnabled(false);
+		}
+		else
+		{
+			HurtBox->Server_SetHurtBoxEnabled(true);		}
+	}
 	
 }
 
@@ -258,7 +271,7 @@ void UCharacterBoxManager::SetAllGrabBoxesActive(bool SetActive)
 	}
 }
 
-void UCharacterBoxManager::SetAllHurtBoxesActive(bool SetActive)
+void UCharacterBoxManager::Server_SetAllHurtBoxesActive_Implementation(bool SetActive)
 {
 	if (AttachedHurtBoxes.IsEmpty())
 	{
@@ -283,6 +296,11 @@ void UCharacterBoxManager::SetAllHurtBoxesActive(bool SetActive)
 	{
 		ActiveHurtBoxes = 0;
 	}
+}
+
+void UCharacterBoxManager::Client_SetAllHurtBoxesActive_Implementation(bool SetActive)
+{
+	//SetAllHurtBoxesActive(SetActive);
 }
 
 TArray<AActor*> UCharacterBoxManager::RetrieveBoxActors(const EBoxType BoxType)

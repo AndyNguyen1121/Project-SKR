@@ -2,6 +2,9 @@
 
 
 #include "Boxes/HurtBox.h"
+
+#include "Characters/CharacterCombatManager.h"
+#include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "GenericPlatform/GenericPlatformApplicationMisc.h"
 #include "Net/UnrealNetwork.h"
@@ -20,7 +23,12 @@ AHurtBox::AHurtBox()
 void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
 	Super::InitializeBox(BoxInfo, FightingCharacter, IndexInSet, IndexInInfo, DataAsset);
-	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
+	
+	if (FightingCharacter->GetCombatManager()->IFrames <= 0)
+	{
+		BoxCollider->SetCollisionProfileName(FName("HurtBox"));
+	}
+	
 	SetActorEnableCollision(true);
 }
 
@@ -35,7 +43,6 @@ void AHurtBox::OnRep_HurtBoxEnabled(bool Active)
 	{
 		SoftDisable();
 		Server_ChangeDebugColor(FColor::White);
-
 	}
 }
 
@@ -77,7 +84,6 @@ void AHurtBox::SoftDisable()
 void AHurtBox::SoftEnable()
 {
 	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
-
 }
 
 

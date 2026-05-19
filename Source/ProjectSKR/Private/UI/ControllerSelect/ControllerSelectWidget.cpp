@@ -134,6 +134,9 @@ FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
 
 			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player %i Set to %i"), index, createdID.GetInternalId()));
 			return createdID;
+
+		if (id == index) {
+			FPlatformUserId::CreateFromInternalId(-1);
 		}
 	}
 

@@ -62,9 +62,11 @@ public:
 	UFUNCTION()
 	void SetAllGrabBoxesActive(bool SetActive);
 
-	UFUNCTION()
-	void SetAllHurtBoxesActive(bool SetActive);
-	
+	UFUNCTION(Server, Reliable)
+	void Server_SetAllHurtBoxesActive(bool SetActive);
+
+	UFUNCTION(Client, Reliable)
+	void Client_SetAllHurtBoxesActive(bool SetActive);
 
 	UFUNCTION()
 	TArray<AActor*> RetrieveBoxActors(const EBoxType BoxType);
@@ -85,10 +87,11 @@ public:
 
 	UPROPERTY(Replicated, VisibleAnywhere)
 	TArray<AHurtBox*> AttachedHurtBoxes;
-
-
+	
 	int ActiveHitboxes;
 	int ActiveGrabBoxes;
+
+	UPROPERTY(Replicated, VisibleAnywhere)
 	int ActiveHurtBoxes;
 
 private:
@@ -131,5 +134,4 @@ private:
 
 	UPROPERTY(VisibleAnywhere)
 	TArray<AGrabBox*> GrabBoxPool;
-	
 };

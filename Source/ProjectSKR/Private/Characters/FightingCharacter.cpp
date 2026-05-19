@@ -433,7 +433,7 @@ void AFightingCharacter::HandlePushBoxCollision()
 
 		if (AnyPlayersAreAttackMoving)
 		{
-			InterpSpeed = 5000.f;
+			InterpSpeed = 10000.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
 			{
 				DEBUG_ERR("what")
@@ -729,15 +729,15 @@ void AFightingCharacter::FixedUpdate(float DeltaTime)
 	EvaluateGravityCurve(DeltaTime);
 }
 
-void AFightingCharacter::Multicast_OnDamageTaken_Implementation()
+void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingHealth)
 {
-	OnDamageTaken.Broadcast(this);
+	OnDamageTaken.Broadcast(this, RemainingHealth);
 }
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
-	Multicast_OnDamageTaken();
 	Health = FMath::Max(0, Health - Damage);
+	Multicast_OnDamageTaken(Health);
 }
 
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)

@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "../../../Public/AnimNotifies/AnimNotifies/SwitchTransitionsToDDA.h"
+#include "../../../Public/AnimNotifies/SingleFireAnimNotifies/SwitchTransitionsToDDA.h"
 
 #include "Characters/FightingCharacter.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"

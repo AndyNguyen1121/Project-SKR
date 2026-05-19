@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AnimNotifies/AnimNotifies/MoveCharacter.h"
+#include "AnimNotifies/SingleFireAnimNotifies/MoveCharacter.h"
 
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterCombatManager.h"

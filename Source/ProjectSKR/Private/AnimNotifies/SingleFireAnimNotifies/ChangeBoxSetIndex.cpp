@@ -1,7 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AnimNotifies/AnimNotifies/ChangeBoxSetIndex.h"
+#include "AnimNotifies/SingleFireAnimNotifies/ChangeBoxSetIndex.h"
 
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/FightingCharacter.h"

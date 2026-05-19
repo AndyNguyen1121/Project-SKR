@@ -52,11 +52,6 @@ void UCharacterSelectUI::NativeConstruct() {
 		
 	}
 
-	
-	/*for (size_t i = UGameplayStatics::GetNumPlayerControllers(GetWorld()); i > 0; i--) {
-		GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Destroying")));
-		//UGameplayStatics::GetPlayerController(GetWorld(), i)->GetLocalPlayer()->BeginDestroy();
-	}*/
 
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 
