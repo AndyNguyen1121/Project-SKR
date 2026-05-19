@@ -16,7 +16,7 @@ void UMainMenu::NativeConstruct()
 
 	FInputModeGameAndUI mode;
 
-	mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	//mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
 	mode.SetWidgetToFocus(this->GetAccessibleWidget());
 	UGameplayStatics::GetPlayerController(GetWorld(), 0)->SetInputMode(mode);
 

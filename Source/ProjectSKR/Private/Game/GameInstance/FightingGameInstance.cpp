@@ -52,7 +52,7 @@ TSubclassOf<class AFightingCharacter> UFightingGameInstance::GetPlayerPawn(int I
 
 void UFightingGameInstance::Server_SetControllerID_Implementation(int PlayerIndex, int ControllerID)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));
 	if (PlayerIndex == 0) { Player1ControllerID = ControllerID; }
 	if (PlayerIndex == 1) { Player2ControllerID = ControllerID; }
 }
@@ -68,6 +68,7 @@ FPlatformUserId UFightingGameInstance::GetControllerPlatform(int PlayerIndex)
 {
 	if (PlayerIndex == 0) { return Player1Platform; }
 	if (PlayerIndex == 1) { return Player2Platform; }
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("NO PLATFORM for index: %i"), PlayerIndex));
 	return FPlatformUserId::CreateFromInternalId(-1);
 }
 

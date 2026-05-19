@@ -36,7 +36,7 @@ AFightingCharacter* AFightingGameState::GetPlayerTwo()
 void AFightingGameState::UpdateGameState(EGameState NewState)
 {
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Updating")));
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Current State: %s\nNew State: %s"), *UEnum::GetValueAsString(CurrentGameState), *UEnum::GetValueAsString(NewState))); //, *UEnum::GetValueAsString<EGameState>(NewState) 
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Current State: %s\nNew State: %s"), *UEnum::GetValueAsString(CurrentGameState), *UEnum::GetValueAsString(NewState))); //, *UEnum::GetValueAsString<EGameState>(NewState) 
 	if (NewState == CurrentGameState) { return; }
 	CurrentGameState = NewState;
 	OnGameStateChange.Broadcast(CurrentGameState);
@@ -46,22 +46,22 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 	{
 	case EGameState::Playing:
 		IsRunning = true;
-		ChangeCharacterInput(true);
+		//ChangeCharacterInput(true);
 		break;
 	case EGameState::Menu:
-		ChangeCharacterInput(false);
+		//ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::PreRound:
-		ChangeCharacterInput(false);
+		//ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::WaitingForConnection:
-		ChangeCharacterInput(false);
+		//ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Paused:
-		ChangeCharacterInput(false);
+		//ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Super:

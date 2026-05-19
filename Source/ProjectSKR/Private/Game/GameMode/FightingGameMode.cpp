@@ -51,24 +51,18 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
-	/*if (PlayerStarts.IsEmpty()) {
-		UGameplayStatics::GetAllActorsOfClass(this, APlayerStart::StaticClass(), PlayerStarts);
-		//SpawnPlayer(Player);
-		//return;
-	}*/
 
-	if (!PlayerStarts.IsValidIndex(PlayersJoined)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Index of join")));
-		return; 
+	if (instance->GetControllerPlatform(PlayersJoined) != -1 && Player->GetLocalPlayer()) {
+		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+	}
+	else if (instance->GetControllerPlatform(PlayersJoined) == -1) {
+		FPlatformUserId id = FPlatformUserId::CreateFromInternalId(PlayersJoined);
+		instance->Server_SetControllerPlatform(PlayersJoined, id);
+		Player->GetLocalPlayer()->SetPlatformUserId(id);
 	}
 
-
-	if(instance->GetControllerID(PlayersJoined) == -1 && Player->GetLocalPlayer())
-		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
-		//Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
-		//instance->Server_SetControllerID(PlayersJoined, Player->GetLocalPlayer()->GetControllerId());
-
-	//Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+	FInputModeGameOnly game;
+	
 
 
 	FActorSpawnParameters params;
@@ -76,6 +70,7 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
 	Player->UnPossess();
 	Player->Possess(pawn);
+	Player->SetInputMode(game);
 
 	PlayersJoined++;
 
