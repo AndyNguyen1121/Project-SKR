@@ -26,7 +26,7 @@ class UInputMappingContext;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
-DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageTaken, AFightingCharacter*, Character);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnDamageTaken, AFightingCharacter*, Character, float, RemainingHealth);
 UCLASS()
 class PROJECTSKR_API AFightingCharacter : public ACharacter
 {
@@ -312,7 +312,7 @@ private:
 	void FixedUpdate(float DeltaTime);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_OnDamageTaken();
+	void Multicast_OnDamageTaken(float RemainingHealth);
 
 private:
 	

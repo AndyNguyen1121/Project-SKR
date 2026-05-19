@@ -196,6 +196,7 @@ private:
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_OnUpdateComboCount();
+
 private:
 	AFightingCharacter* FightingCharacterOwner;
 
