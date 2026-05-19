@@ -17,6 +17,13 @@ void UStartMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
+
+	UFightingGameInstance* in = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	if (in->SavedGameState != EGameState::None && in->GetControllerPlatform(0) != -1) {
+		CompleteSelect(in->GetControllerPlatform(0));
+	}
+
 	TArray<FInputDeviceId> ConnectedDevices;
 	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
 	FActorSpawnParameters Params;
@@ -26,9 +33,6 @@ void UStartMenu::NativeConstruct()
 	mode.SetWidgetToFocus(this->GetAccessibleWidget());
 
 	for (size_t i = 0; i < DeviceCount && i < 4; i++) {
-
-		
-
 		AStartMainPawn* pawn = GetWorld()->SpawnActor<AStartMainPawn>(PawnClass, FTransform(), Params);
 		pawn->PlatformID = FPlatformUserId::CreateFromInternalId(i);
 		pawn->OnComplete.BindDynamic(this, &UStartMenu::CompleteSelect);
@@ -41,7 +45,7 @@ void UStartMenu::NativeConstruct()
 		
 	}
 	//SetFocus();
-	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
+	
 }
 
 void UStartMenu::CompleteSelect(FPlatformUserId id)

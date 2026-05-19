@@ -2,7 +2,7 @@
 
 
 #include "Game/GameState/FightingGameState.h"
-
+#include "UI/Menus/RematchWidget.h"
 #include "Characters/CharacterActionManager.h"
 #include "UI/HUD/ComboDisplay.h"
 #include "Characters/FightingCharacter.h"
@@ -61,12 +61,14 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 		IsRunning = false;
 		break;
 	case EGameState::Paused:
-		//ChangeCharacterInput(false);
 		IsRunning = false;
 		break;
 	case EGameState::Super:
 		IsRunning = false;
 		break;
+	case EGameState::EndRound:
+		IsRunning = false;
+		HandleRematch();
 	default:
 		break;
 	}
@@ -181,12 +183,23 @@ void AFightingGameState::HandlePlayerJoined()
 		{
 			DEBUG_ERR("Not Running")
 		}
+		if (GameType != EGameType::Online && IsValid(Player2->BattleUI)) {
+			Player2->BattleUI->RemoveFromParent();
+		}
 	}
 
-	if (!IsValid(LocallyControlledPlayer) || !IsValid(LocallyControlledPlayer->BattleUI))
+	if (!IsValid(LocallyControlledPlayer) || !IsValid(LocallyControlledPlayer->BattleUI)) {
+		//HandleNoConUIConnection();
 		return;
+	}
+
+	if (GameType != EGameType::Online) {
+		LocallyControlledPlayer->BattleUI->RemoveFromParent();
+	}
 
 	// bind each player to client UI
+
+
 	if (IsValid(Player1))
 	{
 		LocallyControlledPlayer->BattleUI->RegisterPlayer1(Player1);
@@ -196,6 +209,7 @@ void AFightingGameState::HandlePlayerJoined()
 	{
 		LocallyControlledPlayer->BattleUI->RegisterPlayer2(Player2);
 	}
+
 }
 
 
@@ -232,6 +246,39 @@ void AFightingGameState::BeginDestroy()
 	Super::BeginDestroy();
 }
 
+void AFightingGameState::HandleRematch()
+{
+	if (GameType == EGameType::Online) { return; }
+	URematchWidget* widget = CreateWidget<URematchWidget>(GetWorld(), RematchWidgetClass);
+	widget->AddToViewport();
+
+	FInputModeGameAndUI input;
+	input.SetWidgetToFocus(widget->GetCachedWidget());
+	input.SetHideCursorDuringCapture(false);
+
+	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId())->SetInputMode(input);
+	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId())->SetInputMode(input);
+}
+
+void AFightingGameState::HandleNoConUIConnection()
+{
+	if (IsValid(Player1) && IsValid(Player2)) {
+		if(!IsValid(Player1->BattleUI) && !IsValid(Player2->BattleUI)) {return;}
+
+		AFightingCharacter* NonCon = IsValid(Player1->GetController()) ? Player2 : Player1;
+		AFightingCharacter* HasCon = NonCon == Player1 ? Player2 : Player1;
+
+		NonCon->BattleUI->RemoveFromParent();
+			/*
+		if (HasCon->BattleUI->IsCharacterRegister(0)) {
+			HasCon->BattleUI->RegisterPlayer2(NonCon);
+		}
+		else if (HasCon->BattleUI->IsCharacterRegister(1)) {
+			HasCon->BattleUI->RegisterPlayer1(NonCon);
+		}*/
+	}
+}
+
 void AFightingGameState::BeginPlay()
 {
 	Super::BeginPlay();
@@ -242,7 +289,7 @@ void AFightingGameState::BeginPlay()
 	
 	if (instance->SavedGameType != EGameType::None) {
 		GameType = instance->SavedGameType;
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
 	}
 	if(instance->SavedGameState != EGameState::None) {
 		CurrentGameState = instance->SavedGameState;

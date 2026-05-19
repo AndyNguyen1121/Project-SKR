@@ -568,11 +568,13 @@ void AFightingCharacter::Server_ForceCheckCollision_Implementation()
 
 void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 {
+	FInputModeGameOnly inputMode;
 	switch (NewState)
 	{
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
 		InputManager->SetActive(true);
+		Cast<APlayerController>(GetController())->SetInputMode(inputMode);
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;
