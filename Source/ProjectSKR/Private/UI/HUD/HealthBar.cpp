@@ -48,13 +48,13 @@ void UHealthBar::HandleAnimateRedBar(FRedBarInfo& RedBarInfo, float InDeltaTime)
 	}
 }
 
-void UHealthBar::StartTakingDamage(AFightingCharacter* Character, float RemainingHealth)
+void UHealthBar::StartTakingDamage(AFightingCharacter* Character, float RemainingHealth, float DamageTaken)
 {
 	if (!IsValid(Character))
 		return;
 	
 	if (PlayerRedBarInfo.RedBarStartValue == -1) {
-		PlayerRedBarInfo.RedBarStartValue = PlayerRedBarInfo.RedBarPercent = Player->GetHealth() / Player->GetMaxHealth();
+		PlayerRedBarInfo.RedBarStartValue = PlayerRedBarInfo.RedBarPercent = (RemainingHealth + DamageTaken) / Player->GetMaxHealth();
 	}
 	else if (PlayerRedBarInfo.AnimateRedBar) {
 		PlayerRedBarInfo.AnimateRedBar = false;

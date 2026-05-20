@@ -58,6 +58,7 @@ void AFightingCharacter::BeginPlay()
 	if (AFightingGameState* GS = GetWorld()->GetGameState<AFightingGameState>())
 	{
 		CachedGameState = GS;
+		CachedGameState->OnGameStateChange.AddDynamic(this, &AFightingCharacter::OnGamestateChanged);
 	}
 	
 	if (CombatManager)
@@ -591,6 +592,8 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::Super:
 		break;
+	case EGameState::EndRound:
+		CustomTimeDilation = 0;
 	default:
 		break;
 	}
@@ -734,15 +737,15 @@ void AFightingCharacter::FixedUpdate(float DeltaTime)
 	EvaluateGravityCurve(DeltaTime);
 }
 
-void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingHealth)
+void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingHealth, float DamageTaken)
 {
-	OnDamageTaken.Broadcast(this, RemainingHealth);
+	OnDamageTaken.Broadcast(this, RemainingHealth, DamageTaken);
 }
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
 	Health = FMath::Max(0, Health - Damage);
-	Multicast_OnDamageTaken(Health);
+	Multicast_OnDamageTaken(Health, Damage);
 
 	if (Health <= 0) {
 		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::EndRound);

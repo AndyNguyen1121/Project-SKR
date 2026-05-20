@@ -19,7 +19,7 @@ void URematchWidget::Rematch()
 {
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::PreRound);
 
-
+	//UGameplayStatics::Open
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), RematchWorld);
 }
 
