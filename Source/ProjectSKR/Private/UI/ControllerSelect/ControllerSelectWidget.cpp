@@ -112,7 +112,8 @@ void UControllerSelectWidget::ConfirmCharacters()
 	}
 
 	if (p2 != -1) {
-		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
+		if(UGameplayStatics::GetNumPlayerControllers(GetWorld()) >= 2)
+			UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
 		//instance->Server_SetControllerID(1, p2);
 		instance->Server_SetControllerPlatform(1, p2);
 	}

@@ -51,7 +51,7 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
-
+	if (PlayerStarts.IsEmpty() || PlayerStarts.Num() <= PlayersJoined) { return; }
 	if (instance->GetControllerPlatform(PlayersJoined) != -1 && Player->GetLocalPlayer()) {
 		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
 	}
