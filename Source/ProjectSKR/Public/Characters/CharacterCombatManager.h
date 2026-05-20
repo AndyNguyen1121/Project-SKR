@@ -216,7 +216,7 @@ private:
 	EBlockBoxType BlockState;
 
 	UPROPERTY()
-	FVector LastVelocityBeforeHitstun;
+	FVector PendingAttackMoveVelocity;
 
 	// Combo meter 
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
