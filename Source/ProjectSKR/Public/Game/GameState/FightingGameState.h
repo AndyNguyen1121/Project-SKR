@@ -95,6 +95,10 @@ private:
 	void Tick(float DeltaTime) override;
 
 	void BeginDestroy() override;
+
+	void HandleRematch();
+
+	void HandleNoConUIConnection();
 	
 private:
 
@@ -134,6 +138,8 @@ public:
 	UPROPERTY(Replicated, BlueprintReadWrite, EditAnywhere, BlueprintGetter = GetGameType)
 	EGameType GameType;
 
+
+
 protected:
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerJoined, VisibleAnywhere, meta=(AllowPrivateAccess))
 	AFightingCharacter* Player1;
@@ -142,5 +148,8 @@ protected:
 	AFightingCharacter* Player2;
 
 	class UFightingGameInstance* instance;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class URematchWidget> RematchWidgetClass;
 
 };

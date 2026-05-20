@@ -74,6 +74,15 @@ void UBattleUI::RegisterPlayer2(AFightingCharacter* Character)
 	AssignPlayer2HealthBar(Player2);
 }
 
+bool UBattleUI::IsCharacterRegister(int index)
+{
+	if (index == 0) { return IsValid(Player1); }
+	else if (index == 1) { return IsValid(Player2); }
+	return false;
+}
+
+
+
 /*void UBattleUI::StartTakeDamage(AFightingCharacter* Character)
 {
 	Player1HealthBar->StartTakingDamage(Character);

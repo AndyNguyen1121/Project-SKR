@@ -24,7 +24,7 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	//CharacterGrid->GetC
 	GameInstance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	
+	SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 	//Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->OnGameStateChange.AddDynamic();
 

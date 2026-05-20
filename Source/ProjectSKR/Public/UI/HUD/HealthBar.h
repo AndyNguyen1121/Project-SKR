@@ -44,7 +44,7 @@ protected:
 public:
 
 	UFUNCTION(BlueprintCallable)
-	void StartTakingDamage(AFightingCharacter* Character, float RemainingHealth);
+	void StartTakingDamage(AFightingCharacter* Character, float RemainingHealth, float DamageTaken);
 
 	UFUNCTION(BlueprintCallable)
 	void StoppedTakingDamage(AFightingCharacter* Character);

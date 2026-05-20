@@ -8,6 +8,8 @@
 
 class AFightingCharacter;
 class UProgressBar;
+
+
 /**
  * 
  */
@@ -53,7 +55,9 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void RegisterPlayer2(AFightingCharacter* Character);
-	
+
+	UFUNCTION()
+	bool IsCharacterRegister(int index);
 
 public:
 	UPROPERTY(BlueprintReadWrite)
@@ -80,4 +84,5 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly)
 	class AFightingGameState* GameState;
+
 };
