@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Enums/FightingEnums.h"
 #include "StateMachine/BaseScripts/StateMachineManager.h"
 #include "CharacterStateMachineManager.generated.h"
 
@@ -22,6 +23,8 @@ class PROJECTSKR_API UCharacterStateMachineManager : public UStateMachineManager
 
 public:
 	UCharacterStateMachineManager();
+
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	virtual void BeginPlay() override;
 	
@@ -31,11 +34,11 @@ public:
 
 	void SwitchToIdle();
 
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_SwitchState(UCombatStateDataAsset* NextState);
+	UFUNCTION(Client, Reliable)
+	void Client_SwitchState(UCombatStateDataAsset* NextState);
 
-	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_SwitchStateWithString(const FName& StateName);
+	UFUNCTION(Client, Reliable)
+	void Client_SwitchStateWithString(const FName& StateName);
 
 	void SetCurrentTransitionStatesSetToIdle();
 	
@@ -52,6 +55,9 @@ public:
 	EReactionState GetCurrentReactionState();
 
 	void SetReactionStateToNone();
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetCurrentReactionState(EReactionState Reaction);
 	
 private:
 	UPROPERTY()
@@ -60,5 +66,6 @@ private:
 	UPROPERTY(EditAnywhere)
 	TArray<UCombatStateDataAsset*> CurrentTransitionStatesSet;
 
+	UPROPERTY(Replicated)
 	EReactionState CurrentReactionState;
 };

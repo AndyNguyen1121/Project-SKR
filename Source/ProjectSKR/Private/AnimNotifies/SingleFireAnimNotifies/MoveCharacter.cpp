@@ -1,10 +1,12 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 
 
-#include "AnimNotifies/AnimNotifies/MoveCharacter.h"
+#include "AnimNotifies/SingleFireAnimNotifies/MoveCharacter.h"
 
+#include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/FightingCharacter.h"
+#include "ProjectSKR/DebugMacros.h"
 
 void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                             const FAnimNotifyEventReference& EventReference)
@@ -23,15 +25,54 @@ void UMoveCharacter::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBase*
 
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(MeshComp->GetOwner()))
 	{
-		if (Character->IsLocallyControlled() && !Character->GetCombatManager()->bStoppedMovement)
+		Character->GetCombatManager()->Server_SetAttackMoveIsActive(true);
+		Character->GetCombatManager()->bStopAttackMoveOnHit = bStopOnHit;
+		
+		if (Character->IsLocallyControlled() &&
+			!(bStopOnHit && Character->GetCombatManager()->bHitOpponent)
+			&& !(Character->GetCombatManager()->bAttackMoveCancelled && bStopOnCollision)
+			&& !(Character->bIsOverlapping && bStopOnCollision))
 		{
-			FVector DesiredDistance =
-				Character->GetActorForwardVector() * MoveX +
-				Character->GetActorRightVector() * MoveY +
-				Character->GetActorUpVector() * MoveZ;
+			Character->GetCombatManager()->Server_SetAttackMoveCancelled(false);
+			/*
+			// FORCE COLLISION CHECK
+			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
+			{
+				return;
+			}
+			*/
 
-			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance);
-			Character->GetCombatManager()->bStopMovementOnHit = bStopOnHit;
+			FVector ForwardDir = Character->GetDirectionToEnemy();
+			if (Character->GetDirectionToEnemy().Dot(Character->GetActorForwardVector()) < 0)
+			{
+				ForwardDir = -Character->GetDirectionToEnemy();
+			}
+
+			FVector YMovementDir = (Character->GetActorRightVector()) * MoveY;
+			if (bYRelativeToCamera)
+			{
+				YMovementDir = Character->CachedCamera->GetActorForwardVector();
+				YMovementDir.Z = 0;
+				YMovementDir.Normalize();
+				YMovementDir *= MoveY;
+			}
+			
+			FVector DesiredDistance =
+				(ForwardDir * MoveX)  +
+				YMovementDir +
+				FVector::UpVector * MoveZ;
+
+			//Character->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+			//Character->Server_ForceCheckCollision();
+
+			/*// FORCE COLLISION CHECK
+			if (Character->GetCombatManager()->ResolveAttackMovementCollision() && bStopOnCollision)
+			{
+				return;
+			}*/
+			
+			Character->GetCombatManager()->ActivateAttackMovement(DesiredDistance, bOverrideVelocity);
+			DEBUG_LOG("launched")
 		}
 	}
 }

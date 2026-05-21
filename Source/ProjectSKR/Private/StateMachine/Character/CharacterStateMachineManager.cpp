@@ -10,38 +10,48 @@
 #include "GameFramework/PawnMovementComponent.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
+#include "DataAssets/GrabReactDataAsset.h"
+#include "Net/UnrealNetwork.h"
 #include "StateMachine/Character/CharacterCombatBaseState.h"
 
 
 UCharacterStateMachineManager::UCharacterStateMachineManager()
 {
-	
+	SetIsReplicatedByDefault(true);
+}
+
+void UCharacterStateMachineManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UCharacterStateMachineManager, CurrentReactionState)
 }
 
 void UCharacterStateMachineManager::BeginPlay()
 {
+	Super::BeginPlay();
+	
 	FightingCharacter = Cast<AFightingCharacter>(GetOwner());
 
 	if (!FightingCharacter)
 	{
 		DEBUG_ERR(TEXT("Cannot find CharacterStateMachineManager"));
+		return;
 	}
 
 	// Make sure default state is inside the CombatStatesList
 	RetrieveStates(DefaultDataAsset, CombatStateList);
 	InitializeStates();
 	
-	if (DefaultDataAsset)
-	{
-		CurrentState = CombatStateMap[DefaultDataAsset];
-		CurrentState->EnterState();
-	}
-	else
+	if (!DefaultDataAsset)
 	{
 		DEBUG_ERR(TEXT("Default state is not set."));
 	}
-
-	AddTickPrerequisiteActor(FightingCharacter);
+	
+	GetWorld()->GetTimerManager().SetTimerForNextTick([this]()
+	   {
+			SwitchState(DefaultDataAsset);
+		   AddTickPrerequisiteComponent(FightingCharacter->GetBoxManager());
+	   });
 }
 
 bool UCharacterStateMachineManager::CheckTransitionCriteria(const UFightingCharacterDataAsset* DataAsset)
@@ -112,17 +122,18 @@ void UCharacterStateMachineManager::SwitchToIdle()
 	}
 }
 
-void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
-{
-	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
-}
-
-void UCharacterStateMachineManager::Multicast_SwitchState_Implementation(UCombatStateDataAsset* NextState)
+void UCharacterStateMachineManager::Client_SwitchState_Implementation(UCombatStateDataAsset* NextState)
 {
 	SwitchState(NextState);
 }
 
-void UCharacterStateMachineManager::Multicast_SwitchStateWithString_Implementation(const FName& StateName)
+void UCharacterStateMachineManager::SetCurrentTransitionStatesSetToIdle()
+{
+	CurrentState->ExitState();
+	CurrentTransitionStatesSet = DefaultDataAsset->TransitionStates;
+}
+
+void UCharacterStateMachineManager::Client_SwitchStateWithString_Implementation(const FName& StateName)
 {
 	SwitchStateWithString(StateName);
 }
@@ -153,14 +164,17 @@ const TArray<UCombatStateDataAsset*>& UCharacterStateMachineManager::GetCurrentT
 
 void UCharacterStateMachineManager::PlayReactionState(EReactionState ReactionState)
 {
+	if (ReactionState == EReactionState::ERS_None)
+		return;
+	
 	if (DefaultDataAsset->ReactionStates.Contains(ReactionState) && DefaultDataAsset->ReactionStates[ReactionState])
 	{
-		Multicast_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
-		CurrentReactionState = ReactionState;
+		Client_SwitchState(DefaultDataAsset->ReactionStates[ReactionState]);
+		Server_SetCurrentReactionState(ReactionState);
 	}
 	else
 	{
-		CurrentReactionState = EReactionState::ERS_None;
+		Server_SetCurrentReactionState(EReactionState::ERS_None);
 		CONSOLE_ERR(FString::Printf(TEXT("%s does not exist"), *UEnum::GetValueAsString(ReactionState)));
 	}
 	
@@ -176,6 +190,11 @@ void UCharacterStateMachineManager::SetReactionStateToNone()
 	CurrentReactionState = EReactionState::ERS_None;
 }
 
+void UCharacterStateMachineManager::Server_SetCurrentReactionState_Implementation(EReactionState Reaction)
+{
+	CurrentReactionState = Reaction;
+}
+
 AFightingCharacter* UCharacterStateMachineManager::GetFightingCharacter() const
 {
 	return FightingCharacter;
@@ -185,12 +204,20 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 {
 	if (!NextState || !CombatStateList.Contains(NextState) || !FightingCharacter->IsLocallyControlled())
 	{
+		DEBUG_ERR("Invalid Next State")
 		return false;
 	}
-
+	FightingCharacter->ResetAttackMovementValues();
 	FightingCharacter->GetCombatManager()->bHitOpponent = false;
-	CurrentState->ExitState();
+
+	if (CurrentState)
+	{
+		CurrentState->ExitState();
+	}
 	CurrentState = CombatStateMap[NextState];
+
+	// must set transition states before enter state. some scripts change to DDA on enter
+	CurrentTransitionStatesSet = NextState->TransitionStates;
 	CurrentState->EnterState();
 	CurrentDataAsset = NextState;
 	
@@ -203,6 +230,10 @@ bool UCharacterStateMachineManager::SwitchState(UCombatStateDataAsset* NextState
 			FightingCharacter->GetBoxManager()->Server_InitializeBoxes(CharacterDataAsset, 0);
 		}
 	}
-	CurrentTransitionStatesSet = NextState->TransitionStates;
+	else if (UGrabReactDataAsset* ReactDataAsset = Cast<UGrabReactDataAsset>(NextState))
+	{
+		FightingCharacter->GetBoxManager()->DisableAllBoxes();
+	}
+	
 	return true;
 }

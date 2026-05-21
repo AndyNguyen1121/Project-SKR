@@ -17,9 +17,6 @@ public:
 
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
-
-	UFUNCTION(Server, Reliable)
-	void Server_ChangeDebugColor(const FColor& Color);
 	
 	int HitBoxIndex;
 	
@@ -44,10 +41,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Replicated)
 	EHitBoxType HitBoxType;
 
+	FVector AttackVelocity;
+
+	FVector PreviousPosition;
+
 	UFUNCTION()
 	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
 
 	UFUNCTION(Server, Reliable)
-	void Server_DealDamage(AActor* OtherActor);
+	void Server_DealDamage(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes, FVector HitBoxVelocity);
 	
 };

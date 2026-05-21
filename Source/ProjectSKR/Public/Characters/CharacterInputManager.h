@@ -5,6 +5,8 @@
 #include "CoreMinimal.h"
 #include "InputActionValue.h"
 #include "Components/ActorComponent.h"
+#include "Containers/CircularQueue.h"
+#include "Structs/BufferedInput.h"
 #include "CharacterInputManager.generated.h"
 
 
@@ -53,8 +55,15 @@ public:
 	void Server_SetClampedMovementDirection(FVector2D Direction);
 
 	UFUNCTION()
+	bool CheckIfInputExists(EInputType Input, int32 FramesToCheck);
+	
+	UFUNCTION()
 	bool CheckInputCriteria(const UFightingCharacterDataAsset* DataAsset);
 
+	UFUNCTION()
+	EInputType GetDirectionalInputInBuffer(EInputType InputType);
+
+	/** Return true if an exemption is found. */
 	UFUNCTION()
 	bool CheckInputExemptions(TArray<EInputType> Exemptions, int FramesToCheck);
 
@@ -92,6 +101,8 @@ public:
 	UInputAction* BlockAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* DashAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* PauseAction;
 	
 	// Movement Information
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
@@ -135,6 +146,8 @@ protected:
 	void BindHorizontalMovementAxisInput(UEnhancedInputComponent* InputComponent, UInputAction* InputAction, float* Value,  FString Direction);
 	void ConsumeInput(const TArray<EInputType>& InputsToRemove);
 	int FindLastInput(EInputType InputType);
+	//void PauseHoldFill(const FInputActionInstance& Value);
+	void TriggerPause(const FInputActionValue& Value);
 
 protected:
 	// Input Buffer

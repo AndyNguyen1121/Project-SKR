@@ -8,6 +8,7 @@
 #include "CharacterCombatManager.generated.h"
 
 
+enum class EReactionState : uint8;
 struct FHitBoxInfo;
 struct FAttackAttributes;
 enum class ESpecialAttributes : uint8;
@@ -19,6 +20,10 @@ namespace EEasingFunc
 {
 	enum Type : int;
 }
+
+DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
+DECLARE_DELEGATE(FOnUpdateComboCount);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageStopped, AFightingCharacter*, Character);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterCombatManager : public UActorComponent
@@ -40,23 +45,37 @@ public:
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION()
-	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor);
+	void ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames, FVector AttackVelocity);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor);
+	void Server_ProcessAttackAttributes(FAttackAttributes AttackAttributes, AActor* EnemyActor, int32 HitStunFrames, FVector AttackVelocity);
 
-	void ActivateAttackMovement(const FVector& Distance);
+	void ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void Multicast_ActivateAttackMovement(const FVector& Distance);
+	void Multicast_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
 
 	UFUNCTION(Server, Reliable)
-	void Server_ActivateAttackMovement(const FVector& Distance);
-
-	void ProcessKnockback(const FAttackAttributes& AttackAttributes);
+	void Server_ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity);
+	
+	void ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
+	void ProcessKnockBack(float Distance);
+	
 	void ProcessKnockup(const FAttackAttributes& AttackAttributes);
-	void ProcessStun(const FAttackAttributes& AttackAttributes);
+	void ProcessKnockup(float Distance);
+	
+	void ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity);
+	void ProcessStun(int32 StunFrames);
+
+	
 	void ProcessDamage(const FAttackAttributes& AttackAttributes);
+	void ProcessDamage(float Damage);
+
+	UFUNCTION(Server, Reliable)
+	void Server_DealDamageRawToEnemy(float Damage, EReactionState HitReaction, float KnockupDistance, float KnockbackDistance, int32 StunFrames);
+
+	UFUNCTION(Server, Reliable)
+	void Server_DealDamageRaw(float Damage, EReactionState HitReaction, float KnockupDistance, float KnockbackDistance, int32 StunFrames);
 
 	void RegisterSuccessfulHit();
 
@@ -64,13 +83,39 @@ public:
 	void Server_SetBlockState(EBlockBoxType NewBlockState);
 
 	UFUNCTION()
-	void SetHitstopDuration(int32 StunFrames);
+	void SetHitstopDuration(int32 HitStopFrames);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetHitstopDuration(int32 StunFrames);
 
 	bool HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute);
 
+	UFUNCTION()
+	void StopAttackMovement();
+
+	bool ResolveAttackMovementCollision();
+
+	UFUNCTION(Server, Reliable)
+	void Server_UpdateComboCounter(float Value);
+	
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_UpdateComboMeter(float Value);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnDamageStopped();
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveIsActive(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetAttackMoveCancelled(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetCurrentAttackMoveVelocity(FVector Velocity);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetInvincibilityFrames(int32 Frames);
+	
 public:
 	// Flags
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
@@ -95,10 +140,32 @@ public:
 	bool bAttackCancelWindowActive;
 	UPROPERTY(Replicated, VisibleAnywhere)
 	bool bIsKnockedDown;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	bool bAttackMoveIsActive;
 	UPROPERTY(VisibleAnywhere)
-	bool bStopMovementOnHit;
-	UPROPERTY(VisibleAnywhere)
-	bool bStoppedMovement;
+	bool bStopAttackMoveOnHit;
+	UPROPERTY(Replicated, VisibleAnywhere)
+	bool bAttackMoveCancelled;
+
+	UPROPERTY(Replicated)
+	FVector CurrentAttackMoveVelocity;
+
+	FOnUpdateComboMeter OnUpdateComboMeter;
+	FOnUpdateComboCount OnUpdateComboCount;
+
+	FOnDamageStopped OnDamageStopped;
+	
+	// Hitstop
+	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
+	int32 HitstopDuration;
+
+	// Stun
+	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
+	int32 StunDuration;
+
+	// IFrames
+	UPROPERTY(Replicated, VisibleAnywhere)
+	int32 IFrames;
 
 private:
 	void FixedUpdate();
@@ -109,6 +176,8 @@ private:
 	void Multicast_Knockup(float KnockUpForce);
 
 	void HandleStunDuration();
+	
+	void HandleInvincibiltyFrames();
 
 	bool CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes);
 	
@@ -120,22 +189,22 @@ private:
 	UFUNCTION(Server, Reliable)
 	void Server_StopMovement();
 
+	UFUNCTION()
+	void AddToComboMeter(int ComboAddition, int ComboStarter);
+
+	void ResetComboMeter();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnUpdateComboCount();
+
 private:
 	AFightingCharacter* FightingCharacterOwner;
-	
-	// Stun
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	int32 StunDuration;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 MaxStunFrames;
 
 	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
 	int32 RecoveryAnimFrames;
-
-	// Hitstop
-	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
-	int32 HitstopDuration;
 
 	// Fixed Update
 	float FixedUpdateInterval = 1.0f / 60.0f;
@@ -145,5 +214,15 @@ private:
 	// Combat States
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	EBlockBoxType BlockState;
+
+	UPROPERTY()
+	FVector PendingAttackMoveVelocity;
+
+	// Combo meter 
+	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float ComboLimiter;
+
+	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
+	float ComboMeter;
 	
 };

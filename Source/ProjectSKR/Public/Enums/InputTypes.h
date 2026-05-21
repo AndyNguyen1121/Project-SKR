@@ -14,5 +14,7 @@ enum class EInputType : uint8
 	EIT_Down UMETA(DisplayName = "Down"),
 	EIT_Forward UMETA(DisplayName = "Forward"),
 	EIT_Back UMETA(DisplayName = "Back"),
-	EIT_Neutral UMETA(DisplayName = "Neutral")
+	EIT_Neutral UMETA(DisplayName = "Neutral"),
+	EIT_Left UMETA(Hidden, DisplayName = "Left"),
+	EIT_Right UMETA(Hidden, DisplayName = "Right")
 };

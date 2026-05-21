@@ -2,11 +2,12 @@
 
 
 #include "Characters/CharacterCombatManager.h"
-
+#include "UI/HUD/HealthBar.h"
 #include "Boxes/HitBox.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
+#include "Components/BoxComponent.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Misc/Easing.h"
@@ -20,7 +21,13 @@ UCharacterCombatManager::UCharacterCombatManager()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetIsReplicatedByDefault(true);
+}
 
+
+// Called when the game starts
+void UCharacterCombatManager::BeginPlay()
+{
+	Super::BeginPlay();
 	if (AFightingCharacter* Character = Cast<AFightingCharacter>(GetOwner()))
 	{
 		FightingCharacterOwner = Character;
@@ -29,13 +36,7 @@ UCharacterCombatManager::UCharacterCombatManager()
 	{
 		DEBUG_ERR("No fighting character found for CombatManager.")
 	}
-}
-
-
-// Called when the game starts
-void UCharacterCombatManager::BeginPlay()
-{
-	Super::BeginPlay();
+	
 	if (IsValid(FightingCharacterOwner))
 	{
 		FightingCharacterOwner->OnCharacterLanded.AddDynamic(this, &UCharacterCombatManager::HandleKnockdownTransitions);
@@ -51,6 +52,12 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, BlockState)
 	DOREPLIFETIME(UCharacterCombatManager, HitstopDuration)
 	DOREPLIFETIME(UCharacterCombatManager, bIsKnockedDown)
+	DOREPLIFETIME(UCharacterCombatManager, CurrentAttackMoveVelocity)
+	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveIsActive)
+	DOREPLIFETIME(UCharacterCombatManager, bAttackMoveCancelled)
+	DOREPLIFETIME(UCharacterCombatManager, ComboLimiter)
+	DOREPLIFETIME(UCharacterCombatManager, ComboMeter)
+	DOREPLIFETIME(UCharacterCombatManager, IFrames)
 }
 
 
@@ -66,36 +73,39 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 		FixedUpdateAccumulator -= FixedUpdateInterval;
 	}
 	FixedUpdateAccumulator += DeltaTime;
+	
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
+	ResolveAttackMovementCollision();
 	HandleStunDuration();
 	HandleHitstopDuration();
+	HandleInvincibiltyFrames();
 }
 
 void UCharacterCombatManager::Knockup(float KnockUpForce)
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = 0;
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	
+	FightingCharacterOwner->GetCharacterMovement()->SetMovementMode(MOVE_Falling);
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
+		FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = KnockUpForce;
 	}
 }
 
 void UCharacterCombatManager::Multicast_Knockup_Implementation(float KnockUpForce)
 {
-	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = 0;
-	FVector LaunchVelocity = FVector::UpVector * KnockUpForce;
-	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(LaunchVelocity, true);
+	FightingCharacterOwner->GetCharacterMovement()->Velocity.Z = KnockUpForce;
 }
 
 void UCharacterCombatManager::HandleStunDuration()
 {
 	if (!FightingCharacterOwner->HasAuthority())
 		return;
+
+	if (HitstopDuration > 0)
+		return;
+
 	
 	if (StunDuration > 0)
 	{
@@ -133,15 +143,47 @@ void UCharacterCombatManager::HandleStunDuration()
 			}
 		}
 		
+		if (StunDuration <= 0) {
+
+			// calls event on both clients
+			Multicast_OnDamageStopped();
+			ResetComboMeter();
+		}
 	}
+}
+
+void UCharacterCombatManager::HandleInvincibiltyFrames()
+{
+	if (!FightingCharacterOwner->HasAuthority())
+		return;
+
+	if (HitstopDuration > 0)
+		return;
+	
+	if (IFrames > 0)
+	{
+		--IFrames;
+
+		if (IFrames <= 0)
+		{
+			FightingCharacterOwner->GetBoxManager()->Server_SetAllHurtBoxesActive(true);
+		}
+	}
+
 }
 
 bool UCharacterCombatManager::CheckIfAttackBlocked(const FAttackAttributes& AttackAttributes)
 {
-	return (AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
+	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState != EBlockBoxType::EBBT_High)
+	{
+		return false;
+	}
+
+	// always check special attributes first
+	return (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_Low ||
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_High ||
 	AttackAttributes.HitBoxType == EHitBoxType::EHBT_High && BlockState == EBlockBoxType::EBBT_Low ||
-	AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low ||
-	HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_High);
+	AttackAttributes.HitBoxType == EHitBoxType::EHBT_Low && BlockState == EBlockBoxType::EBBT_Low);
 }
 
 bool UCharacterCombatManager::HasSpecialAttributeTag(int32 FlagList, ESpecialAttributes SpecialAttribute)
@@ -153,6 +195,7 @@ void UCharacterCombatManager::HandleHitstopDuration()
 {
 	if (HitstopDuration > 0)
 	{
+		
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Pause();
 	}
 	else
@@ -160,9 +203,20 @@ void UCharacterCombatManager::HandleHitstopDuration()
 		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
 	}
 	
-	if (FightingCharacterOwner->HasAuthority() && HitstopDuration > 0)
+	if (HitstopDuration > 0)
 	{
 		--HitstopDuration;
+
+		if (HitstopDuration == 0)
+		{
+			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
+			FightingCharacterOwner->GetCharacterMovement()->Velocity = PendingAttackMoveVelocity;
+			CONSOLE_WARN(PendingAttackMoveVelocity.ToString())
+		}
+		else
+		{
+			FightingCharacterOwner->ChangeGravity(0, true);
+		}
 	}
 	
 }
@@ -174,56 +228,261 @@ void UCharacterCombatManager::HandleKnockdownTransitions()
 	// if stunned in air, knockdown
 	if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunH || 
 		StateMachine->GetCurrentReactionState() == EReactionState::ERS_AirStunL ||
-		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.05f))
+		(StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunLaunch && FightingCharacterOwner->TimeSinceLastGrounded > 0.15f))
 	{
 		StateMachine->PlayReactionState(EReactionState::ERS_KnockDown);
 	}
 }
 
-void UCharacterCombatManager::Server_StopMovement_Implementation()
+void UCharacterCombatManager::AddToComboMeter(int ComboAddition, int ComboStarter)
 {
-	FightingCharacterOwner->GetCharacterMovement()->StopMovementImmediately();
-}
-
-
-void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor)
-{
-	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor);
-}
-
-void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
-	AActor* EnemyActor)
-{
-	ProcessStun(AttackAttributes);
-	ProcessKnockup(AttackAttributes);
-	ProcessKnockback(AttackAttributes);
-	ProcessDamage(AttackAttributes);
-}
-
-void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance)
-{
-	if (FightingCharacterOwner->HasAuthority())
+	if (ComboLimiter == 0)
 	{
-		FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
-		Multicast_ActivateAttackMovement(Distance);
+		ComboLimiter = ComboStarter;
+	}
+	
+	ComboMeter += ComboAddition;
+	DEBUG_ERR(FString::SanitizeFloat(ComboMeter))
+	DEBUG_ERR(FString::SanitizeFloat(ComboLimiter))
+	if (ComboMeter >= ComboLimiter)
+	{
+		ResetComboMeter();
+		Server_SetInvincibilityFrames(15 + StunDuration);
 	}
 	else
 	{
-		Server_ActivateAttackMovement(Distance);
+		Multicast_UpdateComboMeter(ComboMeter / ComboLimiter);
+	}
+	
+}
+
+void UCharacterCombatManager::ResetComboMeter()
+{
+	ComboLimiter = 0;
+	ComboMeter = 0;
+	Multicast_UpdateComboMeter(-1);
+}
+
+void UCharacterCombatManager::Multicast_OnUpdateComboCount_Implementation()
+{
+	OnUpdateComboCount.ExecuteIfBound();
+}
+
+bool UCharacterCombatManager::ResolveAttackMovementCollision()
+{
+	if (!IsValid(FightingCharacterOwner) || !bAttackMoveIsActive || !FightingCharacterOwner->HasAuthority() || bAttackMoveCancelled || CurrentAttackMoveVelocity.Size() < 5000)
+		return false;
+
+	DEBUG_ERR("Resolving")
+
+	FVector CurrentLocation = FightingCharacterOwner->GetActorLocation();
+	FVector Velocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+	FVector NextLocation = CurrentLocation + (CurrentAttackMoveVelocity * GetWorld()->GetDeltaSeconds() * 0.6f);
+
+	// Sweep from current to next position looking for push boxes
+	FHitResult Hit;
+	FCollisionShape BoxShape = FCollisionShape::MakeBox(FightingCharacterOwner->PushBox->GetUnscaledBoxExtent());
+
+	FCollisionQueryParams Params;
+	Params.AddIgnoredActor(FightingCharacterOwner);
+	Params.AddIgnoredComponent(FightingCharacterOwner->PushBox);
+
+	if (Velocity.GetSafeNormal().Dot(FightingCharacterOwner->GetDirectionToEnemy()) < 0)
+	{
+		FVector Offset = -FightingCharacterOwner->GetDirectionToEnemy() * FightingCharacterOwner->PushBox->GetUnscaledBoxExtent().X * 2.f;
+		CurrentLocation += Offset;
+		NextLocation += Offset;
+	}
+
+	bool bHit = GetWorld()->SweepSingleByChannel(
+	Hit,
+	CurrentLocation,
+	NextLocation,
+	FightingCharacterOwner->GetActorQuat(),
+	ECC_GameTraceChannel7,
+	BoxShape,
+	Params);
+
+	DrawDebugBox(
+	  GetWorld(),
+	  CurrentLocation,
+	  BoxShape.GetExtent(),
+	  FightingCharacterOwner->GetActorQuat(),
+	  FColor::Blue,  
+	  false, -1.f, 0, 2.f);
+
+	DrawDebugBox(
+		GetWorld(),
+		NextLocation,
+		BoxShape.GetExtent(),
+		FightingCharacterOwner->GetActorQuat(),
+		Hit.bBlockingHit ? FColor::Red : FColor::Green,  
+		false, -1.f, 0, 2.f);
+
+	DrawDebugLine(
+		GetWorld(),
+		CurrentLocation,
+		NextLocation,
+		FColor::Yellow,
+		false, -1.f, 0, 1.f);
+
+	if (bHit)
+	{
+		DrawDebugBox(
+		   GetWorld(),
+		   Hit.ImpactPoint,
+		   FVector(10.f, 10.f, 10.f),
+		   FightingCharacterOwner->GetActorQuat(),
+		   FColor::Orange,
+		   false, 2.f, 0, 3.f);
+		
+		StopAttackMovement();
+		FVector Location = Hit.ImpactPoint;
+		Location.Z = FightingCharacterOwner->GetActorLocation().Z;
+		float Magnitude = (Location - FightingCharacterOwner->GetActorLocation()).Size();
+		FVector Direction = (Location - FightingCharacterOwner->GetActorLocation()).GetSafeNormal();
+		
+		if (Direction.Dot(FightingCharacterOwner->GetDirectionToEnemy()) > 0)
+		{
+			Direction = FightingCharacterOwner->GetDirectionToEnemy();
+		}
+		else
+		{
+			Direction = -FightingCharacterOwner->GetDirectionToEnemy();
+		}
+
+		DEBUG_ERR(Hit.GetActor()->GetName());
+		FightingCharacterOwner->Server_AddActorWorldOffset(FightingCharacterOwner->GetDirectionToEnemy() * Magnitude);
+		Server_SetAttackMoveCancelled(true);;
+		DEBUG_LOG("Crash")
+	}
+	return true;
+}
+
+void UCharacterCombatManager::Server_SetInvincibilityFrames_Implementation(int32 Frames)
+{
+	if (Frames <= 0)
+	{
+		IFrames = 0;
+		return;
+	}
+
+	IFrames = Frames;
+	FightingCharacterOwner->BoxManager->Server_SetAllHurtBoxesActive(false);
+}
+
+
+void UCharacterCombatManager::Server_SetCurrentAttackMoveVelocity_Implementation(FVector Velocity)
+{
+	CurrentAttackMoveVelocity = Velocity;
+}
+
+void UCharacterCombatManager::Server_SetAttackMoveCancelled_Implementation(bool Active)
+{
+	bAttackMoveCancelled = Active;
+}
+
+void UCharacterCombatManager::Server_SetAttackMoveIsActive_Implementation(bool Active)
+{
+	bAttackMoveIsActive = Active;
+}
+
+void UCharacterCombatManager::Multicast_OnDamageStopped_Implementation()
+{
+	OnDamageStopped.Broadcast(FightingCharacterOwner);
+}
+
+void UCharacterCombatManager::Server_UpdateComboCounter_Implementation(float Value)
+{
+	Multicast_UpdateComboMeter(Value);
+}
+
+void UCharacterCombatManager::Multicast_UpdateComboMeter_Implementation(float Value)
+{
+	OnUpdateComboMeter.ExecuteIfBound(Value);
+}
+
+void UCharacterCombatManager::StopAttackMovement()
+{
+	Server_StopMovement();
+
+	if (!FightingCharacterOwner->HasAuthority())
+	{
+		FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+		FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
 	}
 }
 
-void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance)
+void UCharacterCombatManager::Server_StopMovement_Implementation()
 {
-	FightingCharacterOwner->GetCharacterMovement()->AddImpulse(Distance, true);
+	FVector CachedVelocity = FightingCharacterOwner->GetCharacterMovement()->Velocity;
+	FightingCharacterOwner->GetCharacterMovement()->Velocity = FVector(0,0, CachedVelocity.Z);
+	bAttackMoveIsActive = false;
+	bAttackMoveCancelled = true;
 }
 
-void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance)
+
+void UCharacterCombatManager::ProcessAttackAttributes(const FAttackAttributes& AttackAttributes, AActor* EnemyActor, int32 HitStopFrames, FVector AttackVelocity)
 {
-	ActivateAttackMovement(Distance);
+	Server_ProcessAttackAttributes(AttackAttributes, EnemyActor, HitStopFrames, AttackVelocity);
 }
 
-void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes)
+void UCharacterCombatManager::Server_ProcessAttackAttributes_Implementation(FAttackAttributes AttackAttributes,
+                                                                            AActor* EnemyActor, int32 HitStunFrames, FVector AttackVelocity)
+{
+	StopAttackMovement();
+	// ORDER MATTERS....LIKE A LOT
+	// Grounded, aerial, block reactions must be applied before the character gets knocked up
+	ProcessStun(AttackAttributes, AttackVelocity);
+	ProcessKnockback(AttackAttributes, AttackVelocity);
+	ProcessKnockup(AttackAttributes);
+	ProcessDamage(AttackAttributes);
+	AddToComboMeter(AttackAttributes.ComboAddition, AttackAttributes.ComboStarter);
+	SetHitstopDuration(HitStunFrames);
+	
+	
+}
+
+void UCharacterCombatManager::ActivateAttackMovement(const FVector& Distance, bool OverrideVelocity)
+{
+	FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
+	FVector DesiredDistance = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
+	
+	if (FightingCharacterOwner->HasAuthority())
+	{
+		//Multicast_ActivateAttackMovement(Distance, OverrideVelocity);
+		
+		if (OverrideVelocity)
+		{
+			FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
+		}
+		CurrentAttackMoveVelocity = DesiredDistance;
+		FightingCharacterOwner->GetMovementComponent()->Velocity = DesiredDistance;
+	}
+	else
+	{
+		//Server_SetCurrentAttackMoveVelocity(DesiredDistance);
+		//CurrentAttackMoveVelocity = DesiredDistance;
+		Server_ActivateAttackMovement(Distance, OverrideVelocity);
+	}
+}
+
+void UCharacterCombatManager::Multicast_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
+{
+	FVector CharacterVelocity = FightingCharacterOwner->GetMovementComponent()->Velocity;
+	if (OverrideVelocity)
+	{
+		FightingCharacterOwner->GetMovementComponent()->Velocity = FVector::ZeroVector;
+	}
+	FightingCharacterOwner->GetMovementComponent()->Velocity = FVector(Distance.X + CharacterVelocity.X, Distance.Y + CharacterVelocity.Y, Distance.Z + CharacterVelocity.Z);
+}
+
+void UCharacterCombatManager::Server_ActivateAttackMovement_Implementation(const FVector& Distance, bool OverrideVelocity)
+{
+	ActivateAttackMovement(Distance, OverrideVelocity);
+}
+
+void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAttributes, FVector AttackVelocity)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	float FinalKnockbackDistance;
@@ -238,8 +497,15 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 		FinalKnockbackDistance = AttackAttributes.AttributesAgainstAerials.AerialKnockbackDistance;
 	}
 	
-	FVector KnockBackDir = -FightingCharacterOwner->DirToEnemy * FinalKnockbackDistance;
-	ActivateAttackMovement(KnockBackDir);
+	FVector KnockBackDir = FightingCharacterOwner->ClampDirToEnemy(AttackVelocity) * FinalKnockbackDistance;
+	PendingAttackMoveVelocity = KnockBackDir;
+	ActivateAttackMovement(KnockBackDir, true);
+}
+
+void UCharacterCombatManager::ProcessKnockBack(float Distance)
+{
+	FVector KnockBackDistance = FightingCharacterOwner->ClampDirToEnemy(-FightingCharacterOwner->GetActorForwardVector()) * Distance;
+	ActivateAttackMovement(KnockBackDistance, true);
 }
 
 void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttributes)
@@ -255,12 +521,18 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 	{
 		FinalKnockupForce = AttackAttributes.AttributesAgainstAerials.AerialKnockUp;
 	}
-		
+	PendingAttackMoveVelocity.Z = FinalKnockupForce;
 	if (FinalKnockupForce > 0)	
 		Knockup(FinalKnockupForce);
 }
 
-void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes)
+void UCharacterCombatManager::ProcessKnockup(float Distance)
+{
+	if (Distance > 0)	
+		Knockup(Distance);
+}
+
+void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttributes, FVector AttackVelocity)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
 	
@@ -318,30 +590,65 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 			}
 		}
 	}
-	FightingCharacterOwner->RotateTowardsEnemy();
+	FVector KnockBackDir = -FightingCharacterOwner->ClampDirToEnemy(AttackVelocity);
+	FightingCharacterOwner->SetActorRotation(KnockBackDir.Rotation(), ETeleportType::None);
+	FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
+}
+
+void UCharacterCombatManager::ProcessStun(int32 StunFrames)
+{
+	StunDuration = StunFrames;
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
 {
 	bool AttackIsBlocked = CheckIfAttackBlocked(AttackAttributes);
+
+	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Overhead) && BlockState == EBlockBoxType::EBBT_High)
+	{
+		DEBUG_ERR("Blocked")
+	}
 	
 	if (HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Special) || !AttackIsBlocked)
 	{
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
 	}
+
+	Multicast_OnUpdateComboCount();
+	FightingCharacterOwner->bGravityEffectActive = false;
+}
+
+void UCharacterCombatManager::ProcessDamage(float Damage)
+{
+	FightingCharacterOwner->Server_ApplyDamage(Damage);
+}
+
+void UCharacterCombatManager::Server_DealDamageRawToEnemy_Implementation(float Damage, EReactionState HitReaction,
+	float KnockupDistance, float KnockbackDistance, int32 StunFrames)
+{
+	FightingCharacterOwner->GetEnemy()->GetCombatManager()->Server_DealDamageRaw(Damage, HitReaction, KnockupDistance, KnockbackDistance, StunFrames);
+}
+
+void UCharacterCombatManager::Server_DealDamageRaw_Implementation(float Damage, EReactionState HitReaction,
+                                                                  float KnockupDistance, float KnockbackDistance, int32 StunFrames)
+{
+	ProcessKnockBack(KnockbackDistance);
+	ProcessKnockup(KnockbackDistance);
+	FightingCharacterOwner->GetStateMachineManager()->PlayReactionState(HitReaction);
+	ProcessDamage(Damage);
+	ProcessStun(StunFrames);
 }
 
 void UCharacterCombatManager::RegisterSuccessfulHit()
 {
-	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
-	bHitOpponent = true;
-
-	if (bStopMovementOnHit)
+	if (bStopAttackMoveOnHit)
 	{
-		Server_StopMovement();
-		FightingCharacterOwner->GetCombatManager()->bStoppedMovement = true;
+		StopAttackMovement();
+		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Stop Movement")
 	}
+	bHitOpponent = true;
+	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 }
 
 void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType NewBlockState)
@@ -349,15 +656,18 @@ void UCharacterCombatManager::Server_SetBlockState_Implementation(EBlockBoxType 
 	this->BlockState = NewBlockState;
 }
 
-void UCharacterCombatManager::SetHitstopDuration(int32 StunFrames)
+void UCharacterCombatManager::SetHitstopDuration(int32 HitStopFrames)
 {
+	if (HitStopFrames < 1)
+		return;
+	
 	if (FightingCharacterOwner->HasAuthority())
 	{
-		HitstopDuration = StunFrames;
+		HitstopDuration = HitStopFrames;
 	}
 	else
 	{
-		Server_SetHitstopDuration(StunFrames);
+		Server_SetHitstopDuration(HitStopFrames);
 	}
 }
 

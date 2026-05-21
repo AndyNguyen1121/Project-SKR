@@ -3,6 +3,7 @@
 
 #include "StateMachine/Character/CustomScripts/DashCombatState.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
@@ -18,8 +19,9 @@ void UDashCombatState::EnterState()
 			CombatInformation->bCanJump,
 			CombatInformation->bCanRotate);
 
-
-		FightingCharacter->InitiateDash(FightingCharacter->GetInputManager()->GetCameraInputDir(), StateInformation->AnimMontage->GetPlayLength() * 0.5f);
+		// Server sync
+		FightingCharacter->Server_RotateTowardsEnemy();
+		//FightingCharacter->InitiateDash(FightingCharacter->GetInputManager()->GetCameraInputDir(), StateInformation->AnimMontage->GetPlayLength() * 0.5f);
 	}
 }
 
@@ -46,5 +48,5 @@ void UDashCombatState::UpdateState()
 
 void UDashCombatState::ExitState()
 {
-	
+	FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
 }

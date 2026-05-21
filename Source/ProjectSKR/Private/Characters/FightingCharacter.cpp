@@ -5,22 +5,29 @@
 #include "EnhancedInputSubsystems.h"
 #include "Blueprint/UserWidget.h"
 #include "Camera/FightingGameCamera.h"
+#include "Characters/CharacterActionManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
+#include "Components/BoxComponent.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Kismet/GameplayStatics.h"
 #include "Components/CapsuleComponent.h"
+#include "Game/GameMode/FightingGameMode.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Misc/Easing.h"
 #include "Net/UnrealNetwork.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
-#include "UI/BattleUI.h"
+#include "UI/HUD/BattleUI.h"
 #include "Misc/EnumClassFlags.h"
+#include "UI/Menus/PauseMenu.h"
+#include "UI/HUD/HealthBar.h"
 
-UPROPERTY(BlueprintReadOnly)
+
+
+
 // Sets default values
 AFightingCharacter::AFightingCharacter()
 {
@@ -29,13 +36,30 @@ AFightingCharacter::AFightingCharacter()
 	StateMachineManager = CreateDefaultSubobject<UCharacterStateMachineManager>(FName("StateMachine"));
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
+	ActionManager = CreateDefaultSubobject<UCharacterActionManager>(FName("ActionManager"));
 	SetCanBeDamaged(true);
+
+	
+	PushBox = CreateDefaultSubobject<UBoxComponent>(FName("PushBox"));
+	PushBox->SetCollisionProfileName(FName("PushBox"));
+	PushBox->SetupAttachment(GetRootComponent());
+
+	bIsPushBoxActive = true;
+
+	SetReplicateMovement(true);
+	
 }
 
 // Called when the game starts or when spawned
 void AFightingCharacter::BeginPlay()
 {
 	Super::BeginPlay();
+
+	if (AFightingGameState* GS = GetWorld()->GetGameState<AFightingGameState>())
+	{
+		CachedGameState = GS;
+		CachedGameState->OnGameStateChange.AddDynamic(this, &AFightingCharacter::OnGamestateChanged);
+	}
 	
 	if (CombatManager)
 	{
@@ -55,23 +79,34 @@ void AFightingCharacter::BeginPlay()
 		{
 			Subsystem->AddMappingContext(InputMappingContext, 0);
 		}
+
+		// Initialize Camera
+		if (GetWorld()->GetNetMode() == NM_Client || GetWorld()->GetNetMode() == NM_ListenServer)
+		{
+			CachedCamera = Cast<AFightingGameCamera>(GetWorld()->SpawnActor(Camera));
+			PlayerController->SetViewTarget(CachedCamera);
+		}
 	}
 
 	// Spawn boxes
-	if (HasAuthority())
+	if (HasAuthority() && IsValid(BoxManager))
 	{
 		BoxManager->Server_CreateBoxPools();
 	}
-
-	// Initialize Camera
-	CachedCamera = GetWorld()->SpawnActor(Camera);
-
-	// Initialize UI
-	if (IsLocallyControlled() && PlayerUI)
+	
+	if (IsLocallyControlled() && PlayerUI && (GetWorld()->GetNetMode() == NM_ListenServer || GetWorld()->GetNetMode() == NM_Client))
 	{
 		BattleUI = CreateWidget<UBattleUI>(GetWorld(), PlayerUI);
 		BattleUI->AddToViewport();
+		DEBUG_ERR("Spawned UI")
 	}
+
+	InitialGravityScale = GetCharacterMovement()->GravityScale;
+	
+	PushBox->OnComponentBeginOverlap.AddDynamic(this, &AFightingCharacter::EnablePushBoxBehavior);
+	PushBox->OnComponentEndOverlap.AddDynamic(this, &AFightingCharacter::DisablePushBoxBehavior);
+
+	OnCharacterLanded.AddDynamic(this, &AFightingCharacter::CancelAirAttackAnimation);
 }
 
 
@@ -80,15 +115,26 @@ void AFightingCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+	if (!IsValid(CachedCamera))
+	{
+		CachedCamera = Cast<AFightingGameCamera>(UGameplayStatics::GetActorOfClass(GetWorld(), AFightingGameCamera::StaticClass()));
+	}
+
 	// Change physics profile when grounded/not grounded
 	SetCollisionLayerBasedOnGroundedState();
 
 	// Movement logic
 	HandleMovement();
 	HandleRotation();
-	UpdateDirToEnemy();
 	HandleTimeSinceLastGrounded();
 	TimeSinceLastJumped += DeltaTime;
+	
+	while (FixedUpdateAccumulator >= FixedUpdateInterval)
+	{
+		FixedUpdate(DeltaTime);
+		FixedUpdateAccumulator -= FixedUpdateInterval;
+	}
+	FixedUpdateAccumulator += DeltaTime;
 	
 }
 
@@ -105,11 +151,39 @@ void AFightingCharacter::SetCollisionLayerBasedOnGroundedState()
 }
 
 
+void AFightingCharacter::Multicast_AddActorWorldRotation_Implementation(FRotator Rotation)
+{
+	AddActorWorldRotation(Rotation);
+}
+
 void AFightingCharacter::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
 
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Pawn name %s"), *NewController->GetPawn()->GetName()));
+	
 	GetMesh()->bOnlyAllowAutonomousTickPose = false;
+
+	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
+	{
+		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
+		{
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Joining")));
+			GameState->JoinPlayer(PlayerController);
+			PlayerController->ClientSetViewTarget(CachedCamera);
+		}
+	}
+
+	// Setup inputs
+	if (APlayerController* PlayerController = Cast<APlayerController>(GetController()))
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer()))
+		{
+			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Setting Context")));
+			Subsystem->AddMappingContext(InputMappingContext, 0);
+		}
+	}
+	
 }
 
 void AFightingCharacter::HandleTimeSinceLastGrounded()
@@ -127,12 +201,29 @@ void AFightingCharacter::HandleTimeSinceLastGrounded()
 
 bool AFightingCharacter::IsGrounded()
 {
-	return !GetMovementComponent()->IsFalling();
+	return GetMovementComponent()->IsMovingOnGround();
 }
 
 void AFightingCharacter::RotateTowardsEnemy()
 {
-	SetActorRotation(DirToEnemy.Rotation());
+	if (HasAuthority())
+	{
+		SetActorRotation(GetDirectionToEnemy().Rotation());
+	}
+	else
+	{
+		Server_RotateTowardsEnemy();
+	}
+}
+
+void AFightingCharacter::Server_RotateTowardsEnemy_Implementation()
+{
+	RotateTowardsEnemy();
+}
+
+void AFightingCharacter::Server_LaunchCharacter_Implementation(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ)
+{
+	Multicast_LaunchCharacter(LaunchVelocity, OverrideXY, OverrideZ);
 }
 
 void AFightingCharacter::PlayActionAnimation(UAnimMontage* Montage, bool IsPerformingAction, bool CanMove, bool CanJump, bool CanRotate)
@@ -156,10 +247,10 @@ void AFightingCharacter::ResetValues(bool IsPerformingAction, bool CanMove, bool
 
 	if (IsLocallyControlled())
 	{
+		ActionManager->Server_ReleaseFromGrab();
 		Server_SetJumpBool(CanJump);
 		Server_SetCanRotate(CanRotate);
-		CombatManager->bStopMovementOnHit = false;
-		CombatManager->bStoppedMovement = false;
+		ResetAttackMovementValues();
 	}
 
 	if (SwitchToIdle)
@@ -194,7 +285,12 @@ void AFightingCharacter::InitiateJump(int Direction)
 {
 	TimeSinceLastJumped = 0;
 	GetCapsuleComponent() -> SetCollisionProfileName("Airborne");
-	FVector LaunchVelocity = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * JumpForwardForce;
+
+	float DirectionAdjustment = 1;
+	if (GetDirectionToEnemy().Dot(CachedCamera->GetActorRightVector()) < 0)
+		DirectionAdjustment = -1;
+	
+    FVector LaunchVelocity = GetDirectionToEnemy() * DirectionAdjustment * FMath::Sign(Direction) * JumpForwardForce;
 	LaunchVelocity += FVector::UpVector * JumpVerticalForce;
 	LaunchCharacter(LaunchVelocity, true, true);
 
@@ -206,14 +302,18 @@ void AFightingCharacter::InitiateJump(int Direction)
 
 void AFightingCharacter::InitiateDash(int Direction, float Duration)
 {
-	FVector DesiredDistance = CachedCamera->GetActorRightVector() * FMath::Sign(Direction) * DashDistance;
+	float DirectionAdjustment = 1;
+	if (GetDirectionToEnemy().Dot(CachedCamera->GetActorRightVector()) < 0)
+		DirectionAdjustment = -1;
+	
+	FVector DesiredDistance = GetDirectionToEnemy() * DirectionAdjustment * FMath::Sign(Direction) * DashDistance;
 
 	// If no input, default to actor's forward dir
 	if (Direction == 0)
 	{
-		DesiredDistance = DirToEnemy * DashDistance;
+		DesiredDistance = GetDirectionToEnemy() * DashDistance;
 	}
-	CombatManager->ActivateAttackMovement(DesiredDistance);
+	CombatManager->ActivateAttackMovement(DesiredDistance, true);
 }
 
 void AFightingCharacter::CancelAnimMontage()
@@ -223,6 +323,14 @@ void AFightingCharacter::CancelAnimMontage()
 		Server_CancelAnimMontage();
 	}
 	else
+	{
+		Multicast_CancelAnimMontage();
+	}
+}
+
+void AFightingCharacter::CancelAirAttackAnimation()
+{
+	if (HasAuthority() && BoxManager->AttachedHitBoxes.Num() > 0)
 	{
 		Multicast_CancelAnimMontage();
 	}
@@ -243,6 +351,10 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
+	PauseMenuWidget = CreateWidget<UPauseMenu>(GetWorld(), PauseMenuWidgetRef);
+	PauseMenuWidget->AddToViewport();
+	PauseMenuWidget->SetVisibility(ESlateVisibility::Hidden);
+
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		if (InputManager)
@@ -257,9 +369,11 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AFightingCharacter, Health)
 	DOREPLIFETIME(AFightingCharacter, MaxHealth)
-	
+	DOREPLIFETIME(AFightingCharacter, GravityEffectStartTime)
+	DOREPLIFETIME(AFightingCharacter, GravityEffectDuration)
+	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
+	DOREPLIFETIME(AFightingCharacter, bIsPushBoxActive)
 }
-
 
 bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
 {
@@ -275,6 +389,263 @@ bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)
 	return false;
 }
 
+void AFightingCharacter::Server_SetIsOverlapping_Implementation(bool active)
+{
+	bIsOverlapping = active;
+}
+
+void AFightingCharacter::Multicast_LaunchCharacter_Implementation(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ)
+{
+	LaunchCharacter(LaunchVelocity, OverrideXY, OverrideZ);
+}
+
+FVector AFightingCharacter::GetCharacterCameraFacingDirection()
+{
+	const FVector CameraRight = CachedCamera->GetActorRightVector();
+	return CameraRight.Dot(GetDirectionToEnemy()) < 0 ? -CameraRight : CameraRight;
+}
+
+float AFightingCharacter::GetDistanceToEnemy()
+{
+	return GetDistanceTo(Enemy);
+}
+
+void AFightingCharacter::HandlePushBoxCollision()
+{
+	if (bIsOverlapping && Enemy && HasAuthority() && bIsPushBoxActive)
+	{
+		AFightingCharacter* EnemyCharacter = Enemy;
+		FVector FlatEnemyPosition = EnemyCharacter->GetActorLocation();
+		FlatEnemyPosition.Z = 0;
+
+		FVector FlatPlayerPosition = GetActorLocation();
+		FlatPlayerPosition.Z = 0;
+
+		float Distance = FVector::Dist(FlatEnemyPosition, FlatPlayerPosition);
+		float CombinedExtent  = EnemyCharacter->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
+		float DistanceToCover = CombinedExtent - Distance;
+		FVector DirectionToGo = -GetDirectionToEnemy();
+		FVector TargetLocation  = GetActorLocation() + DirectionToGo * DistanceToCover;
+
+
+		bool BothPlayersInAir = !Enemy->IsGrounded() && !IsGrounded();
+		bool BothPlayersGrounded = Enemy->IsGrounded() && IsGrounded();
+		bool BothMovingSameVerticalDirection = FMath::Sign(Enemy->GetVelocity().Z) == FMath::Sign(GetVelocity().Z);
+		float InterpSpeed = 100.f;
+		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
+		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
+
+		if (AnyPlayersAreAttackMoving)
+		{
+			InterpSpeed = 200.f;
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+			{
+				DEBUG_ERR("what")
+				CombatManager->StopAttackMovement();
+			}
+		}
+		else if (BothPlayersGrounded)
+		{
+			InterpSpeed = 100.f;
+		}
+		else if (BothPlayersInAir && BothMovingSameVerticalDirection && AnyPlayersLaunched)
+		{
+			InterpSpeed = 400.f;
+		}
+		else if (BothPlayersInAir && BothMovingSameVerticalDirection)
+		{
+			InterpSpeed = 5000.f;
+		}
+		else if (BothPlayersInAir && !BothMovingSameVerticalDirection)
+		{
+			InterpSpeed = 125.f;
+		}
+		
+		FVector DesiredDistance = FMath::VInterpConstantTo( GetActorLocation(), TargetLocation, GetWorld()->GetDeltaSeconds(), InterpSpeed);
+		FVector Delta = DesiredDistance - GetActorLocation();
+		Delta.Z = 0;
+
+		//if (!GetCombatManager()->bAttackMoveIsActive)
+			Server_AddActorWorldOffset(Delta);
+	}
+
+	DrawDebugBox(
+		GetWorld(),
+		PushBox->GetComponentLocation(),
+		PushBox->GetUnscaledBoxExtent(),
+		PushBox->GetComponentQuat(),  
+		FColor::Yellow);
+}
+
+FVector AFightingCharacter::GetDirectionToEnemy()
+{
+	return CachedGameState->GetDirectionToEnemy(this);
+}
+
+
+void AFightingCharacter::ChangeGravity(float GravityScale, bool StopCurrentVelocity)
+{
+	if (HasAuthority())
+	{
+		Multicast_ChangeGravity(GravityScale, StopCurrentVelocity);
+	}
+	else if (IsLocallyControlled())
+	{
+		// Local prediction
+		GetCharacterMovement()->GravityScale = GravityScale;
+		Server_ChangeGravity(GravityScale, StopCurrentVelocity);
+	}
+}
+
+void AFightingCharacter::Server_StartGravityCurve_Implementation(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity)
+{
+	CurrentGravityCurve = NewCurve;
+	GravityEffectStartTime = GetWorld()->GetTimeSeconds();
+	GravityEffectDuration = Duration;
+	bGravityEffectActive = true;
+	ChangeGravity(NewCurve.GetRichCurveConst()->Eval(0), StopCurrentVelocity);
+
+	OnRep_GravityEffectChanged();
+}
+
+void AFightingCharacter::OnRep_GravityEffectChanged()
+{
+	if (!bGravityEffectActive)
+	{
+		GetCharacterMovement()->GravityScale = InitialGravityScale;
+	}
+}
+
+void AFightingCharacter::EvaluateGravityCurve(float DeltaTime)
+{
+	if (!bGravityEffectActive || !HasAuthority()) return;
+
+	// Get time elapsed 
+	float ServerNow = GetWorld()->GetTimeSeconds();
+	float ElapsedTime = ServerNow - GravityEffectStartTime;
+	float Alpha = FMath::Clamp(ElapsedTime / GravityEffectDuration, 0.f, 1.f);
+
+	float CurveValue  = CurrentGravityCurve.GetRichCurveConst()->Eval(Alpha);
+	ChangeGravity(CurveValue, false);
+
+	if (HasAuthority())
+	{
+		DEBUG_WARN(FString::SanitizeFloat(GetCharacterMovement()->GravityScale));
+	}
+	
+	if (HasAuthority() && ElapsedTime >= GravityEffectDuration)
+	{
+		bGravityEffectActive = false;
+		ChangeGravity(InitialGravityScale, false);
+	}
+
+	
+}
+
+
+void AFightingCharacter::ResetAttackMovementValues()
+{
+	CombatManager->bStopAttackMoveOnHit = false;
+	CombatManager->Server_SetAttackMoveCancelled(false);;
+	CombatManager->Server_SetAttackMoveIsActive(false);
+	CombatManager->Server_SetCurrentAttackMoveVelocity(FVector::ZeroVector);
+}
+
+FVector AFightingCharacter::ClampDirToEnemy(FVector Direction)
+{
+	FVector Result = GetDirectionToEnemy();
+	if (GetDirectionToEnemy().Dot(Direction) < 0)
+	{
+		Result = -GetDirectionToEnemy();
+	}
+
+	return Result;
+}
+
+void AFightingCharacter::Server_ForceCheckCollision_Implementation()
+{
+	HandlePushBoxCollision();
+}
+
+void AFightingCharacter::OnGamestateChanged(EGameState NewState)
+{
+	FInputModeGameOnly inputMode;
+	switch (NewState)
+	{
+	case EGameState::Playing:
+		CustomTimeDilation = 1;
+		InputManager->SetActive(true);
+		Cast<APlayerController>(GetController())->SetInputMode(inputMode);
+		break;
+	case EGameState::Menu:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::PreRound:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::WaitingForConnection:
+		CustomTimeDilation = 0;
+		break;
+	case EGameState::Paused:
+		CustomTimeDilation = 0;
+		InputManager->SetActive(false);
+		break;
+	case EGameState::Super:
+		break;
+	case EGameState::EndRound:
+		CustomTimeDilation = 0;
+	default:
+		break;
+	}
+
+}
+
+void AFightingCharacter::Server_ActivatePushBoxCollisions_Implementation(bool Active)
+{
+	bIsPushBoxActive = Active;
+}
+
+void AFightingCharacter::Multicast_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
+{
+	if (StopCurrentVelocity)
+	{
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	}
+	
+	GetCharacterMovement()->GravityScale = GravityScale;
+}
+
+void AFightingCharacter::Server_ChangeGravity_Implementation(float GravityScale, bool StopCurrentVelocity)
+{
+	Multicast_ChangeGravity(GravityScale, StopCurrentVelocity);
+
+	if (StopCurrentVelocity)
+	{
+		GetCharacterMovement()->Velocity = FVector::ZeroVector;
+	}
+}
+
+void AFightingCharacter::SetCameraTrackingActive(bool Active)
+{
+	if (!CachedCamera)
+		return;
+
+	if (IsLocallyControlled())
+	{
+		CachedCamera->bActive = Active;
+	}
+	else if (HasAuthority())
+	{
+		Client_SetCameraTrackingActive(Active);
+	}
+	
+}
+
+void AFightingCharacter::Client_SetCameraTrackingActive_Implementation(bool Active)
+{
+	SetCameraTrackingActive(Active);
+}
+
 void AFightingCharacter::HandleMovement()
 {
 	if (!IsLocallyControlled())
@@ -286,9 +657,19 @@ void AFightingCharacter::HandleMovement()
 	if (InputManager->LocalMovementDirection.Y < 0.0f)
 		return;
 
-	if (IsValid(GetWorld()))
+	if (IsValid(GetWorld()) && Enemy && CachedCamera)
 	{
-		const FVector CameraRight = UGameplayStatics::GetPlayerCameraManager(GetWorld(), 0)->GetActorRightVector();
+		const FVector CameraRight = CachedCamera->GetActorRightVector();
+
+		float CombinedExtent  = Enemy->PushBox->GetUnscaledBoxExtent().X + PushBox->GetUnscaledBoxExtent().X;
+		FVector PlayerMovementDirection = CameraRight * FMath::Sign(InputManager->RawMovementInput.X);
+
+		// if too close to enemy and both players are walking towards each other, stop movement
+		if (GetDistanceToEnemy() <= CombinedExtent 
+			&& (!Enemy->GetInputManager()->ClampedMovementDirection.IsNearlyZero() && !GetInputManager()->ClampedMovementDirection.IsNearlyZero())
+			&& PlayerMovementDirection.Dot(GetDirectionToEnemy()) > 0)
+			return;
+
 		AddMovementInput(CameraRight, 1 * FMath::Sign(InputManager->RawMovementInput.X));
 	}
 }
@@ -302,11 +683,12 @@ void AFightingCharacter::HandleRotation()
 	{
 		if (IsValid(GameState->GetEnemyPlayer(this)))
 		{
-			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
+			Enemy = GameState->GetEnemyPlayer(this);
 
-			if (GetCharacterMovement()->IsMovingOnGround())
+			if (GetCharacterMovement()->IsMovingOnGround() && CachedCamera)
 			{
-				RotateTowardsEnemy();
+				const FVector CameraRight = CachedCamera->GetActorRightVector();
+				SetActorRotation(GetDirectionToEnemy().Rotation());
 			}
 			
 		}
@@ -323,9 +705,51 @@ void AFightingCharacter::OnRep_SetMaxHealth(float Value)
 	// TODO: update UI
 }
 
+void AFightingCharacter::EnablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (!HasAuthority())
+		return;
+	
+	
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
+	{
+		Server_SetIsOverlapping(true);
+		OnPushBoxCollided.Broadcast();
+	}
+}
+
+void AFightingCharacter::DisablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	if (!HasAuthority())
+		return;
+	
+	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor))
+	{
+		Server_SetIsOverlapping(false);
+		bIsOverlapping = false;
+	}
+}
+
+void AFightingCharacter::FixedUpdate(float DeltaTime)
+{
+	HandlePushBoxCollision();
+	EvaluateGravityCurve(DeltaTime);
+}
+
+void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingHealth, float DamageTaken)
+{
+	OnDamageTaken.Broadcast(this, RemainingHealth, DamageTaken);
+}
+
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
 	Health = FMath::Max(0, Health - Damage);
+	Multicast_OnDamageTaken(Health, Damage);
+
+	if (Health <= 0) {
+		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::EndRound);
+	}
 }
 
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)
@@ -353,25 +777,9 @@ void AFightingCharacter::Server_SetIsKnockedDown_Implementation(bool IsKnocked)
 	CombatManager->bIsKnockedDown = IsKnocked;
 }
 
-void AFightingCharacter::UpdateDirToEnemy()
+void AFightingCharacter::Multicast_AddActorWorldOffset_Implementation(FVector Offset)
 {
-	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
-	{
-		FVector savedDirToEnemy = DirToEnemy;
-		if (IsValid(GameState->GetEnemyPlayer(this)))
-		{
-			ACharacter* Enemy = GameState->GetEnemyPlayer(this);
-			DirToEnemy = Enemy->GetActorLocation() - GetActorLocation();
-			DirToEnemy.Z = 0;
-			DirToEnemy.Normalize();
-		}
-
-		// if direction is near zero, then revert direction back to last direction
-		if (DirToEnemy.IsNearlyZero())
-		{
-			DirToEnemy = savedDirToEnemy;
-		}
-	}
+	AddActorWorldOffset(Offset, false);
 }
 
 void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Delta)
@@ -382,7 +790,7 @@ void AFightingCharacter::Client_AddActorOffset_Implementation(const FVector& Del
 
 void AFightingCharacter::Server_AddActorWorldOffset_Implementation(FVector Offset)
 {
-	AddActorWorldOffset(Offset, true);
+	Multicast_AddActorWorldOffset(Offset);
 }
 
 void AFightingCharacter::Server_SetJumpBool_Implementation(bool CanJump)

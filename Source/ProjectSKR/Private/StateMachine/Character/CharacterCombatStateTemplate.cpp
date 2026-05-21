@@ -4,6 +4,7 @@
 #include "StateMachine/Character/CharacterCombatStateTemplate.h"
 
 #include "Characters/CharacterBoxManager.h"
+#include "Characters/CharacterCombatManager.h"
 #include "DataAssets/FightingCharacterDataAsset.h"
 #include "Characters/FightingCharacter.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -11,6 +12,10 @@
 
 void UCharacterCombatStateTemplate::EnterState()
 {
+	FightingCharacter->GetCombatManager()->Server_SetAttackMoveCancelled(false);
+	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
+	FightingCharacter->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(FVector::ZeroVector);
+	
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
 		FightingCharacter->PlayActionAnimation(
@@ -24,7 +29,7 @@ void UCharacterCombatStateTemplate::EnterState()
 
 void UCharacterCombatStateTemplate::UpdateState()
 {
-	if (!FightingCharacter->IsLocallyControlled())
+	if (!FightingCharacter || !FightingCharacter->IsLocallyControlled())
 		return;
 	
 	if (CombatStateMachine)

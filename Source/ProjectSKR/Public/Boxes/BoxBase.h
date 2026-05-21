@@ -54,6 +54,9 @@ public:
 	UPROPERTY()
 	AFightingCharacter* FightingCharacterOwner;
 
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeDebugColor(const FColor& Color);
+
 protected:
 	
 	virtual void BeginPlay() override;
@@ -61,6 +64,8 @@ protected:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	virtual void DrawDebugBoxes(FColor Color);
+
+	void Wakeup();
 
 protected:
 	UPROPERTY(Replicated)

@@ -8,9 +8,37 @@ struct FBufferedInput
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere)
 	EInputType Input;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	int32 FramesElapsed;
+	UPROPERTY(EditAnywhere)
+	int FramesElapsedSincePressed;
+
+	UPROPERTY(EditAnywhere)
+	int FramesHeld;
+
+	UPROPERTY(EditAnywhere)
+	bool bIsBeingHeld;
+
+	UPROPERTY(EditAnywhere)
+	bool bIsConsumed;
+
+	FBufferedInput()
+	{
+		Input = EInputType::EIT_Neutral;
+		FramesElapsedSincePressed = 0;
+		FramesHeld = 0;
+		bIsBeingHeld = false;
+		bIsConsumed = false;
+	}
+
+	FBufferedInput(EInputType InputType)
+	{
+		Input = InputType;
+		FramesElapsedSincePressed = 0;
+		FramesHeld = 0;
+		bIsBeingHeld = false;
+		bIsConsumed = false;
+
+	}
 };

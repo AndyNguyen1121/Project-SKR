@@ -19,8 +19,14 @@ ABoxBase::ABoxBase()
 	BoxCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("BoxCollider"));
 	RootComponent = BoxCollider;
 	DebugColor = FColor::Purple;
-	bAlwaysRelevant = true;
+	bAlwaysRelevant = false;
 	BoxCollider->SetCollisionProfileName(FName("OverlapAllDynamic"));
+}
+
+
+void ABoxBase::Server_ChangeDebugColor_Implementation(const FColor& Color)
+{
+	DebugColor = Color;
 }
 
 // Called when the game starts or when spawned
@@ -29,6 +35,9 @@ void ABoxBase::BeginPlay()
 	Super::BeginPlay();
 	SetReplicateMovement(true);
 	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Wakeup();
+	DisableActor();
+	
 }
 
 void ABoxBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -61,6 +70,10 @@ void ABoxBase::Server_SetBoxSize_Implementation(FVector Size)
 
 void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
+	SetReplicateMovement(true);
+	SetNetDormancy(DORM_Awake);
+	ForceNetUpdate();
+	
 	CurrentBoxInfo = BoxInfo;
 	InfoIndex = IndexInInfo;
 	BoxSetIndex = IndexInSet;
@@ -76,8 +89,8 @@ void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 	if (FightingCharacter->HasAuthority())
 		Server_SetBoxSize(BoxInfo.BoxSize);
 
-	FAttachmentTransformRules Rules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
-	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoneName);
+	FAttachmentTransformRules Rules(EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false);
+	AttachToComponent(FightingCharacter->GetMesh(), Rules, BoxInfo.BoxAttachmentBone);
 
 	FVector AdjustedOffset(FVector::Zero());
 	FVector LocalOffset = BoxInfo.LocalOffset;
@@ -103,12 +116,14 @@ void ABoxBase::DisableActor()
 	if (!BoxCollider)
 		return;
 	
+	SetReplicateMovement(false);
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 	SetActorEnableCollision(false);
 	SetActorHiddenInGame(true);
 	SetActorTickEnabled(false);
 	CurrentDataAsset = nullptr;
+	SetNetDormancy(DORM_DormantAll);
 }
 
 void ABoxBase::DrawDebugBoxes(FColor Color)
@@ -161,6 +176,16 @@ void ABoxBase::DrawDebugBoxes(FColor Color)
 	}
 
 	
+}
+
+void ABoxBase::Wakeup()
+{
+	SetReplicateMovement(true);
+	SetNetDormancy(DORM_Awake);
+	ForceNetUpdate();
+	SetActorHiddenInGame(false);
+	SetActorTickEnabled(true);
+	SetActorEnableCollision(true);
 }
 
 

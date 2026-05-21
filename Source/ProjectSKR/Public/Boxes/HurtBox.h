@@ -20,9 +20,24 @@ public:
 	
 	virtual void Tick(float DeltaTime) override;
 
+	void SoftDisable();
+
+	void SoftEnable();
+
+	UPROPERTY(ReplicatedUsing = OnRep_HurtBoxEnabled, VisibleAnywhere)
+	bool bHurtBoxEnabled;
+
+	UFUNCTION()
+	void OnRep_HurtBoxEnabled(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetHurtBoxEnabled(bool Enabled);
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
 	
 	void DrawDebugBoxes(FColor Color) override;
 	

@@ -1,6 +1,7 @@
 ﻿// Fill out your copyright notice in the Description page of Project Settings.
 #include "StateMachine/Character/CustomScripts/JumpCombatState.h"
 
+#include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 #include "Characters/FightingCharacter.h"
@@ -16,10 +17,10 @@ void UJumpCombatState::EnterState()
 			CombatInformation->bCanMove,
 			CombatInformation->bCanJump,
 			CombatInformation->bCanRotate);
-
-
-		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
 		
+		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
+		CombatStateMachine->SetCurrentTransitionStatesSetToIdle();
+		FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
 	}
 }
 

@@ -6,8 +6,10 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
-DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
-
+class UCharacterActionManager;
+class AFightingGameState;
+class AFightingGameMode;
+class UBoxComponent;
 class UCharacterCombatManager;
 enum class ESpecialAttributes : uint8;
 enum class EHitBoxType : uint8;
@@ -21,6 +23,10 @@ class AFightingGameCamera;
 class UCharacterInputManager;
 class UInputMappingContext;
 
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDamageTaken, AFightingCharacter*, Character, float, RemainingHealth, float, DamageTaken);
 UCLASS()
 class PROJECTSKR_API AFightingCharacter : public ACharacter
 {
@@ -52,6 +58,9 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FORCEINLINE UCharacterCombatManager* GetCombatManager() const { return CombatManager; }
 
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FORCEINLINE UCharacterActionManager* GetActionManager() const { return ActionManager; }
+
 	UFUNCTION()
 	FORCEINLINE float GetHealth() const  { return Health; }
 
@@ -59,6 +68,9 @@ public:
 	FORCEINLINE float GetMaxHealth() const { return MaxHealth; }
 
 	FORCEINLINE float GetTimeSinceLastGrounded() const { return TimeSinceLastGrounded; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FORCEINLINE AFightingCharacter* GetEnemy() const { return Enemy; }
 
 	UFUNCTION(BlueprintCallable)
 	void ResetValues(bool IsPerformingAction, bool CanMove, bool CanJump, bool SwitchToIdle, bool CanRotate);
@@ -78,10 +90,14 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_CancelAnimMontage();
 
+	UFUNCTION()
 	void CancelAnimMontage();
 
 	UFUNCTION(Server, Reliable)
 	void Server_CancelAnimMontage();
+
+	UFUNCTION()
+	void CancelAirAttackAnimation();
 	
 	UFUNCTION(Server, Reliable)
 	void Server_HandleJumpInput(int Direction);
@@ -92,17 +108,20 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_AddActorWorldOffset(FVector Offset);
 
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_AddActorWorldOffset(FVector Offset);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_AddActorWorldRotation(FRotator Rotation);
+	
 	UFUNCTION(Server, Reliable)
 	void Server_SetMovementMode(EMovementMode MovementMode);
 
-	UFUNCTION(Server, Reliable)
+	UFUNCTION(Server, Reliable, BlueprintCallable)
 	void Server_SetCanRotate(bool CanRotate);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetIsKnockedDown(bool IsKnocked);
-	
-	UFUNCTION()
-	void UpdateDirToEnemy();
 
 	virtual void PossessedBy(AController* NewController) override;
 
@@ -111,6 +130,68 @@ public:
 	bool IsGrounded();
 
 	void RotateTowardsEnemy();
+
+	UFUNCTION(Server, Reliable)
+	void Server_RotateTowardsEnemy();
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetIsOverlapping(bool active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_LaunchCharacter(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_LaunchCharacter(FVector LaunchVelocity, bool OverrideXY, bool OverrideZ);
+
+	FVector GetCharacterCameraFacingDirection();
+
+	float GetDistanceToEnemy();
+	
+	void HandlePushBoxCollision();
+
+	FVector GetDirectionToEnemy();
+
+	// GRAVITY 
+
+	UFUNCTION(Server, Reliable)
+	void Server_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+	
+	void ChangeGravity(float GravityScale, bool StopCurrentVelocity);
+
+	UFUNCTION(Server, Reliable)
+	void Server_StartGravityCurve(FRuntimeFloatCurve NewCurve, float Duration, bool StopCurrentVelocity);
+	
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged)
+	FRuntimeFloatCurve CurrentGravityCurve;
+
+	UFUNCTION()
+	void OnRep_GravityEffectChanged();
+
+	// Tick-driven evaluation (no elapsed time replicated)
+	void EvaluateGravityCurve(float DeltaTime);
+	
+	void ResetAttackMovementValues();
+
+	UFUNCTION(Server, Reliable)
+	void Server_ForceCheckCollision();
+
+	FVector ClampDirToEnemy(FVector Direction);
+
+	UFUNCTION()
+	void OnGamestateChanged(EGameState NewState);
+	//void OnGamestateChanged_Implementation(EGameState NewState);
+
+	UFUNCTION(Server, Reliable, BlueprintCallable)
+	void Server_ActivatePushBoxCollisions(bool Active);
+
+	UFUNCTION(BlueprintCallable)
+	void SetCameraTrackingActive(bool Active);
+
+	UFUNCTION(Client, Reliable)
+	void Client_SetCameraTrackingActive(bool Active);
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -120,8 +201,8 @@ public:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AFightingGameCamera> Camera;
 
-	UPROPERTY()
-	AActor * CachedCamera;
+	UPROPERTY(BlueprintReadWrite, VisibleAnywhere)
+	AFightingGameCamera* CachedCamera;
 
 	// UI
 	UPROPERTY(BlueprintReadWrite)
@@ -129,14 +210,47 @@ public:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<UUserWidget> PlayerUI;
-	
-	UPROPERTY()
-	FVector DirToEnemy;
 
 	FOnCharacterLanded OnCharacterLanded;
 
+	FOnPushBoxCollision OnPushBoxCollided;
+
 	bool CanDamageCharacter(FAttackAttributes AttackAttributes);
 
+	UPROPERTY(Replicated, VisibleAnywhere)
+	bool bIsOverlapping;
+
+	UPROPERTY()
+	AFightingGameState* CachedGameState;
+
+	float InitialGravityScale;
+
+	// GRAVITY
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	float GravityEffectStartTime;   
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	float GravityEffectDuration;    
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	bool bGravityEffectActive;
+
+	UPROPERTY(ReplicatedUsing=OnRep_GravityEffectChanged, VisibleAnywhere)
+	bool bStopVelocityOnInitialGravityEffect;
+
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class UPauseMenu> PauseMenuWidgetRef;
+
+	UPROPERTY(BlueprintReadWrite)
+	class UPauseMenu* PauseMenuWidget;
+
+	// Called in Multicast_OnDamageTaken
+	FOnDamageTaken OnDamageTaken;
+
+	UPROPERTY(Replicated);
+	bool bIsPushBoxActive;
+	
 protected:
 	
 	void HandleMovement();
@@ -161,8 +275,17 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterCombatManager* CombatManager;
+
+	UPROPERTY(VisibleAnywhere)
+	UCharacterActionManager* ActionManager;
+
+	UPROPERTY(VisibleAnywhere, Instanced)
+	UBoxComponent* PushBox;
 	
 	float TimeSinceLastJumped;
+
+	UPROPERTY(BlueprintReadOnly)
+	AFightingCharacter* Enemy;
 private:
 	
 	UFUNCTION()
@@ -176,9 +299,20 @@ private:
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);
-
+	
 	UFUNCTION(Server, Reliable)
 	void Server_SetJumpBool(bool CanJump);
+
+	UFUNCTION()
+	void EnablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION()
+	void DisablePushBoxBehavior(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+
+	void FixedUpdate(float DeltaTime);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnDamageTaken(float RemainingHealth, float DamageTaken);
 
 private:
 	
@@ -202,5 +336,13 @@ private:
 
 	// Time above ground
 	float TimeSinceLastGrounded;
+
+	// Fixed Update
+	float FixedUpdateInterval = 1.0f / 60.0f;
+	
+	float FixedUpdateAccumulator = 0.0f;
+
+
+	
 	
 };
