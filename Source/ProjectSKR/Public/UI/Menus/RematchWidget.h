@@ -26,6 +26,15 @@ protected:
 	UFUNCTION()
 	void MainMenu();
 
+public:
+	UFUNCTION(BlueprintCallable)
+	void MovePlayerInput(int MoveBy, APlayerController* PlayerToMove);
+
+	UFUNCTION(BlueprintCallable)
+	void SelectButton();
+
+	void SetControllerFocus(APlayerController* con);
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	class UButton* RematchButton;
@@ -44,4 +53,6 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> MainMenuWorld;
+
+	int CurrentPos = 0;
 };

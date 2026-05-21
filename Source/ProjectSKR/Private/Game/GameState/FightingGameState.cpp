@@ -12,6 +12,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Characters/CharacterInputManager.h"
 #include "Game/GameInstance/FightingGameInstance.h"
+#include "UI/Menus/RematchPawn.h"
 
 
 
@@ -253,13 +254,30 @@ void AFightingGameState::HandleRematch()
 	widget->AddToViewport();
 
 	FInputModeGameAndUI input;
-	input.SetWidgetToFocus(widget->GetCachedWidget());
+	//input.SetWidgetToFocus(widget->GetCachedWidget());
 	//input.SetHideCursorDuringCapture(true);
 
-	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId())->SetInputMode(input);
-	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId())->bShowMouseCursor = true;
-	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId())->SetInputMode(input);
-	UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId())->bShowMouseCursor = true;
+	APlayerController* p1 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId());
+	APlayerController* p2 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId());
+
+
+	FActorSpawnParameters params;
+
+	ARematchPawn* pawn1 = GetWorld()->SpawnActor<ARematchPawn>(RematchPawn, FTransform(), params);
+	ARematchPawn* pawn2 = GetWorld()->SpawnActor<ARematchPawn>(RematchPawn, FTransform(), params);
+
+	pawn1->Rematch = widget;
+	pawn2->Rematch = widget;
+	widget->SetControllerFocus(p1);
+	widget->SetControllerFocus(p2);
+
+	p1->Possess(pawn1);
+	p2->Possess(pawn2);
+
+	p1->SetInputMode(input);
+	p1->bShowMouseCursor = true;
+	p2->SetInputMode(input);
+	p2->bShowMouseCursor = true;
 }
 
 void AFightingGameState::HandleNoConUIConnection()
