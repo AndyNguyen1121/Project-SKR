@@ -275,6 +275,11 @@ void UCharacterCombatManager::ResetComboMeter()
 	Multicast_UpdateComboMeter(-1);
 }
 
+void UCharacterCombatManager::Multicast_OnStunDurationChanged_Implementation()
+{
+	OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
+}
+
 void UCharacterCombatManager::Multicast_OnUpdateComboCount_Implementation()
 {
 	OnUpdateComboCount.ExecuteIfBound();
@@ -562,6 +567,7 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	{
 		this->CurrentStunDuration = ModifiedStunDuration;
 		AppliedStunDuration = ModifiedStunDuration;
+		Multicast_OnStunDurationChanged();
 
 		if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
 		{
