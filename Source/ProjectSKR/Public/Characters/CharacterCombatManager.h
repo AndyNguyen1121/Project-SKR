@@ -215,14 +215,13 @@ private:
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	EBlockBoxType BlockState;
 
-	UPROPERTY()
-	FVector PendingAttackMoveVelocity;
-
 	// Combo meter 
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	float ComboLimiter;
 
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	float ComboMeter;
+
+	float HitstopAccumulator;
 	
 };

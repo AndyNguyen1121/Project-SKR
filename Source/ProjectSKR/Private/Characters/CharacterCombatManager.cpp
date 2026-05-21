@@ -67,6 +67,17 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+
+	// ignores custom time dilation
+	const float WorldDelta = GetWorld()->GetDeltaSeconds();
+	HitstopAccumulator += WorldDelta;
+	while (HitstopAccumulator >= FixedUpdateInterval)
+	{
+		HandleHitstopDuration();
+		HitstopAccumulator -= FixedUpdateInterval;
+	}
+
+	// does not ignore custom time dilation
 	while (FixedUpdateAccumulator >= FixedUpdateInterval)
 	{
 		FixedUpdate();
@@ -74,13 +85,13 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 	FixedUpdateAccumulator += DeltaTime;
 	
+	
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
 	ResolveAttackMovementCollision();
 	HandleStunDuration();
-	HandleHitstopDuration();
 	HandleInvincibiltyFrames();
 }
 
@@ -196,11 +207,11 @@ void UCharacterCombatManager::HandleHitstopDuration()
 	if (HitstopDuration > 0)
 	{
 		
-		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Pause();
+		FightingCharacterOwner->CustomTimeDilation = 0;
 	}
 	else
 	{
-		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
+		FightingCharacterOwner->CustomTimeDilation = 1;
 	}
 	
 	if (HitstopDuration > 0)
@@ -210,12 +221,6 @@ void UCharacterCombatManager::HandleHitstopDuration()
 		if (HitstopDuration == 0)
 		{
 			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
-			FightingCharacterOwner->GetCharacterMovement()->Velocity = PendingAttackMoveVelocity;
-			CONSOLE_WARN(PendingAttackMoveVelocity.ToString())
-		}
-		else
-		{
-			FightingCharacterOwner->ChangeGravity(0, true);
 		}
 	}
 	
@@ -498,7 +503,6 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = FightingCharacterOwner->ClampDirToEnemy(AttackVelocity) * FinalKnockbackDistance;
-	PendingAttackMoveVelocity = KnockBackDir;
 	ActivateAttackMovement(KnockBackDir, true);
 }
 
@@ -521,7 +525,7 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 	{
 		FinalKnockupForce = AttackAttributes.AttributesAgainstAerials.AerialKnockUp;
 	}
-	PendingAttackMoveVelocity.Z = FinalKnockupForce;
+
 	if (FinalKnockupForce > 0)	
 		Knockup(FinalKnockupForce);
 }
