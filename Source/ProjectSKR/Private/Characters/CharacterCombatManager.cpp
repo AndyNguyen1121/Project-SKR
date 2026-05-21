@@ -58,6 +58,8 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, ComboLimiter)
 	DOREPLIFETIME(UCharacterCombatManager, ComboMeter)
 	DOREPLIFETIME(UCharacterCombatManager, IFrames)
+	DOREPLIFETIME(UCharacterCombatManager, CurrentStunDuration)
+	DOREPLIFETIME(UCharacterCombatManager, AppliedStunDuration)
 }
 
 
@@ -111,56 +113,61 @@ void UCharacterCombatManager::Multicast_Knockup_Implementation(float KnockUpForc
 
 void UCharacterCombatManager::HandleStunDuration()
 {
-	if (!FightingCharacterOwner->HasAuthority())
-		return;
-
 	if (HitstopDuration > 0)
 		return;
 
-	
-	if (StunDuration > 0)
+	if (FightingCharacterOwner->IsLocallyControlled())
 	{
-		--StunDuration;
+		OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
+	}
 
-		UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
-
-		if (RecoveryAnimFrames == StunDuration)
-		{
-			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_KnockDownReco);
-			}
-			else
-			{
-				FightingCharacterOwner->Multicast_CancelAnimMontage();
-				StateMachine->SetReactionStateToNone();
-			}
-		}
-
-		// if in grounded stun and now in air, switch to air stun
-		if (!FightingCharacterOwner->IsGrounded())
-		{
-			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-		}
+	if (CurrentStunDuration <= 0)
+		return;
 		
-		if (StunDuration <= 0) {
+	if (!FightingCharacterOwner->HasAuthority())
+		return;
+	
+	--CurrentStunDuration;
 
-			// calls event on both clients
-			Multicast_OnDamageStopped();
-			ResetComboMeter();
+	UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
+
+	if (RecoveryAnimFrames == CurrentStunDuration)
+	{
+		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_KnockDownReco);
+		}
+		else
+		{
+			FightingCharacterOwner->Multicast_CancelAnimMontage();
+			StateMachine->SetReactionStateToNone();
 		}
 	}
+
+	// if in grounded stun and now in air, switch to air stun
+	if (!FightingCharacterOwner->IsGrounded())
+	{
+		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
+	}
+	
+	if (CurrentStunDuration == 0) {
+
+		// calls event on both clients
+		Multicast_OnDamageStopped();
+		ResetComboMeter();
+	}
+	
 }
 
 void UCharacterCombatManager::HandleInvincibiltyFrames()
@@ -252,7 +259,7 @@ void UCharacterCombatManager::AddToComboMeter(int ComboAddition, int ComboStarte
 	if (ComboMeter >= ComboLimiter)
 	{
 		ResetComboMeter();
-		Server_SetInvincibilityFrames(15 + StunDuration);
+		Server_SetInvincibilityFrames(15 + CurrentStunDuration);
 	}
 	else
 	{
@@ -553,7 +560,8 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	
 	if (ModifiedStunDuration > 0)
 	{
-		this->StunDuration = ModifiedStunDuration;
+		this->CurrentStunDuration = ModifiedStunDuration;
+		AppliedStunDuration = ModifiedStunDuration;
 
 		if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
 		{
@@ -601,7 +609,8 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 
 void UCharacterCombatManager::ProcessStun(int32 StunFrames)
 {
-	StunDuration = StunFrames;
+	CurrentStunDuration = StunFrames;
+	AppliedStunDuration = StunFrames;
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)

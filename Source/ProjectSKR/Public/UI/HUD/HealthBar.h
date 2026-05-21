@@ -7,6 +7,7 @@
 #include "Widgets/Notifications/SProgressBar.h"
 #include "HealthBar.generated.h"
 
+class AFightingCharacter;
 class UBattleUI;
 
 USTRUCT()

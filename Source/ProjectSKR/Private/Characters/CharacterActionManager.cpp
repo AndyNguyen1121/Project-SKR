@@ -108,7 +108,7 @@ void UCharacterActionManager::Server_AttemptToGrab_Implementation(AFightingChara
 	if (!Enemy)
 		return;
 
-	if (Enemy->GetCombatManager()->StunDuration > 0 || Enemy->GetCombatManager()->bIsKnockedDown)
+	if (Enemy->GetCombatManager()->CurrentStunDuration > 0 || Enemy->GetCombatManager()->bIsKnockedDown)
 		return;
 	
 	Server_InitiateGrab();

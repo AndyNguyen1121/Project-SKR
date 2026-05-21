@@ -24,6 +24,7 @@ namespace EEasingFunc
 DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
 DECLARE_DELEGATE(FOnUpdateComboCount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageStopped, AFightingCharacter*, Character);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnStunDurationChanged, float, CurrentStunDuration, float, MaxStunDuration);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterCombatManager : public UActorComponent
@@ -154,14 +155,18 @@ public:
 	FOnUpdateComboCount OnUpdateComboCount;
 
 	FOnDamageStopped OnDamageStopped;
+	FOnStunDurationChanged OnStunDurationChanged;
 	
 	// Hitstop
 	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
 	int32 HitstopDuration;
 
 	// Stun
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	int32 StunDuration;
+	UPROPERTY(Replicated, EditAnywhere, meta=(AllowPrivateAccess))
+	int32 CurrentStunDuration;
+
+	UPROPERTY(Replicated, EditAnywhere, meta=(AllowPrivateAccess))
+	int32 AppliedStunDuration;
 
 	// IFrames
 	UPROPERTY(Replicated, VisibleAnywhere)
