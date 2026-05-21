@@ -640,6 +640,7 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 void UCharacterCombatManager::ProcessDamage(float Damage)
 {
 	FightingCharacterOwner->Server_ApplyDamage(Damage);
+	Multicast_OnUpdateComboCount();
 }
 
 void UCharacterCombatManager::Server_DealDamageRawToEnemy_Implementation(float Damage, EReactionState HitReaction,
