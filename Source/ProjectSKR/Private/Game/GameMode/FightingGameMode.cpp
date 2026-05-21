@@ -55,16 +55,19 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 	if (instance->GetControllerPlatform(PlayersJoined) != -1 && Player->GetLocalPlayer()) {
 		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
 	}
-	else if (instance->GetControllerPlatform(PlayersJoined) == -1) {
+	/*else if (instance->GetControllerPlatform(PlayersJoined) == -1) {
 		FPlatformUserId id = FPlatformUserId::CreateFromInternalId(PlayersJoined);
+		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), id);
 		instance->Server_SetControllerPlatform(PlayersJoined, id);
-		Player->GetLocalPlayer()->SetPlatformUserId(id);
-	}
+
+		if(IsValid(Player->GetLocalPlayer()))
+			Player->GetLocalPlayer()->SetPlatformUserId(id);
+	}*/
 
 	FInputModeGameOnly game;
 	
 
-
+	//PlayerStarts[PlayersJoined]->GetActorTransform()
 	FActorSpawnParameters params;
 	
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);

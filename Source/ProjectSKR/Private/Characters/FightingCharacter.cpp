@@ -582,7 +582,8 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
 		InputManager->SetActive(true);
-		Cast<APlayerController>(GetController())->SetInputMode(inputMode);
+		if(APlayerController* con = Cast<APlayerController>(GetController()))
+			con->SetInputMode(inputMode);
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;
