@@ -435,12 +435,19 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
 		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
 
-		if (AnyPlayersAreAttackMoving)
+		if (AnyPlayersAreAttackMoving && BothPlayersInAir)
+		{
+			InterpSpeed = 10000.f;
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+			{
+				CombatManager->StopAttackMovement();
+			}
+		}
+		else if (AnyPlayersAreAttackMoving && BothPlayersGrounded)
 		{
 			InterpSpeed = 200.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
 			{
-				DEBUG_ERR("what")
 				CombatManager->StopAttackMovement();
 			}
 		}
