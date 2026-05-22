@@ -8,7 +8,7 @@ public class ProjectSKR : ModuleRules
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 	
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AdvancedSessions", "AdvancedSteamSessions", "UMG", "Slate", "SlateCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AdvancedSessions", "AdvancedSteamSessions", "UMG", "Slate", "SlateCore", "Niagara"  });
 
 		PrivateDependencyModuleNames.AddRange(new string[] {  });
 

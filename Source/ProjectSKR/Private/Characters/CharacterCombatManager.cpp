@@ -115,12 +115,7 @@ void UCharacterCombatManager::HandleStunDuration()
 {
 	if (HitstopDuration > 0)
 		return;
-
-	if (FightingCharacterOwner->IsLocallyControlled())
-	{
-		OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
-	}
-
+	OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
 	if (CurrentStunDuration <= 0)
 		return;
 		
