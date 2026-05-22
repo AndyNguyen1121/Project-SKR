@@ -134,7 +134,9 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	}
 
 	Server_DealDamage(OtherActor, CurrentDataAsset, CurrentBoxInfo.AttackAttributes, FightingCharacterOwner->GetActorForwardVector());
-	FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
+
+	if (IsValid(FightingCharacterOwner->GetCombatManager()) && CurrentDataAsset)
+		FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
 }
 
 void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes, FVector HitBoxVelocity)
