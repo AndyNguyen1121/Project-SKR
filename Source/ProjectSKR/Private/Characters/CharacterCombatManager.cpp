@@ -315,6 +315,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	BoxShape,
 	Params);
 
+#if WITH_EDITOR
+
 	DrawDebugBox(
 	  GetWorld(),
 	  CurrentLocation,
@@ -337,9 +339,11 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		NextLocation,
 		FColor::Yellow,
 		false, -1.f, 0, 1.f);
+#endif
 
 	if (bHit)
 	{
+#if WITH_EDITOR
 		DrawDebugBox(
 		   GetWorld(),
 		   Hit.ImpactPoint,
@@ -347,6 +351,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		   FightingCharacterOwner->GetActorQuat(),
 		   FColor::Orange,
 		   false, 2.f, 0, 3.f);
+#endif
+		
 		
 		StopAttackMovement();
 		FVector Location = Hit.ImpactPoint;
