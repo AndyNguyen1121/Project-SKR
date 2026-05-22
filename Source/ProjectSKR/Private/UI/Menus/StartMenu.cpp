@@ -22,7 +22,7 @@ void UStartMenu::NativeConstruct()
 
 	UFightingGameInstance* in = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	if (in->SavedGameState != EGameState::None && in->GetControllerPlatform(0) != -1) {
-		CompleteSelect(in->GetControllerPlatform(0));
+		//CompleteSelect(in->GetControllerPlatform(0));
 	}
 
 	TArray<FInputDeviceId> ConnectedDevices;
@@ -49,18 +49,20 @@ void UStartMenu::NativeConstruct()
 	
 }
 
-void UStartMenu::CompleteSelect(FPlatformUserId id)
+void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
 {
 	UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetLocalPlayer()->SetPlatformUserId(id);
-	for (size_t i = LocalControllers.Num(); i > i; i--) {
+	
+	/*for (size_t i = LocalControllers.Num(); i > i; i--) {
 		if (LocalControllers[i]->GetPlatformUserId() != id) {
 			APlayerController* con = LocalControllers[i];
 			LocalControllers.RemoveAt(i);
 			con->Destroy();
 		}
-	}
+	}*/
 
 	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
+	Menu->SetPlayerCon(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id));
 	Menu->AddToViewport();
 
 	RemoveFromParent();

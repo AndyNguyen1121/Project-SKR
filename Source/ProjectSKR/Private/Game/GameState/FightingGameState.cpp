@@ -254,8 +254,8 @@ void AFightingGameState::HandleRematch()
 	widget->AddToViewport();
 
 	FInputModeGameAndUI input;
-	//input.SetWidgetToFocus(widget->GetCachedWidget());
-	//input.SetHideCursorDuringCapture(true);
+	input.SetWidgetToFocus(widget->GetCachedWidget());
+	input.SetHideCursorDuringCapture(false);
 
 	APlayerController* p1 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId());
 	APlayerController* p2 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId());
@@ -268,16 +268,23 @@ void AFightingGameState::HandleRematch()
 
 	pawn1->Rematch = widget;
 	pawn2->Rematch = widget;
-	widget->SetControllerFocus(p1);
-	widget->SetControllerFocus(p2);
 
-	p1->Possess(pawn1);
-	p2->Possess(pawn2);
+	if (IsValid(p1)) {
+		widget->SetControllerFocus(p1);
+		p1->Possess(pawn1);
+		p1->SetInputMode(input);
 
-	p1->SetInputMode(input);
-	p1->bShowMouseCursor = true;
-	p2->SetInputMode(input);
-	p2->bShowMouseCursor = true;
+		p1->bShowMouseCursor = true;
+	}
+	
+	if (IsValid(p2)) {
+		widget->SetControllerFocus(p2);
+
+		p2->Possess(pawn2);
+
+		p2->SetInputMode(input);
+		p2->bShowMouseCursor = true;
+	}
 }
 
 void AFightingGameState::HandleNoConUIConnection()

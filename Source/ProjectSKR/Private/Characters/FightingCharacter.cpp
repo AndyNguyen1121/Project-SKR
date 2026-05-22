@@ -354,7 +354,9 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	PauseMenuWidget = CreateWidget<UPauseMenu>(GetWorld(), PauseMenuWidgetRef);
-	PauseMenuWidget->AddToViewport();
+	PauseMenuWidget->PlayerCon = Cast<APlayerController>(GetController());
+	PauseMenuWidget->OldPawn = PauseMenuWidget->PlayerCon->GetPawn();
+	PauseMenuWidget->AddToViewport(2);
 	PauseMenuWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
@@ -586,7 +588,8 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 	{
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
-		InputManager->SetActive(true);
+		//InputManager->SetActive(true);
+		inputMode.SetConsumeCaptureMouseDown(false);
 		if(APlayerController* con = Cast<APlayerController>(GetController()))
 			con->SetInputMode(inputMode);
 		break;
@@ -601,7 +604,7 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::Paused:
 		CustomTimeDilation = 0;
-		InputManager->SetActive(false);
+		//InputManager->SetActive(false);
 		break;
 	case EGameState::Super:
 		break;

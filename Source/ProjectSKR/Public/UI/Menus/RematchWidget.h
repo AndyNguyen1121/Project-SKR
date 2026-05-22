@@ -54,5 +54,13 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> MainMenuWorld;
 
+	UPROPERTY(EditDefaultsOnly, Category = "ButtonStyle")
+	FButtonStyle Focused;
+
+	UPROPERTY(EditDefaultsOnly, Category = "ButtonStyle")
+	FButtonStyle NotFocused;
+
+	TArray<class UButton*> Buttons;
+
 	int CurrentPos = 0;
 };
