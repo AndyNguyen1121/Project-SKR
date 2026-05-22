@@ -29,6 +29,7 @@ void AStartMainPawn::BeginPlay()
 void AStartMainPawn::AssignBinds(UEnhancedInputComponent* PlayerInput) {
 	Super::AssignBinds(PlayerInput);
 
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("From Method Input Comp")));
 	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveUp);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveDown);
 }
@@ -37,9 +38,9 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 {
 	Super::ConfirmSelect(Value);
 	if (!IsValid(mainMenu)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Confirm")));
+		
 		Instance->Server_SetControllerPlatform(0, PlatformID);
-		OnComplete.ExecuteIfBound(PlatformID);
+		OnComplete.ExecuteIfBound(PlatformID, Cast<APlayerController>(GetController()));
 	}
 	else {
 		mainMenu->SelectItem();
@@ -48,11 +49,14 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
 	if (IsValid(mainMenu)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Up")));
 		mainMenu->MoveSelect(-1);
 	}
 }
 void AStartMainPawn::MoveDown(const FInputActionValue& Value) {
 	if (IsValid(mainMenu)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Down")));
 		mainMenu->MoveSelect(1);
 	}
 }
+

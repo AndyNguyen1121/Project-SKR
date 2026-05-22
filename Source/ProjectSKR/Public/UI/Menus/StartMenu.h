@@ -18,7 +18,7 @@ protected:
 	void NativeConstruct() override;
 
 	UFUNCTION()
-	void CompleteSelect(FPlatformUserId id);
+	void CompleteSelect(FPlatformUserId id, APlayerController* con);
 
 protected:
 	UPROPERTY(meta = (BindWidget))

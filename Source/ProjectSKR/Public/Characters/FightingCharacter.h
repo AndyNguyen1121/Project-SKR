@@ -28,6 +28,7 @@ class UInputMappingContext;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDamageTaken, AFightingCharacter*, Character, float, RemainingHealth, float, DamageTaken);
+//DECLARE_DELEGATE_OneParam(FOnPausedSelected, AFightingCharacter* Character);
 UCLASS()
 class PROJECTSKR_API AFightingCharacter : public ACharacter
 {
@@ -254,6 +255,8 @@ public:
 
 	UPROPERTY(Replicated);
 	bool bIsPushBoxActive;
+
+	//FOnPausedSelected OnPauseSelected;
 	
 protected:
 	

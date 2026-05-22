@@ -24,12 +24,17 @@ protected:
 	UFUNCTION()
 	void ResumeGame();
 
+	UFUNCTION()
+	void OnPlayerPause();
+
+public:
+	void MovePlayerBy(int MoveBy);
+
+	void SelectItem();
+
 protected:
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (BindWidget))
 	class UButton* Resume;
-
-	//UPROPERTY(BlueprintCallable, meta = (BindWidget))
-	//class UButton* Settings;
 
 	UPROPERTY(BlueprintReadWrite, EditDefaultsOnly, meta = (BindWidget))
 	class UButton* ToMainMenu;
@@ -39,6 +44,24 @@ protected:
 
 	class AFightingGameState* FightingGameState;
 
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class APauseWidgetNav> NavWidgetClass;
+
+	class APauseWidgetNav* NavWidget;
+
+	int PlayerPosition = 0;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Button Syle")
+	FButtonStyle NotFocused;
+	UPROPERTY(EditDefaultsOnly, Category = "Button Syle")
+	FButtonStyle Focused;
+
+	TArray<class UButton*> Buttons;
+
 private:
 	EGameState LastGameState;
+
+public:
+	class APawn* OldPawn;
+	class APlayerController* PlayerCon;
 };

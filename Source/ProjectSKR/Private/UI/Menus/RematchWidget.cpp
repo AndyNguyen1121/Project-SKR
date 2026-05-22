@@ -13,7 +13,12 @@ void URematchWidget::NativeConstruct()
 	RematchButton->OnClicked.AddDynamic(this, &URematchWidget::Rematch);
 	CharacterSelectButton->OnClicked.AddDynamic(this, &URematchWidget::CharacterSelect);
 	ReturnToMenuButton->OnClicked.AddDynamic(this, &URematchWidget::MainMenu);
-	RematchButton->SetFocus();
+
+	Buttons.Add(RematchButton);
+	Buttons.Add(CharacterSelectButton);
+	Buttons.Add(ReturnToMenuButton);
+	//Buttons[0]->SetFocus();
+	Buttons[0]->SetStyle(Focused);
 
 }
 
@@ -39,23 +44,12 @@ void URematchWidget::MainMenu()
 
 void URematchWidget::MovePlayerInput(int MoveBy, APlayerController* PlayerToMove)
 {
-	CurrentPos = FMath::Wrap<int>(CurrentPos + MoveBy, 0, 2);
+	Buttons[CurrentPos]->SetStyle(NotFocused);
 
+	CurrentPos = FMath::WrapExclusive<int>(CurrentPos + MoveBy, 0, Buttons.Num());
 
-	switch (CurrentPos)
-	{
-	case 0:
-		RematchButton->SetUserFocus(PlayerToMove);
-		break;
-	case 1:
-		CharacterSelectButton->SetUserFocus(PlayerToMove);
-		break;
-	case 2:
-		ReturnToMenuButton->SetUserFocus(PlayerToMove);
-		break;
-	default:
-		break;
-	}
+	Buttons[CurrentPos]->SetStyle(Focused);
+	//Buttons[CurrentPos]->SetUserFocus(PlayerToMove);
 }
 
 void URematchWidget::SelectButton()
