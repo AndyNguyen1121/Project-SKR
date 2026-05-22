@@ -10,6 +10,7 @@
 #include "ProjectSKR/DebugMacros.h"
 #include "Kismet/GameplayStatics.h"
 #include "Game/GameState/FightingGameState.h"
+#include "UI/HUD/StunDurationBar.h"
 
 void UBattleUI::NativeConstruct()
 {
@@ -65,6 +66,7 @@ void UBattleUI::RegisterPlayer1(AFightingCharacter* Character)
 	this->Player1 = Character;
 	Player1ComboDisplay->RegisterPlayer(Player1);
 	AssignPlayer1HealthBar(Player1);
+	Player1StunDurationBar->RegisterPlayer(Character);
 }
 
 void UBattleUI::RegisterPlayer2(AFightingCharacter* Character)
@@ -72,6 +74,7 @@ void UBattleUI::RegisterPlayer2(AFightingCharacter* Character)
 	this->Player2 = Character;
 	Player2ComboDisplay->RegisterPlayer(Player2);
 	AssignPlayer2HealthBar(Player2);
+	Player2StunDurationBar->RegisterPlayer(Character);
 }
 
 bool UBattleUI::IsCharacterRegister(int index)

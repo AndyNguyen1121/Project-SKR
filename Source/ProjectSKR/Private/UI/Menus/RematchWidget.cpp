@@ -39,7 +39,7 @@ void URematchWidget::MainMenu()
 
 void URematchWidget::MovePlayerInput(int MoveBy, APlayerController* PlayerToMove)
 {
-	CurrentPos = FMath::Wrap(CurrentPos + MoveBy, 0, 2);
+	CurrentPos = FMath::Wrap<int>(CurrentPos + MoveBy, 0, 2);
 
 
 	switch (CurrentPos)

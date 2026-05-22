@@ -42,7 +42,7 @@ void UControllerSelectWidget::NativeConstruct()
 			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
-			AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
+		AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
 		pawn->ControllerToMove = Controllers[i];
 		pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
 		pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);

@@ -6,6 +6,7 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "EnhancedInputComponent.h"
+#include "UI/Menus/MainMenu.h"
 
 
 // Sets default values
@@ -24,41 +25,34 @@ void AStartMainPawn::BeginPlay()
 	Instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 }
 
-// Called every frame
-void AStartMainPawn::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
 
+void AStartMainPawn::AssignBinds(UEnhancedInputComponent* PlayerInput) {
+	Super::AssignBinds(PlayerInput);
+
+	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveUp);
+	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveDown);
 }
 
-void AStartMainPawn::PossessedBy(AController* NewController)
+void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 {
-	Super::PossessedBy(NewController);
-
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Binding")));
-
-	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Sub")));
-		Subsystem->ClearAllMappings();
-		Subsystem->AddMappingContext(InputMapping, 0);
-		
+	Super::ConfirmSelect(Value);
+	if (!IsValid(mainMenu)) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Confirm")));
+		Instance->Server_SetControllerPlatform(0, PlatformID);
+		OnComplete.ExecuteIfBound(PlatformID);
 	}
-
-	if (UEnhancedInputComponent* inputComp = Cast<UEnhancedInputComponent>(InputComponent)) {
-		SetupInputs(inputComp);
+	else {
+		mainMenu->SelectItem();
 	}
 }
 
-void AStartMainPawn::SetupInputs(UEnhancedInputComponent* PlayerInput) {
-	PlayerInput->BindAction(ConfirmAction, ETriggerEvent::Started, this, &AStartMainPawn::HandleConfirm);
+void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
+	if (IsValid(mainMenu)) {
+		mainMenu->MoveSelect(-1);
+	}
 }
-
-void AStartMainPawn::HandleConfirm(const FInputActionValue& Value)
-{
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Confirm")));
-	Instance->Server_SetControllerPlatform(0, PlatformID);
-	OnComplete.ExecuteIfBound(PlatformID);
+void AStartMainPawn::MoveDown(const FInputActionValue& Value) {
+	if (IsValid(mainMenu)) {
+		mainMenu->MoveSelect(1);
+	}
 }
-

@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "UI/UINavigationPawn.h"
 #include "ControllerSelectPawn.generated.h"
 
 struct FInputActionValue;
@@ -11,7 +12,7 @@ struct FInputActionValue;
 DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnMoveValue, int, MoveChange, class UControllerIcon*, IconToMove);
 DECLARE_DYNAMIC_DELEGATE(FOnConfirm);
 UCLASS(Blueprintable)
-class PROJECTSKR_API AControllerSelectPawn : public APawn
+class PROJECTSKR_API AControllerSelectPawn : public AUINavigationPawn
 {
 	GENERATED_BODY()
 
@@ -20,40 +21,26 @@ public:
 	AControllerSelectPawn();
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
-
-	void PossessedBy(AController* NewController) override;
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	// Called to bind functionality to input
-	//virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
 protected:
-	/*
+	
 	UFUNCTION(BlueprintCallable)
 	void MoveIconRight(const FInputActionValue& Value);
 	UFUNCTION(BlueprintCallable)
 	void MoveIconLeft(const FInputActionValue& Value);
+	
+	void ConfirmSelect(const FInputActionValue& Value) override;
+	//UFUNCTION(BlueprintCallable)
+	/*void MoveIconBy(int MoveBy);
 	UFUNCTION(BlueprintCallable)
-	void ConfirmSelect(const FInputActionValue& Value);*/
-	UFUNCTION(BlueprintCallable)
-	void MoveIconBy(int MoveBy);
-	UFUNCTION(BlueprintCallable)
-	void ConfirmSelect();
+	void ConfirmSelect();*/
 
-protected:
-	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
-	class UInputMappingContext* InputMapping;
-	/*
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveRightAction;
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveLeftAction;
-	UPROPERTY(EditAnywhere)
-	class UInputAction* Confirm;*/
+	
 
 public:
 	FOnMoveValue OnMoveValue;
@@ -62,4 +49,6 @@ public:
 
 	class UControllerIcon* ControllerToMove;
 
+	UPROPERTY(EditDefaultsOnly)
+	TSoftObjectPtr<UWorld> AfterControllerSelect;
 };

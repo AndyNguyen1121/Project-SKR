@@ -36,6 +36,12 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
 	class UHealthBar* Player2HealthBar;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
+	class UStunDurationBar* Player1StunDurationBar;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
+	class UStunDurationBar* Player2StunDurationBar;
+
 	/*UFUNCTION()
 	float GetPlayer1HealthBarPercentage();
 

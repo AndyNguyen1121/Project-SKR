@@ -8,6 +8,7 @@
 #include "Characters/CharacterActionManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
+#include "Characters/CharacterEffectsManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Components/BoxComponent.h"
 #include "Game/GameState/FightingGameState.h"
@@ -37,6 +38,7 @@ AFightingCharacter::AFightingCharacter()
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
 	ActionManager = CreateDefaultSubobject<UCharacterActionManager>(FName("ActionManager"));
+	EffectsManager = CreateDefaultSubobject<UCharacterEffectsManager>(FName("EffectsManager"));
 	SetCanBeDamaged(true);
 
 	
@@ -435,12 +437,19 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
 		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
 
-		if (AnyPlayersAreAttackMoving)
+		if (AnyPlayersAreAttackMoving && BothPlayersInAir)
+		{
+			InterpSpeed = 10000.f;
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+			{
+				CombatManager->StopAttackMovement();
+			}
+		}
+		else if (AnyPlayersAreAttackMoving && BothPlayersGrounded)
 		{
 			InterpSpeed = 200.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
 			{
-				DEBUG_ERR("what")
 				CombatManager->StopAttackMovement();
 			}
 		}
@@ -575,7 +584,8 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
 		InputManager->SetActive(true);
-		Cast<APlayerController>(GetController())->SetInputMode(inputMode);
+		if(APlayerController* con = Cast<APlayerController>(GetController()))
+			con->SetInputMode(inputMode);
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;

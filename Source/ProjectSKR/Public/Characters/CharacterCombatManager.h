@@ -24,6 +24,7 @@ namespace EEasingFunc
 DECLARE_DELEGATE_OneParam(FOnUpdateComboMeter, float SpinOutPercent);
 DECLARE_DELEGATE(FOnUpdateComboCount);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnDamageStopped, AFightingCharacter*, Character);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnStunDurationChanged, float, CurrentStunDuration, float, MaxStunDuration);
 
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
 class PROJECTSKR_API UCharacterCombatManager : public UActorComponent
@@ -154,14 +155,18 @@ public:
 	FOnUpdateComboCount OnUpdateComboCount;
 
 	FOnDamageStopped OnDamageStopped;
+	FOnStunDurationChanged OnStunDurationChanged;
 	
 	// Hitstop
 	UPROPERTY(EditAnywhere, Replicated, meta=(AllowPrivateAccess))
 	int32 HitstopDuration;
 
 	// Stun
-	UPROPERTY(EditAnywhere, meta=(AllowPrivateAccess))
-	int32 StunDuration;
+	UPROPERTY(Replicated, EditAnywhere, meta=(AllowPrivateAccess))
+	int32 CurrentStunDuration;
+
+	UPROPERTY(Replicated, EditAnywhere, meta=(AllowPrivateAccess))
+	int32 AppliedStunDuration;
 
 	// IFrames
 	UPROPERTY(Replicated, VisibleAnywhere)
@@ -197,6 +202,9 @@ private:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_OnUpdateComboCount();
 
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_OnStunDurationChanged();
+
 private:
 	AFightingCharacter* FightingCharacterOwner;
 
@@ -215,14 +223,13 @@ private:
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	EBlockBoxType BlockState;
 
-	UPROPERTY()
-	FVector PendingAttackMoveVelocity;
-
 	// Combo meter 
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	float ComboLimiter;
 
 	UPROPERTY(Replicated, VisibleAnywhere, meta=(AllowPrivateAccess))
 	float ComboMeter;
+
+	float HitstopAccumulator;
 	
 };

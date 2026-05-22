@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+class UCharacterEffectsManager;
 class UCharacterActionManager;
 class AFightingGameState;
 class AFightingGameMode;
@@ -60,6 +61,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FORCEINLINE UCharacterActionManager* GetActionManager() const { return ActionManager; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FORCEINLINE UCharacterEffectsManager* GetEffectsManager() const { return EffectsManager; }
 
 	UFUNCTION()
 	FORCEINLINE float GetHealth() const  { return Health; }
@@ -278,6 +282,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterActionManager* ActionManager;
+
+	UPROPERTY(VisibleAnywhere)
+	UCharacterEffectsManager* EffectsManager;
 
 	UPROPERTY(VisibleAnywhere, Instanced)
 	UBoxComponent* PushBox;
