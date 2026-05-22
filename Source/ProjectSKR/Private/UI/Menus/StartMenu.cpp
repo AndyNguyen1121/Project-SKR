@@ -13,6 +13,7 @@
 
 
 
+
 void UStartMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
@@ -44,7 +45,7 @@ void UStartMenu::NativeConstruct()
 		LocalControllers[i]->SetInputMode(mode);
 		
 	}
-	//SetFocus();
+	
 	
 }
 
@@ -61,6 +62,7 @@ void UStartMenu::CompleteSelect(FPlatformUserId id)
 
 	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
 	Menu->AddToViewport();
+
 	RemoveFromParent();
 	Destruct();
 }

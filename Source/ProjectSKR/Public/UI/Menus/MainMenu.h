@@ -31,6 +31,14 @@ public:
 	UFUNCTION()
 	void SelectTraining();
 
+	UFUNCTION()
+	void MoveSelect(int MoveBy);
+
+	UFUNCTION()
+	void SelectItem();
+
+	void SetPlayer(APawn* PlayerPawn);
+
 protected:
 	UPROPERTY(BlueprintReadOnly)
 	AFightingGameState* GameState;
@@ -47,5 +55,13 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	class UButton* TrainingButton;
 
+	TArray<class UButton*> Buttons;
+
+	int PlayerPosition = 0;
 	
+	UPROPERTY(EditDefaultsOnly)
+	FButtonStyle FocusedStyle;
+
+	UPROPERTY(EditDefaultsOnly)
+	FButtonStyle UnFocusedStyle;
 };

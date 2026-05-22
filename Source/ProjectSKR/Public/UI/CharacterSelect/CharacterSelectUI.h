@@ -20,20 +20,11 @@ protected:
 	//UFUNCTION(BlueprintCallable)
 	//void MoveHover(class UPlayerCharacterHover* hover, FVector2D MoveBy);
 
-	UFUNCTION(BlueprintCallable)
-	void MoveHoverInt(int PlayerIndex, FVector2D MoveBy);
+	
 
 	//UFUNCTION(BlueprintCallable)
 	//bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
 
-	UFUNCTION(BlueprintCallable)
-	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
-
-	//UFUNCTION(BlueprintCallable)
-	//bool DeselectCharacter(class UPlayerCharacterHover* hover);
-
-	UFUNCTION(BlueprintCallable)
-	bool DeselectCharacterInt(int PlayerIndex);
 
 	UFUNCTION(BlueprintPure)
 	UPlayerCharacterHover* GetHoverAtIndex(int Index) { return Index > Players.Num()-1 ? nullptr : Players[Index]; }
@@ -53,11 +44,21 @@ protected:
 	void DoneWithPlayer(bool IsDone, class ACharacterSelectPawn* Pawn);
 
 public:
+
+	UFUNCTION(BlueprintCallable)
+	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
+
+	UFUNCTION(BlueprintCallable)
+	bool DeselectCharacterInt(int PlayerIndex);
+
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
 
 	UFUNCTION(BlueprintImplementableEvent)
 	void FinishCharacterSelect();
+
+	UFUNCTION(BlueprintCallable)
+	void MoveHoverInt(int PlayerIndex, FVector2D MoveBy);
 
 protected:
 
