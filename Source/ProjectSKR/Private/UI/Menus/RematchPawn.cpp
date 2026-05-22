@@ -23,7 +23,7 @@ void ARematchPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 
 void ARematchPawn::MoveUp(const FInputActionValue& Value)
 {
-	Rematch->MovePlayerInput(1, Cast<APlayerController>(this->GetController()));
+	Rematch->MovePlayerInput(-1, Cast<APlayerController>(this->GetController()));
 }
 
 void ARematchPawn::MoveDown(const FInputActionValue& Value)

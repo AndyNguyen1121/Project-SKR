@@ -12,7 +12,7 @@
 class UInputAction;
 //struct FInputActionValue;
 
-DECLARE_DYNAMIC_DELEGATE_OneParam(FOnComplete, FPlatformUserId, PlatformId);
+DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnComplete, FPlatformUserId, PlatformId, APlayerController*, con);
 UCLASS(Blueprintable)
 class PROJECTSKR_API AStartMainPawn : public AUINavigationPawn
 {

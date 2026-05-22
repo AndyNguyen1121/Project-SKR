@@ -44,7 +44,4 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* ConfirmAction;
-
-	UPROPERTY(EditDefaultsOnly)
-	TSubclassOf<UEnhancedInputComponent> ICClass;
 };

@@ -23,8 +23,16 @@ void AUINavigationPawn::BeginPlay()
 void AUINavigationPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
 {
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
+	PlayerController = Cast<APlayerController>(GetController());
+
+	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Sub")));
+		Subsystem->ClearAllMappings();
+		Subsystem->AddMappingContext(InputMapping, 0);
+	}
+
 	if (UEnhancedInputComponent* input = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("From Method Input Comp")));
+		
 		AssignBinds(input);
 	}
 }
@@ -42,27 +50,21 @@ void AUINavigationPawn::PossessedBy(AController* NewController)
 	//NewController->CreateInputComponent(ICClass);
 
 	//GetWorldTimerManager().SetTimerForNextTick([this]() {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Possessed")));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Possessed")));
 
-		PlayerController = Cast<APlayerController>(GetController());
-
-		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) {
-			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Sub")));
-			Subsystem->ClearAllMappings();
-			Subsystem->AddMappingContext(InputMapping, 0);
-		}
+		
 		
 		//});
 }
 
 void AUINavigationPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Binding")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Binding")));
 
 	PlayerInput->BindAction(ConfirmAction, ETriggerEvent::Started, this, &AUINavigationPawn::ConfirmSelect);
 }
 
 void AUINavigationPawn::ConfirmSelect(const FInputActionValue& Value) {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("From Super Class")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("From Super Class")));
 }
 

@@ -31,14 +31,12 @@ public:
 	UFUNCTION()
 	void SelectTraining();
 
-	UFUNCTION()
+	//UFUNCTION(BlueprintCallable)
 	void MoveSelect(int MoveBy);
 
-	UFUNCTION()
 	void SelectItem();
 
-	void SetPlayer(APawn* PlayerPawn);
-
+	void SetPlayerCon(APlayerController* playerCon);
 protected:
 	UPROPERTY(BlueprintReadOnly)
 	AFightingGameState* GameState;
@@ -64,4 +62,6 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly)
 	FButtonStyle UnFocusedStyle;
+
+	APlayerController* PlayerCon;
 };

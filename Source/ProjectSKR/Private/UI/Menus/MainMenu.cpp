@@ -19,27 +19,12 @@ void UMainMenu::NativeConstruct()
 	LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
 	TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
 
-	FInputModeGameAndUI mode;
-
-	//mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
-	mode.SetWidgetToFocus(this->GetAccessibleWidget());
-	UGameplayStatics::GetPlayerController(GetWorld(), 0)->SetInputMode(mode);
+	
 
 
-	TArray<UWidget*> AllChildren;
-	WidgetTree->GetAllWidgets(AllChildren);
+	
 
-	for (UWidget* child : AllChildren) {
-		if (UButton* b = Cast<UButton>(child)) {
-			Buttons.Add(b);
-		}
-	}
-
-	if (AStartMainPawn* pawn = Cast<AStartMainPawn>(UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetPawn())) {
-		pawn->mainMenu = this;
-		Buttons[0]->SetStyle(FocusedStyle);
-		Buttons[0]->SetFocus();
-	}
+	
 	
 }
 
@@ -63,12 +48,13 @@ void UMainMenu::SelectTraining()
 
 void UMainMenu::MoveSelect(int MoveBy)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Moved %i"), PlayerPosition));
 	Buttons[PlayerPosition]->SetStyle(UnFocusedStyle);
 
 	PlayerPosition = FMath::WrapExclusive<int>(PlayerPosition + MoveBy, 0, Buttons.Num());
 
 	Buttons[PlayerPosition]->SetStyle(FocusedStyle);
-	Buttons[PlayerPosition]->SetFocus();
+	//Buttons[PlayerPosition]->SetUserFocus(PlayerCon);
 }
 
 void UMainMenu::SelectItem()
@@ -76,6 +62,28 @@ void UMainMenu::SelectItem()
 	Buttons[PlayerPosition]->OnClicked.Broadcast();
 }
 
-void UMainMenu::SetPlayer(APawn* PlayerPawn)
+
+void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 {
+	this->PlayerCon = playerCon;
+	FInputModeGameAndUI mode;
+
+	//mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	mode.SetWidgetToFocus(this->GetAccessibleWidget());
+	PlayerCon->SetInputMode(mode);
+
+	TArray<UWidget*> AllChildren;
+	WidgetTree->GetAllWidgets(AllChildren);
+
+	for (UWidget* child : AllChildren) {
+		if (UButton* b = Cast<UButton>(child)) {
+			Buttons.Add(b);
+		}
+	}
+
+	if(AStartMainPawn * pawn = Cast<AStartMainPawn>(UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetPawn())) {
+		pawn->mainMenu = this;
+		Buttons[0]->SetStyle(FocusedStyle);
+		//Buttons[0]->SetUserFocus(PlayerCon);
+	}
 }
