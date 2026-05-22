@@ -478,12 +478,15 @@ void AFightingCharacter::HandlePushBoxCollision()
 			Server_AddActorWorldOffset(Delta);
 	}
 
+#if WITH_EDITOR
 	DrawDebugBox(
 		GetWorld(),
 		PushBox->GetComponentLocation(),
 		PushBox->GetUnscaledBoxExtent(),
 		PushBox->GetComponentQuat(),  
 		FColor::Yellow);
+#endif
+	
 }
 
 FVector AFightingCharacter::GetDirectionToEnemy()
