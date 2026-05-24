@@ -15,7 +15,7 @@ void UCharacterCombatStateTemplate::EnterState()
 	FightingCharacter->GetCombatManager()->Server_SetAttackMoveCancelled(false);
 	FightingCharacter->GetCombatManager()->bStopAttackMoveOnHit = false;
 	FightingCharacter->GetCombatManager()->Server_SetCurrentAttackMoveVelocity(FVector::ZeroVector);
-	
+	FightingCharacter->Server_RotateTowardsEnemy();
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
 		FightingCharacter->PlayActionAnimation(
