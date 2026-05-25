@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+class UCharacterEffectsManager;
 class UCharacterActionManager;
 class AFightingGameState;
 class AFightingGameMode;
@@ -27,6 +28,7 @@ class UInputMappingContext;
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnPushBoxCollision);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnDamageTaken, AFightingCharacter*, Character, float, RemainingHealth, float, DamageTaken);
+//DECLARE_DELEGATE_OneParam(FOnPausedSelected, AFightingCharacter* Character);
 UCLASS()
 class PROJECTSKR_API AFightingCharacter : public ACharacter
 {
@@ -60,6 +62,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FORCEINLINE UCharacterActionManager* GetActionManager() const { return ActionManager; }
+
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	FORCEINLINE UCharacterEffectsManager* GetEffectsManager() const { return EffectsManager; }
 
 	UFUNCTION()
 	FORCEINLINE float GetHealth() const  { return Health; }
@@ -250,6 +255,8 @@ public:
 
 	UPROPERTY(Replicated);
 	bool bIsPushBoxActive;
+
+	//FOnPausedSelected OnPauseSelected;
 	
 protected:
 	
@@ -278,6 +285,9 @@ protected:
 
 	UPROPERTY(VisibleAnywhere)
 	UCharacterActionManager* ActionManager;
+
+	UPROPERTY(VisibleAnywhere)
+	UCharacterEffectsManager* EffectsManager;
 
 	UPROPERTY(VisibleAnywhere, Instanced)
 	UBoxComponent* PushBox;

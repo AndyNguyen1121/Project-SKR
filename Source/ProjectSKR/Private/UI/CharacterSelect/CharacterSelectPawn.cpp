@@ -2,7 +2,7 @@
 
 
 #include "UI/CharacterSelect/CharacterSelectPawn.h"
-#include "EnhancedInputSubsystems.h"
+#include "UI/CharacterSelect/CharacterSelectUI.h"
 
 // Sets default values
 ACharacterSelectPawn::ACharacterSelectPawn()
@@ -12,18 +12,65 @@ ACharacterSelectPawn::ACharacterSelectPawn()
 
 }
 
-// Called when the game starts or when spawned
+/*// Called when the game starts or when spawned
 void ACharacterSelectPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
-}
+}*/
+
 
 void ACharacterSelectPawn::DoneWithPlayer(bool isDone, ACharacterSelectPawn* pawn)
 {
 	OnDoneWithPlayer.ExecuteIfBound(isDone, pawn);
 }
 
+void ACharacterSelectPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
+{
+	Super::AssignBinds(PlayerInput);
+
+	PlayerInput->BindAction(Back, ETriggerEvent::Started, this, &ACharacterSelectPawn::BackSelect);
+	PlayerInput->BindAction(MoveRightAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveRight);
+	PlayerInput->BindAction(MoveLeftAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveLeft);
+	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveDown);
+	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveUp);
+}
+
+void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
+{
+	Super::ConfirmSelect(Value);
+	UCharacterSelectButton* b;
+	UI->SelectCharacterInt(Number, b);
+	OnDoneWithPlayer.ExecuteIfBound(true, this);
+}
+
+void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
+{
+	if(!UI->DeselectCharacterInt(Number))
+		OnDoneWithPlayer.ExecuteIfBound(false, this);
+}
+
+void ACharacterSelectPawn::MoveRight(const FInputActionValue& Value)
+{
+	UI->MoveHoverInt(Number, {1,0});
+}
+
+void ACharacterSelectPawn::MoveLeft(const FInputActionValue& Value)
+{
+	UI->MoveHoverInt(Number, { -1,0 });
+}
+
+void ACharacterSelectPawn::MoveUp(const FInputActionValue& Value)
+{
+	UI->MoveHoverInt(Number, { 0,1 });
+}
+
+void ACharacterSelectPawn::MoveDown(const FInputActionValue& Value)
+{
+	UI->MoveHoverInt(Number, { 0,-1 });
+}
+
+/*
 // Called every frame
 void ACharacterSelectPawn::Tick(float DeltaTime)
 {
@@ -44,7 +91,7 @@ void ACharacterSelectPawn::PossessedBy(AController* NewController)
 		Subsystem->ClearAllMappings();
 		Subsystem->AddMappingContext(InputMapping, 0);
 	}
-}
+}*/
 
 
 

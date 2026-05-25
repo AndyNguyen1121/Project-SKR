@@ -2,9 +2,8 @@
 
 
 #include "UI/ControllerSelect/ControllerSelectPawn.h"
-#include "EnhancedInputSubsystems.h"
-#include "EnhancedInputComponent.h"
-
+#include "Kismet/GameplayStatics.h"
+#include "TimerManager.h"
 
 // Sets default values
 AControllerSelectPawn::AControllerSelectPawn()
@@ -14,8 +13,26 @@ AControllerSelectPawn::AControllerSelectPawn()
 
 }
 
+void AControllerSelectPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
+{
+	Super::AssignBinds(PlayerInput);
+
+	PlayerInput->BindAction(MoveRightAction, ETriggerEvent::Started, this, &AControllerSelectPawn::MoveIconRight);
+	PlayerInput->BindAction(MoveLeftAction, ETriggerEvent::Started, this, &AControllerSelectPawn::MoveIconLeft);
+}
+
+void AControllerSelectPawn::MoveIconRight(const FInputActionValue& Value)
+{
+	OnMoveValue.ExecuteIfBound(1, ControllerToMove);
+}
+
+void AControllerSelectPawn::MoveIconLeft(const FInputActionValue& Value)
+{
+	OnMoveValue.ExecuteIfBound(-1, ControllerToMove);
+}
+
 // Called when the game starts or when spawned
-void AControllerSelectPawn::BeginPlay()
+/*void AControllerSelectPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
@@ -46,11 +63,15 @@ void AControllerSelectPawn::Tick(float DeltaTime)
 void AControllerSelectPawn::MoveIconBy(int MoveBy)
 {
 	OnMoveValue.ExecuteIfBound(MoveBy, ControllerToMove);
-}
+}*/
 
-
-void AControllerSelectPawn::ConfirmSelect()
+void AControllerSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 {
+	Super::ConfirmSelect(Value);
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("From Child")));
 	OnConfirm.ExecuteIfBound();
+	//FTimerManager::SetTimerForNextTick([this]() {
+		UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), AfterControllerSelect);
+		//});
 }
 

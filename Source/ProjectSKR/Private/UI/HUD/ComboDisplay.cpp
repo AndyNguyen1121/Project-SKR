@@ -76,6 +76,7 @@ void UComboDisplay::UpdateComboMeter(float MeterPercent)
 		ComboCount = 0;
 		ComboCountDisplay->SetVisibility(ESlateVisibility::Hidden);
 		ComboSpinOutMeter->SetVisibility(ESlateVisibility::Hidden);
+		ComboSpinOutMeter->SetPercent(0);
 		return; 
 	}
 	

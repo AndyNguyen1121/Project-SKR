@@ -53,7 +53,9 @@ void ABoxBase::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+#if WITH_EDITOR
 	DrawDebugBoxes(DebugColor);
+#endif
 
 	if (FightingCharacterOwner)
 	{

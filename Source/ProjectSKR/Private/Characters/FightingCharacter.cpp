@@ -8,6 +8,7 @@
 #include "Characters/CharacterActionManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
+#include "Characters/CharacterEffectsManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Components/BoxComponent.h"
 #include "Game/GameState/FightingGameState.h"
@@ -37,6 +38,7 @@ AFightingCharacter::AFightingCharacter()
 	BoxManager = CreateDefaultSubobject<UCharacterBoxManager>(FName("BoxManager"));
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
 	ActionManager = CreateDefaultSubobject<UCharacterActionManager>(FName("ActionManager"));
+	EffectsManager = CreateDefaultSubobject<UCharacterEffectsManager>(FName("EffectsManager"));
 	SetCanBeDamaged(true);
 
 	
@@ -352,7 +354,9 @@ void AFightingCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 	Super::SetupPlayerInputComponent(PlayerInputComponent);
 
 	PauseMenuWidget = CreateWidget<UPauseMenu>(GetWorld(), PauseMenuWidgetRef);
-	PauseMenuWidget->AddToViewport();
+	PauseMenuWidget->PlayerCon = Cast<APlayerController>(GetController());
+	PauseMenuWidget->OldPawn = PauseMenuWidget->PlayerCon->GetPawn();
+	PauseMenuWidget->AddToViewport(2);
 	PauseMenuWidget->SetVisibility(ESlateVisibility::Hidden);
 
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
@@ -435,12 +439,19 @@ void AFightingCharacter::HandlePushBoxCollision()
 		bool AnyPlayersAreAttackMoving = Enemy->CombatManager->bAttackMoveIsActive || CombatManager->bAttackMoveIsActive;
 		bool AnyPlayersLaunched = Enemy->StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch || StateMachineManager->GetCurrentReactionState() == EReactionState::ERS_StunLaunch;
 
-		if (AnyPlayersAreAttackMoving)
+		if (AnyPlayersAreAttackMoving && BothPlayersInAir)
+		{
+			InterpSpeed = 10000.f;
+			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
+			{
+				CombatManager->StopAttackMovement();
+			}
+		}
+		else if (AnyPlayersAreAttackMoving && BothPlayersGrounded)
 		{
 			InterpSpeed = 200.f;
 			if (GetDirectionToEnemy().Dot(CombatManager->CurrentAttackMoveVelocity) > 0)
 			{
-				DEBUG_ERR("what")
 				CombatManager->StopAttackMovement();
 			}
 		}
@@ -469,12 +480,15 @@ void AFightingCharacter::HandlePushBoxCollision()
 			Server_AddActorWorldOffset(Delta);
 	}
 
+#if WITH_EDITOR
 	DrawDebugBox(
 		GetWorld(),
 		PushBox->GetComponentLocation(),
 		PushBox->GetUnscaledBoxExtent(),
 		PushBox->GetComponentQuat(),  
 		FColor::Yellow);
+#endif
+	
 }
 
 FVector AFightingCharacter::GetDirectionToEnemy()
@@ -574,8 +588,10 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 	{
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
-		InputManager->SetActive(true);
-		Cast<APlayerController>(GetController())->SetInputMode(inputMode);
+		//InputManager->SetActive(true);
+		inputMode.SetConsumeCaptureMouseDown(false);
+		if(APlayerController* con = Cast<APlayerController>(GetController()))
+			con->SetInputMode(inputMode);
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;
@@ -588,7 +604,7 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::Paused:
 		CustomTimeDilation = 0;
-		InputManager->SetActive(false);
+		//InputManager->SetActive(false);
 		break;
 	case EGameState::Super:
 		break;

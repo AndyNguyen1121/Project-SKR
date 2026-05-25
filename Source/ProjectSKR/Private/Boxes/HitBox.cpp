@@ -5,6 +5,7 @@
 
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
+#include "Characters/CharacterEffectsManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "DamageTypes/LightDamage.h"
@@ -122,19 +123,21 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	if (UKismetSystemLibrary::LineTraceSingle(
 		this,
 		GetActorLocation(),
-		OtherActor->GetActorLocation(),
+		OtherActor->GetOwner()->GetActorLocation(),
 		TraceTypeQuery1,
 		false,
 		ActorsToIgnore,
-		EDrawDebugTrace::ForDuration,
+		EDrawDebugTrace::None,
 		Hit,
 		true))
 	{
-		// play vfx
+		FightingCharacterOwner->GetEffectsManager()->Server_PlayHitEffect(Hit.ImpactPoint, (-AttackVelocity).Rotation());
 	}
 
 	Server_DealDamage(OtherActor, CurrentDataAsset, CurrentBoxInfo.AttackAttributes, FightingCharacterOwner->GetActorForwardVector());
-	FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
+
+	if (IsValid(FightingCharacterOwner->GetCombatManager()) && CurrentDataAsset)
+		FightingCharacterOwner->GetCombatManager()->SetHitstopDuration(CurrentDataAsset->HitstopFrames);
 }
 
 void AHitBox::Server_DealDamage_Implementation(AActor* OtherActor, UFightingCharacterDataAsset* DataAsset, FAttackAttributes AttackAttributes, FVector HitBoxVelocity)

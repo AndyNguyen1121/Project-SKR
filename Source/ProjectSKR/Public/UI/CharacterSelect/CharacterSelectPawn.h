@@ -4,11 +4,12 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "UI/UINavigationPawn.h"
 #include "CharacterSelectPawn.generated.h"
 
 DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnDoneWithPlayer, bool, IsDone, class ACharacterSelectPawn*, Pawn);
 UCLASS(Blueprintable)
-class PROJECTSKR_API ACharacterSelectPawn : public APawn
+class PROJECTSKR_API ACharacterSelectPawn : public AUINavigationPawn
 {
 	GENERATED_BODY()
 
@@ -17,22 +18,18 @@ public:
 	ACharacterSelectPawn();
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
 
 	UFUNCTION(BlueprintCallable)
 	void DoneWithPlayer(bool isDone, ACharacterSelectPawn* pawn);
 
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
+	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
-	void PossessedBy(AController* NewController) override;
-
-
-protected:
-	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
-	class UInputMappingContext* InputMapping;
+	void ConfirmSelect(const FInputActionValue& Value) override;
+	void BackSelect(const FInputActionValue& Value);
+	void MoveRight(const FInputActionValue& Value);
+	void MoveLeft(const FInputActionValue& Value);
+	void MoveUp(const FInputActionValue& Value);
+	void MoveDown(const FInputActionValue& Value);
 
 public:
 	
@@ -43,4 +40,18 @@ public:
 
 	UPROPERTY(BlueprintReadWrite)
 	int Number;
+
+protected:
+	//UPROPERTY(EditDefaultsOnly)
+	//class UInputAction* Confirm;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* Back;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* MoveRightAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* MoveLeftAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* MoveUpAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* MoveDownAction;
 };

@@ -58,6 +58,8 @@ void UCharacterCombatManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterCombatManager, ComboLimiter)
 	DOREPLIFETIME(UCharacterCombatManager, ComboMeter)
 	DOREPLIFETIME(UCharacterCombatManager, IFrames)
+	DOREPLIFETIME(UCharacterCombatManager, CurrentStunDuration)
+	DOREPLIFETIME(UCharacterCombatManager, AppliedStunDuration)
 }
 
 
@@ -67,6 +69,17 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
+
+	// ignores custom time dilation
+	const float WorldDelta = GetWorld()->GetDeltaSeconds();
+	HitstopAccumulator += WorldDelta;
+	while (HitstopAccumulator >= FixedUpdateInterval)
+	{
+		HandleHitstopDuration();
+		HitstopAccumulator -= FixedUpdateInterval;
+	}
+
+	// does not ignore custom time dilation
 	while (FixedUpdateAccumulator >= FixedUpdateInterval)
 	{
 		FixedUpdate();
@@ -74,13 +87,13 @@ void UCharacterCombatManager::TickComponent(float DeltaTime, ELevelTick TickType
 	}
 	FixedUpdateAccumulator += DeltaTime;
 	
+	
 }
 
 void UCharacterCombatManager::FixedUpdate()
 {
 	ResolveAttackMovementCollision();
 	HandleStunDuration();
-	HandleHitstopDuration();
 	HandleInvincibiltyFrames();
 }
 
@@ -100,56 +113,56 @@ void UCharacterCombatManager::Multicast_Knockup_Implementation(float KnockUpForc
 
 void UCharacterCombatManager::HandleStunDuration()
 {
-	if (!FightingCharacterOwner->HasAuthority())
-		return;
-
 	if (HitstopDuration > 0)
 		return;
-
-	
-	if (StunDuration > 0)
-	{
-		--StunDuration;
-
-		UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
-
-		if (RecoveryAnimFrames == StunDuration)
-		{
-			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_KnockDownReco);
-			}
-			else
-			{
-				FightingCharacterOwner->Multicast_CancelAnimMontage();
-				StateMachine->SetReactionStateToNone();
-			}
-		}
-
-		// if in grounded stun and now in air, switch to air stun
-		if (!FightingCharacterOwner->IsGrounded())
-		{
-			if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
-			}
-			else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
-			{
-				StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
-			}
-		}
+	OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
+	if (CurrentStunDuration <= 0)
+		return;
 		
-		if (StunDuration <= 0) {
+	if (!FightingCharacterOwner->HasAuthority())
+		return;
+	
+	--CurrentStunDuration;
 
-			// calls event on both clients
-			Multicast_OnDamageStopped();
-			ResetComboMeter();
+	UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
+
+	if (RecoveryAnimFrames == CurrentStunDuration)
+	{
+		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_KnockDownReco);
+		}
+		else
+		{
+			FightingCharacterOwner->Multicast_CancelAnimMontage();
+			StateMachine->SetReactionStateToNone();
 		}
 	}
+
+	// if in grounded stun and now in air, switch to air stun
+	if (!FightingCharacterOwner->IsGrounded())
+	{
+		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunL)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunL);
+		}
+		else if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_StunOH)
+		{
+			StateMachine->PlayReactionState(EReactionState::ERS_AirStunH);
+		}
+	}
+	
+	if (CurrentStunDuration == 0) {
+
+		// calls event on both clients
+		Multicast_OnDamageStopped();
+		ResetComboMeter();
+	}
+	
 }
 
 void UCharacterCombatManager::HandleInvincibiltyFrames()
@@ -196,11 +209,11 @@ void UCharacterCombatManager::HandleHitstopDuration()
 	if (HitstopDuration > 0)
 	{
 		
-		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Pause();
+		FightingCharacterOwner->CustomTimeDilation = 0;
 	}
 	else
 	{
-		FightingCharacterOwner->GetMesh()->GetAnimInstance()->Montage_Resume(nullptr);
+		FightingCharacterOwner->CustomTimeDilation = 1;
 	}
 	
 	if (HitstopDuration > 0)
@@ -210,12 +223,6 @@ void UCharacterCombatManager::HandleHitstopDuration()
 		if (HitstopDuration == 0)
 		{
 			FightingCharacterOwner->ChangeGravity(FightingCharacterOwner->InitialGravityScale, false);
-			FightingCharacterOwner->GetCharacterMovement()->Velocity = PendingAttackMoveVelocity;
-			CONSOLE_WARN(PendingAttackMoveVelocity.ToString())
-		}
-		else
-		{
-			FightingCharacterOwner->ChangeGravity(0, true);
 		}
 	}
 	
@@ -247,7 +254,7 @@ void UCharacterCombatManager::AddToComboMeter(int ComboAddition, int ComboStarte
 	if (ComboMeter >= ComboLimiter)
 	{
 		ResetComboMeter();
-		Server_SetInvincibilityFrames(15 + StunDuration);
+		Server_SetInvincibilityFrames(15 + CurrentStunDuration);
 	}
 	else
 	{
@@ -261,6 +268,11 @@ void UCharacterCombatManager::ResetComboMeter()
 	ComboLimiter = 0;
 	ComboMeter = 0;
 	Multicast_UpdateComboMeter(-1);
+}
+
+void UCharacterCombatManager::Multicast_OnStunDurationChanged_Implementation()
+{
+	OnStunDurationChanged.Broadcast(CurrentStunDuration, AppliedStunDuration);
 }
 
 void UCharacterCombatManager::Multicast_OnUpdateComboCount_Implementation()
@@ -303,6 +315,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 	BoxShape,
 	Params);
 
+#if WITH_EDITOR
+
 	DrawDebugBox(
 	  GetWorld(),
 	  CurrentLocation,
@@ -325,9 +339,11 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		NextLocation,
 		FColor::Yellow,
 		false, -1.f, 0, 1.f);
+#endif
 
 	if (bHit)
 	{
+#if WITH_EDITOR
 		DrawDebugBox(
 		   GetWorld(),
 		   Hit.ImpactPoint,
@@ -335,6 +351,8 @@ bool UCharacterCombatManager::ResolveAttackMovementCollision()
 		   FightingCharacterOwner->GetActorQuat(),
 		   FColor::Orange,
 		   false, 2.f, 0, 3.f);
+#endif
+		
 		
 		StopAttackMovement();
 		FVector Location = Hit.ImpactPoint;
@@ -498,7 +516,6 @@ void UCharacterCombatManager::ProcessKnockback(const FAttackAttributes& AttackAt
 	}
 	
 	FVector KnockBackDir = FightingCharacterOwner->ClampDirToEnemy(AttackVelocity) * FinalKnockbackDistance;
-	PendingAttackMoveVelocity = KnockBackDir;
 	ActivateAttackMovement(KnockBackDir, true);
 }
 
@@ -521,7 +538,7 @@ void UCharacterCombatManager::ProcessKnockup(const FAttackAttributes& AttackAttr
 	{
 		FinalKnockupForce = AttackAttributes.AttributesAgainstAerials.AerialKnockUp;
 	}
-	PendingAttackMoveVelocity.Z = FinalKnockupForce;
+
 	if (FinalKnockupForce > 0)	
 		Knockup(FinalKnockupForce);
 }
@@ -549,7 +566,9 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 	
 	if (ModifiedStunDuration > 0)
 	{
-		this->StunDuration = ModifiedStunDuration;
+		this->CurrentStunDuration = ModifiedStunDuration;
+		AppliedStunDuration = ModifiedStunDuration;
+		Multicast_OnStunDurationChanged();
 
 		if (!AttackIsBlocked && HasSpecialAttributeTag(AttackAttributes.Attributes, ESpecialAttributes::ESA_Launcher))
 		{
@@ -597,7 +616,8 @@ void UCharacterCombatManager::ProcessStun(const FAttackAttributes& AttackAttribu
 
 void UCharacterCombatManager::ProcessStun(int32 StunFrames)
 {
-	StunDuration = StunFrames;
+	CurrentStunDuration = StunFrames;
+	AppliedStunDuration = StunFrames;
 }
 
 void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttributes)
@@ -621,6 +641,7 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 void UCharacterCombatManager::ProcessDamage(float Damage)
 {
 	FightingCharacterOwner->Server_ApplyDamage(Damage);
+	Multicast_OnUpdateComboCount();
 }
 
 void UCharacterCombatManager::Server_DealDamageRawToEnemy_Implementation(float Damage, EReactionState HitReaction,

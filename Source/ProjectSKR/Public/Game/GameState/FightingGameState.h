@@ -152,4 +152,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class URematchWidget> RematchWidgetClass;
 
+	UPROPERTY(EditDefaultsOnly)
+	TSubclassOf<class ARematchPawn> RematchPawn;
+
 };

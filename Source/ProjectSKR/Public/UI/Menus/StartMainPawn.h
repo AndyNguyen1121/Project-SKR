@@ -6,14 +6,15 @@
 #include "GameFramework/Pawn.h"
 #include "Components/ActorComponent.h"
 #include "InputActionValue.h"
+#include "UI/UINavigationPawn.h"
 #include "StartMainPawn.generated.h"
 
 class UInputAction;
 //struct FInputActionValue;
 
-DECLARE_DYNAMIC_DELEGATE_OneParam(FOnComplete, FPlatformUserId, PlatformId);
+DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnComplete, FPlatformUserId, PlatformId, APlayerController*, con);
 UCLASS(Blueprintable)
-class PROJECTSKR_API AStartMainPawn : public APawn
+class PROJECTSKR_API AStartMainPawn : public AUINavigationPawn
 {
 	GENERATED_BODY()
 
@@ -22,25 +23,20 @@ public:
 	AStartMainPawn();
 
 protected:
-	// Called when the game starts or when spawned
-	virtual void BeginPlay() override;
+	void BeginPlay() override;
 
-	void SetupInputs(class UEnhancedInputComponent* PlayerInput);
+	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
-	UFUNCTION(BlueprintCallable)
-	void HandleConfirm(const FInputActionValue& Value);
+	void ConfirmSelect(const FInputActionValue& Value) override;
 
-	//void HandleConfirm(const FInputActionValue& Value);
-public:	
-	// Called every frame
-	virtual void Tick(float DeltaTime) override;
-
-	void PossessedBy(AController* NewController) override;
-	
+	void MoveUp(const FInputActionValue& Value);
+	void MoveDown(const FInputActionValue& Value);
 
 protected:
-	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
-	class UInputMappingContext* InputMapping;
+	UPROPERTY(EditAnywhere, Category = "Key Binds")
+	class UInputAction* MoveUpAction;
+	UPROPERTY(EditAnywhere, Category = "Key Binds")
+	class UInputAction* MoveDownAction;
 
 public:
 	UPROPERTY(BlueprintReadOnly)
@@ -52,9 +48,8 @@ public:
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> LevelToOpen;
 
-	UPROPERTY(EditAnywhere)
-	UInputAction* ConfirmAction;
-
 	FOnComplete OnComplete;
+
+	class UMainMenu* mainMenu;
 
 };

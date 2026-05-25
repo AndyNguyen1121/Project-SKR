@@ -42,7 +42,7 @@ void UControllerSelectWidget::NativeConstruct()
 			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
-			AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
+		AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
 		pawn->ControllerToMove = Controllers[i];
 		pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
 		pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
@@ -112,7 +112,8 @@ void UControllerSelectWidget::ConfirmCharacters()
 	}
 
 	if (p2 != -1) {
-		UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
+		if(UGameplayStatics::GetNumPlayerControllers(GetWorld()) >= 2)
+			UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
 		//instance->Server_SetControllerID(1, p2);
 		instance->Server_SetControllerPlatform(1, p2);
 	}

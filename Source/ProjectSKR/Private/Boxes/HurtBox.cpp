@@ -78,11 +78,13 @@ void AHurtBox::Tick(float DeltaTime)
 
 void AHurtBox::SoftDisable()
 {
-	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	if (BoxCollider)
+		BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 }
 
 void AHurtBox::SoftEnable()
 {
+	if (BoxCollider)
 	BoxCollider->SetCollisionProfileName(FName("HurtBox"));
 }
 
