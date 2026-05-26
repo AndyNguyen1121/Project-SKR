@@ -766,11 +766,12 @@ void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingH
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
 	Health = FMath::Max(0, Health - Damage);
-	Multicast_OnDamageTaken(Health, Damage);
+	
 
 	if (Health <= 0) {
 		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->HandleRematch();
 	}
+	Multicast_OnDamageTaken(Health, Damage);
 }
 
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)

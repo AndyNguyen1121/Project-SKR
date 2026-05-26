@@ -296,8 +296,8 @@ void UCharacterSelectUI::SetCharacterClass(int PlayerIndex)
 {
 	if (Players[0]->GetPosition() == Players[1]->GetPosition()) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Cyan, FString::Printf(TEXT("Second Color")));
-		GameInstance->Server_SetPlayerCharacterByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacterColor2());
-		GameInstance->Server_SetPlayerCharacterByIndex(1, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
+		GameInstance->Server_SetPlayerCharacterByIndex(1, CharacterButtonList[Players[1]->GetPosition()]->GetCharacterColor2());
+		GameInstance->Server_SetPlayerCharacterByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
 	}
 	else {
 		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetCharacter());

@@ -29,9 +29,10 @@ public:
 	class URematchWidget* Rematch;
 
 protected:
-	UPROPERTY(EditAnywhere, Category = "Key Binds")
+
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	class UInputAction* MoveUpAction;
-	UPROPERTY(EditAnywhere, Category = "Key Binds")
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	class UInputAction* MoveDownAction;
 
 };

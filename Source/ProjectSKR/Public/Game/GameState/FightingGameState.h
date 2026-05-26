@@ -98,8 +98,6 @@ private:
 
 	void BeginDestroy() override;
 
-	
-
 	void HandleNoConUIConnection();
 	
 private:

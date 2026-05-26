@@ -12,7 +12,6 @@ ARematchPawn::ARematchPawn()
 
 }
 
-
 void ARematchPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
 	Super::AssignBinds(PlayerInput);
@@ -28,13 +27,13 @@ void ARematchPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void ARematchPawn::MoveUp(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Move Up")));
 	Rematch->MovePlayerInput(-1, Cast<APlayerController>(this->GetController()));
 }
 
 void ARematchPawn::MoveDown(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Move Down")));
+
 	Rematch->MovePlayerInput(1, Cast<APlayerController>(this->GetController()));
 }
+
 

@@ -28,6 +28,7 @@ protected:
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
 	void ConfirmSelect(const FInputActionValue& Value) override;
+	void BackSelect(const FInputActionValue& Value) override;
 
 	void MoveUp(const FInputActionValue& Value);
 	void MoveDown(const FInputActionValue& Value);
@@ -38,6 +39,8 @@ protected:
 	class UInputAction* MoveUpAction;
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveDownAction;
+	UPROPERTY(EditAnywhere, Category = "Key Binds")
+	class UInputAction* PauseAction;
 
 public:
 	UPROPERTY(BlueprintReadOnly)

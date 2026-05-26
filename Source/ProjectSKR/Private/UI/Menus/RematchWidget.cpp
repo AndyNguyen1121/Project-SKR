@@ -19,8 +19,6 @@ void URematchWidget::NativeConstruct()
 	Buttons.Add(ReturnToMenuButton);
 	//Buttons[0]->SetFocus();
 	Buttons[0]->SetStyle(Focused);
-
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Creating")));
 }
 
 void URematchWidget::Rematch()
@@ -48,8 +46,6 @@ void URematchWidget::MovePlayerInput(int MoveBy, APlayerController* PlayerToMove
 	Buttons[CurrentPos]->SetStyle(NotFocused);
 
 	CurrentPos = FMath::WrapExclusive<int>(CurrentPos + MoveBy, 0, Buttons.Num());
-
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Moving to %i"), CurrentPos));
 
 	Buttons[CurrentPos]->SetStyle(Focused);
 	//Buttons[CurrentPos]->SetUserFocus(PlayerToMove);

@@ -41,7 +41,7 @@ void UMainMenu::SelectTraining()
 
 void UMainMenu::MoveSelect(int MoveBy)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Moved %i"), PlayerPosition));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Moved %i"), PlayerPosition));
 	Buttons[PlayerPosition]->SetStyle(UnFocusedStyle);
 
 	PlayerPosition = FMath::WrapExclusive<int>(PlayerPosition + MoveBy, 0, Buttons.Num());

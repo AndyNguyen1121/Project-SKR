@@ -31,6 +31,7 @@ void AStartMainPawn::AssignBinds(UEnhancedInputComponent* PlayerInput) {
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Binding")));
 	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveUp);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveDown);
+	PlayerInput->BindAction(PauseAction, ETriggerEvent::Started, this, &AStartMainPawn::BackSelect);
 }
 
 void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
@@ -46,6 +47,15 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 	else {
 		mainMenu->SelectItem();
 	}
+}
+
+void AStartMainPawn::BackSelect(const FInputActionValue& Value)
+{
+	if (!IsValid(mainMenu)) {
+		UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
+		return;
+	}
+	Super::BackSelect(Value);
 }
 
 void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
