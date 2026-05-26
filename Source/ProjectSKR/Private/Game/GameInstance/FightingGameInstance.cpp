@@ -3,6 +3,7 @@
 
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Characters/FightingCharacter.h"
+#include "GameFramework/CheatManager.h"
 
 void UFightingGameInstance::Server_SetPlayer1Character_Implementation(AFightingCharacter* Pawn)
 {
@@ -16,6 +17,11 @@ void UFightingGameInstance::Server_SetPlayer2Character_Implementation(AFightingC
 	if (Pawn != nullptr) {
 		Player2Character = Pawn->GetClass();
 	}
+}
+
+void UFightingGameInstance::Init()
+{
+	Super::Init();
 }
 
 void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

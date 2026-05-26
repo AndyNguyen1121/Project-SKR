@@ -4,6 +4,7 @@
 #include "PlayerController/FightingPlayerController.h"
 
 #include "OnlineSubsystem.h"
+#include "Cheats/FightingCheatManager.h"
 #include "Interfaces/OnlineSessionDelegates.h"
 #include "Interfaces/OnlineSessionInterface.h"
 #include "ProjectSKR/DebugMacros.h"
@@ -11,6 +12,7 @@
 AFightingPlayerController::AFightingPlayerController()
 {
 	bAutoManageActiveCameraTarget = false;
+	CheatClass = UFightingCheatManager::StaticClass();
 }
 
 void AFightingPlayerController::OnDestroySessionComplete(FName SessionName, bool bWasSuccessful)
