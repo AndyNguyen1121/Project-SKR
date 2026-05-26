@@ -197,6 +197,9 @@ public:
 
 	UFUNCTION(Client, Reliable)
 	void Client_SetCameraTrackingActive(bool Active);
+
+	UFUNCTION(Server, Reliable)
+	void Server_ApplyDamage(float Damage);
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -303,9 +306,6 @@ private:
 
 	UFUNCTION()
 	void OnRep_SetMaxHealth(float Value);
-
-	UFUNCTION(Server, Reliable)
-	void Server_ApplyDamage(float Damage);
 
 	UFUNCTION(Server, Reliable)
 	void Server_Heal(float HealAmount);

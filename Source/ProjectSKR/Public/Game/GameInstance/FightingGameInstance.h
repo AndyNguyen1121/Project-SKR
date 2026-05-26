@@ -17,6 +17,8 @@ class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
 	GENERATED_BODY()
 	
 protected:
+	virtual void Init() override;
+	
 	void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	void Server_SetPlayerCharacterByIndex_Implementation(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass);
