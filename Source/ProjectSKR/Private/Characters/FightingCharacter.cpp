@@ -769,7 +769,7 @@ void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 	Multicast_OnDamageTaken(Health, Damage);
 
 	if (Health <= 0) {
-		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::EndRound);
+		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->HandleRematch();
 	}
 }
 

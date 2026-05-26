@@ -69,7 +69,7 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 		break;
 	case EGameState::EndRound:
 		IsRunning = false;
-		HandleRematch();
+		//HandleRematch();
 	default:
 		break;
 	}
@@ -250,15 +250,19 @@ void AFightingGameState::BeginDestroy()
 void AFightingGameState::HandleRematch()
 {
 	if (GameType == EGameType::Online) { return; }
+	UpdateGameState(EGameState::EndRound);
 	URematchWidget* widget = CreateWidget<URematchWidget>(GetWorld(), RematchWidgetClass);
 	widget->AddToViewport();
 
 	FInputModeGameAndUI input;
 	input.SetWidgetToFocus(widget->GetCachedWidget());
-	input.SetHideCursorDuringCapture(false);
+	//input.SetHideCursorDuringCapture(false);
 
-	APlayerController* p1 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId());
-	APlayerController* p2 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId());
+	//APlayerController* p1 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId());
+	//APlayerController* p2 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId());
+
+	APlayerController* p1 = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	APlayerController* p2 = UGameplayStatics::GetPlayerController(GetWorld(), 1);
 
 
 	FActorSpawnParameters params;
@@ -270,20 +274,28 @@ void AFightingGameState::HandleRematch()
 	pawn2->Rematch = widget;
 
 	if (IsValid(p1)) {
-		widget->SetControllerFocus(p1);
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Valid p1")));
+		//widget->SetControllerFocus(p1);
+		p1->UnPossess();
 		p1->Possess(pawn1);
 		p1->SetInputMode(input);
 
-		p1->bShowMouseCursor = true;
+		//p1->bShowMouseCursor = true;
+	}
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not valid p1")));
 	}
 	
 	if (IsValid(p2)) {
-		widget->SetControllerFocus(p2);
-
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Valid p2")));
+		//widget->SetControllerFocus(p2);
+		p2->UnPossess();
 		p2->Possess(pawn2);
-
 		p2->SetInputMode(input);
-		p2->bShowMouseCursor = true;
+		//p2->bShowMouseCursor = true;
+	}
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid p1")));
 	}
 }
 

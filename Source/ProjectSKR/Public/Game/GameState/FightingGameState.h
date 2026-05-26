@@ -82,6 +82,8 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_ActivateThrowBreaks();
 
+	void HandleRematch();
+
 private:
 	
 	UFUNCTION()
@@ -96,7 +98,7 @@ private:
 
 	void BeginDestroy() override;
 
-	void HandleRematch();
+	
 
 	void HandleNoConUIConnection();
 	
