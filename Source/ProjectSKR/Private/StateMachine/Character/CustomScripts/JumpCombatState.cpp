@@ -11,16 +11,17 @@ void UJumpCombatState::EnterState()
 
 	if (CombatStateMachine && StateInformation->AnimMontage && FightingCharacter)
 	{
+		FightingCharacter->Server_SetMovementMode(MOVE_Falling);
+		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
+		CombatStateMachine->SetCurrentTransitionStatesSetToIdle();
+		FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
+		
 		FightingCharacter->PlayActionAnimation(
 			StateInformation->AnimMontage,
 			CombatInformation->bIsPerformingAction,
 			CombatInformation->bCanMove,
 			CombatInformation->bCanJump,
 			CombatInformation->bCanRotate);
-		
-		FightingCharacter->InitiateJump(FightingCharacter->GetInputManager()->GetCameraInputDir());
-		CombatStateMachine->SetCurrentTransitionStatesSetToIdle();
-		FightingCharacter->GetCombatManager()->Server_SetAttackMoveIsActive(false);
 	}
 }
 
