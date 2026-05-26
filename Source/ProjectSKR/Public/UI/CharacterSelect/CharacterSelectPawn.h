@@ -18,6 +18,7 @@ public:
 	ACharacterSelectPawn();
 
 protected:
+	void BeginPlay() override;
 
 	UFUNCTION(BlueprintCallable)
 	void DoneWithPlayer(bool isDone, ACharacterSelectPawn* pawn);
@@ -25,7 +26,7 @@ protected:
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
 	void ConfirmSelect(const FInputActionValue& Value) override;
-	void BackSelect(const FInputActionValue& Value);
+	void BackSelect(const FInputActionValue& Value) override;
 	void MoveRight(const FInputActionValue& Value);
 	void MoveLeft(const FInputActionValue& Value);
 	void MoveUp(const FInputActionValue& Value);
@@ -42,10 +43,7 @@ public:
 	int Number;
 
 protected:
-	//UPROPERTY(EditDefaultsOnly)
-	//class UInputAction* Confirm;
-	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
-	class UInputAction* Back;
+
 	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	class UInputAction* MoveRightAction;
 	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
@@ -54,4 +52,13 @@ protected:
 	class UInputAction* MoveUpAction;
 	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	class UInputAction* MoveDownAction;
+
+	class AFightingGameState* GameState;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
+	TSoftObjectPtr<UWorld> OnlinePrevious;
+	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
+	TSoftObjectPtr<UWorld> TrainingPrevious;
+	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
+	TSoftObjectPtr<UWorld> LocalPrevious;
 };

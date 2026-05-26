@@ -31,6 +31,7 @@ protected:
 	void MoveIconLeft(const FInputActionValue& Value);
 	
 	void ConfirmSelect(const FInputActionValue& Value) override;
+	void BackSelect(const FInputActionValue& Value) override;
 	//UFUNCTION(BlueprintCallable)
 	/*void MoveIconBy(int MoveBy);
 	UFUNCTION(BlueprintCallable)
@@ -49,6 +50,6 @@ public:
 
 	class UControllerIcon* ControllerToMove;
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
 	TSoftObjectPtr<UWorld> AfterControllerSelect;
 };

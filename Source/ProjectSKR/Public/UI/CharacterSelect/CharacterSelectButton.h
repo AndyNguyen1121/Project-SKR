@@ -21,6 +21,8 @@ public:
 
 	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
 	virtual TSubclassOf<class AFightingCharacter> GetCharacter() { return ButtonCharacter; }
+	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
+	virtual TSubclassOf<class AFightingCharacter> GetCharacterColor2();
 
 	//UFUNCTION(BlueprintCallable)
 	//void SetGridPos(FVector2D pos) { GridPos = }
@@ -37,4 +39,7 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacter)
 	TSubclassOf<class AFightingCharacter> ButtonCharacter;
+
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacterColor2)
+	TSubclassOf<class AFightingCharacter> ButtonCharacterColor2;
 };

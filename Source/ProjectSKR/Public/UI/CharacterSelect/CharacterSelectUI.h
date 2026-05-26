@@ -29,9 +29,6 @@ protected:
 	UFUNCTION(BlueprintPure)
 	UPlayerCharacterHover* GetHoverAtIndex(int Index) { return Index > Players.Num()-1 ? nullptr : Players[Index]; }
 
-	UFUNCTION(BlueprintPure)
-	bool GetPlayerLockinStatus(int PlayerIndex);
-
 	void CheckAllOverlap(int StartIndex = 0);
 
 	void LoadPlayerDisplayData(int PlayerIndex);
@@ -43,6 +40,7 @@ protected:
 	UFUNCTION()
 	void DoneWithPlayer(bool IsDone, class ACharacterSelectPawn* Pawn);
 
+	void SetCharacterClass(int PlayerIndex);
 public:
 
 	UFUNCTION(BlueprintCallable)
@@ -59,6 +57,16 @@ public:
 
 	UFUNCTION(BlueprintCallable)
 	void MoveHoverInt(int PlayerIndex, FVector2D MoveBy);
+
+	UFUNCTION(BlueprintPure)
+	bool GetPlayerLockinStatus(int PlayerIndex);
+
+	bool GetIsConfirmVisiable();
+
+	UFUNCTION(BlueprintCallable)
+	void RemoveConfirmWidget(int PlayerIndex);
+
+	
 
 protected:
 

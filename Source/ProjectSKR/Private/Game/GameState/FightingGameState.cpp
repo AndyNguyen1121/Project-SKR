@@ -242,7 +242,7 @@ void AFightingGameState::BeginDestroy()
 		instance->SavedGameState = CurrentGameState;
 	}
 	
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Being Destroyed")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Being Destroyed")));
 
 	Super::BeginDestroy();
 }

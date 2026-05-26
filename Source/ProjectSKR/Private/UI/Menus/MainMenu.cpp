@@ -19,13 +19,6 @@ void UMainMenu::NativeConstruct()
 	LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
 	TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
 
-	
-
-
-	
-
-	
-	
 }
 
 void UMainMenu::SelectOnline()

@@ -4,7 +4,6 @@
 #include "UI/Menus/StartMainPawn.h"
 #include "EnhancedInputSubsystems.h"
 #include "Game/GameInstance/FightingGameInstance.h"
-#include "Kismet/GameplayStatics.h"
 #include "EnhancedInputComponent.h"
 #include "UI/Menus/MainMenu.h"
 
@@ -29,7 +28,7 @@ void AStartMainPawn::BeginPlay()
 void AStartMainPawn::AssignBinds(UEnhancedInputComponent* PlayerInput) {
 	Super::AssignBinds(PlayerInput);
 
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("From Method Input Comp")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Binding")));
 	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveUp);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &AStartMainPawn::MoveDown);
 }
@@ -37,6 +36,8 @@ void AStartMainPawn::AssignBinds(UEnhancedInputComponent* PlayerInput) {
 void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 {
 	Super::ConfirmSelect(Value);
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Got Confirm Input")));
 	if (!IsValid(mainMenu)) {
 		
 		Instance->Server_SetControllerPlatform(0, PlatformID);
@@ -49,14 +50,17 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
 	if (IsValid(mainMenu)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Up")));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Up")));
 		mainMenu->MoveSelect(-1);
 	}
 }
 void AStartMainPawn::MoveDown(const FInputActionValue& Value) {
 	if (IsValid(mainMenu)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Down")));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Down")));
 		mainMenu->MoveSelect(1);
 	}
 }
+
+
+
 

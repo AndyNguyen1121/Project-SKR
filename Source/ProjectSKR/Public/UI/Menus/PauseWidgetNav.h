@@ -14,6 +14,9 @@ class PROJECTSKR_API APauseWidgetNav : public AUINavigationPawn
 {
 	GENERATED_BODY()
 	
+public:
+	APauseWidgetNav();
+
 protected:
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
@@ -23,7 +26,8 @@ protected:
 	void MoveDown(const FInputActionValue& Value);
 	void Unpause(const FInputActionValue& Value);
 
-
+public:
+	void ResumeFromOther();
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	UInputAction* MoveUpAction;

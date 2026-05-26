@@ -32,6 +32,7 @@ protected:
 	void MoveUp(const FInputActionValue& Value);
 	void MoveDown(const FInputActionValue& Value);
 
+
 protected:
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveUpAction;

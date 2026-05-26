@@ -75,7 +75,7 @@ void UCharacterSelectUI::NativeConstruct() {
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 
 		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
+			//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
 			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
@@ -181,7 +181,8 @@ bool UCharacterSelectUI::SelectCharacterInt(int PlayerIndex, UCharacterSelectBut
 		SelectedCharater = CharacterButtonList[hover->GetPosition()];
 		hover->SetSelectedCharacter(SelectedCharater);
 		LockInCharacter(hover->GetPlayerIndex(), true);
-		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[hover->GetPosition()]->GetCharacter());
+		SetCharacterClass(PlayerIndex);
+		//GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[hover->GetPosition()]->GetCharacter());
 		return true;
 	}
 	return false;
@@ -204,6 +205,17 @@ bool UCharacterSelectUI::DeselectCharacterInt(int PlayerIndex)
 bool UCharacterSelectUI::GetPlayerLockinStatus(int PlayerIndex)
 {
 	return Players[PlayerIndex]->IsLockedIn();
+}
+
+bool UCharacterSelectUI::GetIsConfirmVisiable()
+{
+	return ConfirmWidget->IsVisible();
+}
+
+void UCharacterSelectUI::RemoveConfirmWidget(int PlayerIndex)
+{
+	ConfirmWidget->RemoveFromParent();
+	DeselectCharacterInt(PlayerIndex);
 }
 
 void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
@@ -232,10 +244,6 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 			BothCharacterLockedIn = false;
 			ConfirmWidget->RemoveFromParent();
 		}
-		else {
-			ConfirmWidget->FinishedCharacterSelect();
-			return;
-		}
 	}
 
 	if (PlayerIndex == 0) {
@@ -249,7 +257,7 @@ void UCharacterSelectUI::LockInCharacter(int PlayerIndex, bool IsLockedIn)
 	//  && (Character2Display->GetIsLockedIn() || SelectType == EGameType::Online) 
 
 	if (Player1Locked && (Player2Locked || SelectType == EGameType::Online)) {
-		GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Orange, FString::Printf(TEXT("Finish Character Select"))); 
 		BothCharacterLockedIn = true;
 		ConfirmWidget->AddToViewport();
 		FinishCharacterSelect();
@@ -281,6 +289,18 @@ void UCharacterSelectUI::DoneWithPlayer(bool IsDone, ACharacterSelectPawn* Pawn)
 	Pawn->Number = IsDone ? 1 : 0;
 	if (!IsDone) {
 		DeselectCharacterInt(0);
+	}
+}
+
+void UCharacterSelectUI::SetCharacterClass(int PlayerIndex)
+{
+	if (Players[0]->GetPosition() == Players[1]->GetPosition()) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Cyan, FString::Printf(TEXT("Second Color")));
+		GameInstance->Server_SetPlayerCharacterByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacterColor2());
+		GameInstance->Server_SetPlayerCharacterByIndex(1, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
+	}
+	else {
+		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetCharacter());
 	}
 }
 
