@@ -68,10 +68,15 @@ void AControllerSelectPawn::MoveIconBy(int MoveBy)
 void AControllerSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 {
 	Super::ConfirmSelect(Value);
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("From Child")));
+	
 	OnConfirm.ExecuteIfBound();
 	//FTimerManager::SetTimerForNextTick([this]() {
 		UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), AfterControllerSelect);
 		//});
+}
+
+void AControllerSelectPawn::BackSelect(const FInputActionValue& Value)
+{
+	Super::BackSelect(Value);
 }
 

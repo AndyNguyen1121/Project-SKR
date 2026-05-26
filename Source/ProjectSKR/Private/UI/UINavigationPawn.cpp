@@ -47,24 +47,22 @@ void AUINavigationPawn::Tick(float DeltaTime)
 void AUINavigationPawn::PossessedBy(AController* NewController)
 {
 	Super::PossessedBy(NewController);
-	//NewController->CreateInputComponent(ICClass);
 
-	//GetWorldTimerManager().SetTimerForNextTick([this]() {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Possessed")));
-
-		
-		
-		//});
 }
 
 void AUINavigationPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Binding")));
-
 	PlayerInput->BindAction(ConfirmAction, ETriggerEvent::Started, this, &AUINavigationPawn::ConfirmSelect);
+	PlayerInput->BindAction(BackAction, ETriggerEvent::Started, this, &AUINavigationPawn::BackSelect);
 }
 
 void AUINavigationPawn::ConfirmSelect(const FInputActionValue& Value) {
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("From Super Class")));
+	
+}
+
+void AUINavigationPawn::BackSelect(const FInputActionValue& Value) {
+
+	if (PreviousLevel.IsNull()) { return; }
+	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
 }
 

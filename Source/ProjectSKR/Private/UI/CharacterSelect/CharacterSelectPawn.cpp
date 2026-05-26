@@ -3,6 +3,7 @@
 
 #include "UI/CharacterSelect/CharacterSelectPawn.h"
 #include "UI/CharacterSelect/CharacterSelectUI.h"
+#include "Game/GameState/FightingGameState.h"
 
 // Sets default values
 ACharacterSelectPawn::ACharacterSelectPawn()
@@ -12,12 +13,15 @@ ACharacterSelectPawn::ACharacterSelectPawn()
 
 }
 
-/*// Called when the game starts or when spawned
+// Called when the game starts or when spawned
 void ACharacterSelectPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
-}*/
+	if (AFightingGameState* state = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))) {
+		GameState = state;
+	}
+}
 
 
 void ACharacterSelectPawn::DoneWithPlayer(bool isDone, ACharacterSelectPawn* pawn)
@@ -29,7 +33,6 @@ void ACharacterSelectPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
 	Super::AssignBinds(PlayerInput);
 
-	PlayerInput->BindAction(Back, ETriggerEvent::Started, this, &ACharacterSelectPawn::BackSelect);
 	PlayerInput->BindAction(MoveRightAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveRight);
 	PlayerInput->BindAction(MoveLeftAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveLeft);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &ACharacterSelectPawn::MoveDown);
@@ -46,8 +49,32 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 {
-	if(!UI->DeselectCharacterInt(Number))
-		OnDoneWithPlayer.ExecuteIfBound(false, this);
+
+	if (!UI->DeselectCharacterInt(Number)) {
+		switch (GameState->GetGameType())
+		{
+		case EGameType::Online:
+			if(!UI->GetPlayerLockinStatus(0)) 
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
+			break;
+		case EGameType::Local:
+			if(!UI->GetPlayerLockinStatus(Number))
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
+			break;
+		case EGameType::Training:
+			if (!UI->GetPlayerLockinStatus(0))
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), TrainingPrevious);
+			OnDoneWithPlayer.ExecuteIfBound(false, this);
+			break;
+		default:
+			break;
+		}
+		
+	}
+	else if(UI->GetIsConfirmVisiable()){
+		UI->RemoveConfirmWidget(Number);
+	}
+
 }
 
 void ACharacterSelectPawn::MoveRight(const FInputActionValue& Value)

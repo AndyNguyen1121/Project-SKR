@@ -12,13 +12,17 @@ ARematchPawn::ARematchPawn()
 
 }
 
-
 void ARematchPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
 	Super::AssignBinds(PlayerInput);
-
+	
 	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &ARematchPawn::MoveUp);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &ARematchPawn::MoveDown);
+}
+
+void ARematchPawn::ConfirmSelect(const FInputActionValue& Value)
+{
+	Rematch->SelectButton();
 }
 
 void ARematchPawn::MoveUp(const FInputActionValue& Value)
@@ -28,6 +32,8 @@ void ARematchPawn::MoveUp(const FInputActionValue& Value)
 
 void ARematchPawn::MoveDown(const FInputActionValue& Value)
 {
+
 	Rematch->MovePlayerInput(1, Cast<APlayerController>(this->GetController()));
 }
+
 

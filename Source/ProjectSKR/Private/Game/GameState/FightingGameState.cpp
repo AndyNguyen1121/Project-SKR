@@ -13,6 +13,7 @@
 #include "Characters/CharacterInputManager.h"
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "UI/Menus/RematchPawn.h"
+#include "TimerManager.h"
 
 
 
@@ -69,7 +70,7 @@ void AFightingGameState::UpdateGameState(EGameState NewState)
 		break;
 	case EGameState::EndRound:
 		IsRunning = false;
-		HandleRematch();
+		//HandleRematch();
 	default:
 		break;
 	}
@@ -242,23 +243,26 @@ void AFightingGameState::BeginDestroy()
 		instance->SavedGameState = CurrentGameState;
 	}
 	
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Being Destroyed")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Being Destroyed")));
 
 	Super::BeginDestroy();
 }
 
+
+
 void AFightingGameState::HandleRematch()
 {
 	if (GameType == EGameType::Online) { return; }
+	UpdateGameState(EGameState::EndRound);
 	URematchWidget* widget = CreateWidget<URematchWidget>(GetWorld(), RematchWidgetClass);
 	widget->AddToViewport();
 
-	FInputModeGameAndUI input;
-	input.SetWidgetToFocus(widget->GetCachedWidget());
-	input.SetHideCursorDuringCapture(false);
-
+	
 	APlayerController* p1 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player1->GetPlatformUserId());
 	APlayerController* p2 = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Player2->GetPlatformUserId());
+
+	//APlayerController* p1 = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+	//APlayerController* p2 = UGameplayStatics::GetPlayerController(GetWorld(), 1);
 
 
 	FActorSpawnParameters params;
@@ -269,22 +273,30 @@ void AFightingGameState::HandleRematch()
 	pawn1->Rematch = widget;
 	pawn2->Rematch = widget;
 
+	FInputModeGameAndUI input;
+	input.SetWidgetToFocus(widget->GetCachedWidget());
+
 	if (IsValid(p1)) {
-		widget->SetControllerFocus(p1);
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Valid p1")));
+		//widget->SetControllerFocus(p1);
+		p1->UnPossess();
 		p1->Possess(pawn1);
 		p1->SetInputMode(input);
 
-		p1->bShowMouseCursor = true;
+		//p1->bShowMouseCursor = true;
+	}
+
+	if (IsValid(p2)) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Valid p2")));
+
+		//widget->SetControllerFocus(p2);
+		p2->UnPossess();
+		p2->Possess(pawn2);
+		p2->SetInputMode(input);
+		//p2->bShowMouseCursor = true;
 	}
 	
-	if (IsValid(p2)) {
-		widget->SetControllerFocus(p2);
-
-		p2->Possess(pawn2);
-
-		p2->SetInputMode(input);
-		p2->bShowMouseCursor = true;
-	}
+	
 }
 
 void AFightingGameState::HandleNoConUIConnection()

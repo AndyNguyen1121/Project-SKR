@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "UINavigationPawn.generated.h"
 
 UCLASS()
@@ -34,6 +35,8 @@ protected:
 
 	UFUNCTION(BlueprintCallable)
 	virtual void ConfirmSelect(const FInputActionValue& Value);
+	UFUNCTION(BlueprintCallable)
+	virtual void BackSelect(const FInputActionValue& Value);
 
 protected:
 	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
@@ -42,6 +45,11 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	APlayerController* PlayerController;
 
-	UPROPERTY(EditAnywhere, Category = "Key Binds")
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
 	class UInputAction* ConfirmAction;
+	UPROPERTY(EditDefaultsOnly, Category = "Key Binds")
+	class UInputAction* BackAction;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
+	TSoftObjectPtr<UWorld> PreviousLevel;
 };

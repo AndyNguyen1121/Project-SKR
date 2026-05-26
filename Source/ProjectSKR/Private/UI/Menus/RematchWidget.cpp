@@ -19,7 +19,6 @@ void URematchWidget::NativeConstruct()
 	Buttons.Add(ReturnToMenuButton);
 	//Buttons[0]->SetFocus();
 	Buttons[0]->SetStyle(Focused);
-
 }
 
 void URematchWidget::Rematch()
@@ -72,5 +71,5 @@ void URematchWidget::SelectButton()
 
 void URematchWidget::SetControllerFocus(APlayerController* con)
 {
-	RematchButton->SetUserFocus(con);
+	//RematchButton->SetUserFocus(con);
 }

@@ -589,9 +589,13 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 	case EGameState::Playing:
 		CustomTimeDilation = 1;
 		//InputManager->SetActive(true);
+		//GEngine->AddOnScreenDebugMessage(-1, 7, FColor::Orange, FString::Printf(TEXT("Playing")));
+		
 		inputMode.SetConsumeCaptureMouseDown(false);
-		if(APlayerController* con = Cast<APlayerController>(GetController()))
+		if (APlayerController* con = Cast<APlayerController>(GetController())) {
+			con->Possess(con->GetPawn());
 			con->SetInputMode(inputMode);
+		}
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;
@@ -604,6 +608,7 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::Paused:
 		CustomTimeDilation = 0;
+		//GEngine->AddOnScreenDebugMessage(-1, 7, FColor::Cyan, FString::Printf(TEXT("Paused")));
 		//InputManager->SetActive(false);
 		break;
 	case EGameState::Super:
@@ -761,11 +766,12 @@ void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingH
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
 	Health = FMath::Max(0, Health - Damage);
-	Multicast_OnDamageTaken(Health, Damage);
+	
 
 	if (Health <= 0) {
-		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::EndRound);
+		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->HandleRematch();
 	}
+	Multicast_OnDamageTaken(Health, Damage);
 }
 
 void AFightingCharacter::Server_Heal_Implementation(float HealAmount)

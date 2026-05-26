@@ -153,6 +153,8 @@ void UCharacterInputManager::HandleJumpInput(const FInputActionValue& Value)
 
 void UCharacterInputManager::HandleDashInput(const FInputActionValue& Value)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Dash")));
+
 	InputBuffer.Add(FBufferedInput(EInputType::EIT_Dash));
 }
 
@@ -263,31 +265,19 @@ int UCharacterInputManager::FindLastInput(EInputType InputType)
 
 void UCharacterInputManager::TriggerPause(const FInputActionValue& Value)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Pausing")));
+
 	if (FightingCharacterOwner->CachedGameState->GetGameType() != EGameType::Online) {
-		if (FightingCharacterOwner->PauseMenuWidget->IsVisible()) {
-			FightingCharacterOwner->CachedGameState->UpdateGameState(EGameState::Playing);
+		if (FightingCharacterOwner->CachedGameState->GetCurrentGameState() == EGameState::Paused) {
 			FightingCharacterOwner->PauseMenuWidget->SelectItem();
 		}
-		else {
+		else if (FightingCharacterOwner->CachedGameState->GetCurrentGameState() != EGameState::Paused) {
 			FightingCharacterOwner->PauseMenuWidget->PlayerCon = Cast<APlayerController>(FightingCharacterOwner->GetController());
-			FightingCharacterOwner->CachedGameState->UpdateGameState(EGameState::Paused);
-
-			//FightingCharacterOwner->OnPauseSelected.ExecuteIfBound(FightingCharacterOwner);
+			FightingCharacterOwner->PauseMenuWidget->OnPlayerPause();
 		}
 		
 	}
 }
-
-/*void UCharacterInputManager::PauseHoldFill(const FInputActionInstance& Value)
-{
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("From Pause Menu")));
-	
-	FightingCharacterOwner->CachedGameState->UpdateGameState(FightingCharacterOwner->PauseMenuWidget->IsVisible() ? EGameState::Playing : EGameState::Paused);
-
-	if (FightingCharacterOwner->PauseMenuWidget->IsVisible()) {
-		Value.GetElapsedTime();
-	}
-}*/
 
 void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemove)
 {

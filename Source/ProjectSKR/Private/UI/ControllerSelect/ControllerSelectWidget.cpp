@@ -118,7 +118,7 @@ void UControllerSelectWidget::ConfirmCharacters()
 		instance->Server_SetControllerPlatform(1, p2);
 	}
 
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
 }
 
 FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBox)

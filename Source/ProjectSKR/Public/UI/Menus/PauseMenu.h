@@ -24,10 +24,10 @@ protected:
 	UFUNCTION()
 	void ResumeGame();
 
-	UFUNCTION()
-	void OnPlayerPause();
+	
 
 public:
+	void OnPlayerPause();
 	void MovePlayerBy(int MoveBy);
 
 	void SelectItem();
