@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Components/Button.h"
-//#include "Characters/FightingCharacter.h"
+#include "UI/CharacterSelect/CharacterChromaSelect.h"
 #include "CharacterSelectButton.generated.h"
 
 /**
@@ -29,6 +29,11 @@ public:
 
 	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
 	FString GetName() { return CharacterName; }
+	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
+	UTexture2D* GetPortait() { return CharacterPortrait; }
+
+	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
+	TArray<FCharacterChromaData> GetChromas() { return CharacterChromas; }
 
 protected:
 	//UPROPERTY(BlueprintReadOnly, EditDefaultsOnly, BlueprintGetter = GetGridPos)
@@ -36,10 +41,15 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetName)
 	FString CharacterName;
+	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetPortait)
+	UTexture2D* CharacterPortrait;
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacter)
 	TSubclassOf<class AFightingCharacter> ButtonCharacter;
 
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacterColor2)
 	TSubclassOf<class AFightingCharacter> ButtonCharacterColor2;
+
+	UPROPERTY(EditAnywhere)
+	TArray< FCharacterChromaData> CharacterChromas;
 };

@@ -4,6 +4,8 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Characters/FightingCharacter.h"
 #include "GameFramework/CheatManager.h"
+//#include "UI/CharacterSelect/CharacterChromaSelect.h"
+
 
 void UFightingGameInstance::Server_SetPlayer1Character_Implementation(AFightingCharacter* Pawn)
 {
@@ -36,6 +38,19 @@ void UFightingGameInstance::Server_SetPlayerCharacterByIndex_Implementation(int 
 	if (PlayerIndex == 0) { Player1Character = PawnClass; }
 	if (PlayerIndex == 1) { Player2Character = PawnClass; }
 
+}
+
+void UFightingGameInstance::Server_SetPlayerChromaByIndex_Implementation(int PlayerIndex, FCharacterChromaData ChromaData)
+{
+	if (PlayerIndex == 0) { Player1ChromaData = ChromaData; }
+	if (PlayerIndex == 1) { Player2ChromaData = ChromaData; }
+}
+
+FCharacterChromaData UFightingGameInstance::GetChromaData(int PlayerIndex)
+{
+	if (PlayerIndex == 0) { return Player1ChromaData; }
+	if (PlayerIndex == 1) { return Player2ChromaData; }
+	return FCharacterChromaData();
 }
 
 TSubclassOf<AFightingCharacter> UFightingGameInstance::GetPlayer1PawnClass()

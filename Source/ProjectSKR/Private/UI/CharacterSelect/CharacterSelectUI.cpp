@@ -229,11 +229,14 @@ void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
 
 void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 {
+	UCharacterSelectButton* button = CharacterButtonList[Players[PlayerIndex]->GetPosition()];
+	
+	
 	if (PlayerIndex == 0) {
-		Character1Display->LoadData(CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetName());
+		Character1Display->LoadData(button->GetName(), button->GetPortait());
 	}
 	else if (PlayerIndex == 1) {
-		Character2Display->LoadData(CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetName());
+		Character2Display->LoadData(button->GetName(), button->GetPortait());
 	}
 }
 
@@ -294,13 +297,17 @@ void UCharacterSelectUI::DoneWithPlayer(bool IsDone, ACharacterSelectPawn* Pawn)
 
 void UCharacterSelectUI::SetCharacterClass(int PlayerIndex)
 {
+	GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetCharacter());
 	if (Players[0]->GetPosition() == Players[1]->GetPosition()) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Cyan, FString::Printf(TEXT("Second Color")));
-		GameInstance->Server_SetPlayerCharacterByIndex(1, CharacterButtonList[Players[1]->GetPosition()]->GetCharacterColor2());
-		GameInstance->Server_SetPlayerCharacterByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
+		UCharacterSelectButton* b = CharacterButtonList[Players[PlayerIndex]->GetPosition()];
+		if (b->GetChromas().Num() >= 1)
+			GameInstance->Server_SetPlayerChromaByIndex(1, b->GetChromas()[1]);
+		else 
+			GameInstance->Server_SetPlayerChromaByIndex(1, b->GetChromas()[0]);
+		GameInstance->Server_SetPlayerChromaByIndex(0, b->GetChromas()[0]);
+		//GameInstance->Server_SetPlayerChromaByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
 	}
-	else {
-		GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetCharacter());
-	}
+	
 }
 

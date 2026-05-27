@@ -20,7 +20,7 @@ protected:
 public:
 
 	UFUNCTION()
-	void LoadData(FString CharacterName);
+	void LoadData(FString CharacterName, UTexture2D* Portrait);
 
 
 	UFUNCTION()
@@ -32,6 +32,8 @@ protected:
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UTextBlock* CharacterNameDisplay;
 
+	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
+	class UImage* CharacterPortrait;
 	//UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	//class UImage* CharacterBG;
 

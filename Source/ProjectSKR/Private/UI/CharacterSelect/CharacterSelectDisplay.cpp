@@ -3,6 +3,7 @@
 
 #include "UI/CharacterSelect/CharacterSelectDisplay.h"
 #include "Components/TextBlock.h"
+#include "Components/Image.h"
 
 void UCharacterSelectDisplay::NativeConstruct()
 {
@@ -11,12 +12,16 @@ void UCharacterSelectDisplay::NativeConstruct()
 	LockedInView->SetText(FText::FromString("Not Locked In"));
 	LockedInView->SetColorAndOpacity(FSlateColor(FLinearColor(1, 0, 0, 1)));
 	
+	CharacterPortrait->SetColorAndOpacity(FLinearColor(0, 0, 0, 0));
+
 	CharacterNameDisplay->SetText(FText::FromString(" "));
 }
 
-void UCharacterSelectDisplay::LoadData(FString CharacterName)
+void UCharacterSelectDisplay::LoadData(FString CharacterName, UTexture2D* Portrait)
 {
 	this->CharacterNameDisplay->SetText(FText::FromString(CharacterName));
+	CharacterPortrait->SetColorAndOpacity(Portrait == nullptr? FLinearColor(0, 0, 0, 0) : FLinearColor(1,1,1,1));
+	CharacterPortrait->SetBrushFromTexture(Portrait);
 }
 
 void UCharacterSelectDisplay::SetLockedInStatus(bool isLockedIn)
@@ -32,6 +37,8 @@ void UCharacterSelectDisplay::SetLockedInStatus(bool isLockedIn)
 		LockedInView->SetColorAndOpacity(FSlateColor(FLinearColor(1, 0, 0, 1)));
 	}
 }
+
+
 
 bool UCharacterSelectDisplay::GetIsLockedIn()
 {
