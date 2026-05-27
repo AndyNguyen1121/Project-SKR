@@ -10,6 +10,7 @@
 #include "Game/GameState/FightingGameState.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Projectiles/Projectile.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
 
@@ -82,6 +83,8 @@ void UCharacterActionManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	DOREPLIFETIME(UCharacterActionManager, NewRotation)
 	DOREPLIFETIME(UCharacterActionManager, FramesSinceGrabbed)
 }
+
+#pragma region Grabbing
 
 void UCharacterActionManager::ActivateThrowBreak()
 {
@@ -157,7 +160,19 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 	OnRep_IsGrabbed(false);
 	//FightingCharacterOwner->Multicast_AddActorWorldRotation(TestReaction->RotationOffset);
 }
+#pragma endregion Grabbing
+#pragma region Projectiles
+void UCharacterActionManager::Server_SpawnProjectile_Implementation(TSubclassOf<AProjectile> Projectile, const FVector& Location, const FRotator& Rotation)
+{
+	if (!IsValid(Projectile) || !IsValid(GetWorld()))
+		return;
 	
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.Owner = FightingCharacterOwner;
+	SpawnParameters.Instigator = FightingCharacterOwner;
+	GetWorld()->SpawnActor<AProjectile>(Projectile, Location, Rotation, SpawnParameters);
+}
+#pragma endregion Projectiles
 
 
 

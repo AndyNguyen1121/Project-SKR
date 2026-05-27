@@ -9,6 +9,7 @@
 
 class UGrabReactDataAsset;
 class AFightingCharacter;
+class AProjectile;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGrabRelease);
 UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
@@ -45,6 +46,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_TryActivateThrowBreak();
+	
+	UFUNCTION(Server, Reliable)
+	void Server_SpawnProjectile(TSubclassOf<AProjectile> Projectile, const FVector& Location, const FRotator& Rotation);
 
 public:
 	UPROPERTY(Replicated, EditAnywhere)
