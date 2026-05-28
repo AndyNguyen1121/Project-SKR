@@ -389,7 +389,7 @@ void UCharacterSelectUI::DoneWithPlayer(bool IsDone, ACharacterSelectPawn* Pawn)
 void UCharacterSelectUI::SetCharacterClass(int PlayerIndex)
 {
 	GameInstance->Server_SetPlayerCharacterByIndex(PlayerIndex, CharacterButtonList[Players[PlayerIndex]->GetPosition()]->GetCharacter());
-	if (Players[0]->GetPosition() == Players[1]->GetPosition()) {
+	/*if (Players[0]->GetPosition() == Players[1]->GetPosition()) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Cyan, FString::Printf(TEXT("Second Color")));
 		UCharacterSelectButton* b = CharacterButtonList[Players[PlayerIndex]->GetPosition()];
 		if (b->GetChromas().Num() >= 1)
@@ -398,7 +398,7 @@ void UCharacterSelectUI::SetCharacterClass(int PlayerIndex)
 			GameInstance->Server_SetPlayerChromaByIndex(1, b->GetChromas()[0]);
 		GameInstance->Server_SetPlayerChromaByIndex(0, b->GetChromas()[0]);
 		//GameInstance->Server_SetPlayerChromaByIndex(0, CharacterButtonList[Players[0]->GetPosition()]->GetCharacter());
-	}
+	}*/
 	
 }
 
