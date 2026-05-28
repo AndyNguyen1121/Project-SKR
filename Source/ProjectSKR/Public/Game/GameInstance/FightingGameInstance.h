@@ -5,11 +5,13 @@
 #include "CoreMinimal.h"
 #include "AdvancedFriendsGameInstance.h"
 #include "Engine/GameInstance.h"
+#include "UI/CharacterSelect/CharacterChromaSelect.h"
 #include "FightingGameInstance.generated.h"
 
 class AFightingCharacter;
 enum class EGameState : uint8;
 enum class EGameType : uint8;
+//struct FCharacterChromaData;
 
 UCLASS()
 class PROJECTSKR_API UFightingGameInstance : public UAdvancedFriendsGameInstance
@@ -33,6 +35,11 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetPlayerCharacterByIndex(int PlayerIndex, TSubclassOf<class AFightingCharacter> PawnClass);
+
+	UFUNCTION(Server, Reliable)
+	void Server_SetPlayerChromaByIndex(int PlayerIndex, FCharacterChromaData ChromaData);
+
+	FCharacterChromaData GetChromaData(int PlayerIndex);
 
 	UFUNCTION()
 	TSubclassOf<class AFightingCharacter> GetPlayer1PawnClass();
@@ -75,6 +82,12 @@ protected:
 
 	UPROPERTY(Replicated, BlueprintReadWrite)
 	FPlatformUserId Player2Platform;
+
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
+	FCharacterChromaData Player1ChromaData;
+
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
+	FCharacterChromaData Player2ChromaData;
 
 public:
 	EGameState SavedGameState;

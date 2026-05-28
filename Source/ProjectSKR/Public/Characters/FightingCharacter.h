@@ -23,6 +23,8 @@ class UCharacterStateMachineManager;
 class AFightingGameCamera;
 class UCharacterInputManager;
 class UInputMappingContext;
+struct FCharacterChromaData;
+
 
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnCharacterLanded);
@@ -40,6 +42,8 @@ public:
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	void SetChromaInfo(FCharacterChromaData ChromaData);
 
 	void PlayActionAnimation(
 		UAnimMontage* Montage,

@@ -33,6 +33,9 @@ void UBattleUI::NativeConstruct()
 
 	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
 	
+	HourglassDisplay->PercentDelegate.BindUFunction(this, "UpdateHourglass");
+	HourglassDisplay->SynchronizeProperties();
+
 	Super::NativeConstruct();
 }
 
@@ -45,11 +48,11 @@ void UBattleUI::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 }
 
 
-void UBattleUI::UpdateTime_Implementation(float time)
+/*void UBattleUI::UpdateTime_Implementation(float time, float MaxTime)
 {
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Called")));
 	RoundTimerDisplay->SetText(FText::AsNumber(RoundTime, &Options));
-}
+}*/
 
 void UBattleUI::AssignPlayer1HealthBar(AFightingCharacter* Character)
 {
@@ -84,6 +87,10 @@ bool UBattleUI::IsCharacterRegister(int index)
 	return false;
 }
 
+float UBattleUI::UpdateHourglass()
+{
+	return GameState->GetRoundTimePercent();
+}
 
 
 /*void UBattleUI::StartTakeDamage(AFightingCharacter* Character)

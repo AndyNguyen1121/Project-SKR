@@ -25,6 +25,8 @@
 #include "Misc/EnumClassFlags.h"
 #include "UI/Menus/PauseMenu.h"
 #include "UI/HUD/HealthBar.h"
+#include "UI/CharacterSelect/CharacterChromaSelect.h"
+
 
 
 
@@ -377,6 +379,25 @@ void AFightingCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME(AFightingCharacter, GravityEffectDuration)
 	DOREPLIFETIME(AFightingCharacter, bGravityEffectActive)
 	DOREPLIFETIME(AFightingCharacter, bIsPushBoxActive)
+}
+
+void AFightingCharacter::SetChromaInfo(FCharacterChromaData ChromaData)
+{
+	USkeletalMeshComponent* MeshComp = GetMesh();
+	FColor Empty = FColor(0, 0, 0, 0);
+
+	
+	for (FChromaData data : ChromaData.ChromaMaterials) {
+			
+		UMaterialInstanceDynamic* Material = MeshComp->CreateAndSetMaterialInstanceDynamic(data.MaterialIndex);
+		if (data.MainColor != Empty) {
+			Material->SetVectorParameterValue(TEXT("Albedo Tint"), data.MainColor);
+		}
+		if (data.EmissionColor != Empty) {
+			Material->SetVectorParameterValue(TEXT("Emissive Tint"), data.EmissionColor);
+		}
+	}
+	
 }
 
 bool AFightingCharacter::CanDamageCharacter(FAttackAttributes AttackAttributes)

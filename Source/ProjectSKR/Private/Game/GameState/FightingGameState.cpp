@@ -14,6 +14,8 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "UI/Menus/RematchPawn.h"
 #include "TimerManager.h"
+#include "UI/CharacterSelect/CharacterChromaSelect.h"
+
 
 
 
@@ -91,6 +93,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 			OnRep_PlayerJoined();
 	}
 
+	if (instance == nullptr) {
+		instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	}
 	
 	APawn* Pawn = Controller->GetPawnOrSpectator();
 	if (!Pawn)
@@ -108,6 +113,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 			Player1 = FightingCharacter;
 			if (Controller->HasAuthority())
 				OnRep_PlayerJoined();
+			if (instance->GetChromaData(0).IsValidCharacterChroma()) {
+				Player1->SetChromaInfo(instance->GetChromaData(0));
+			}
 		}
 	}
 	else if (!Player2)
@@ -118,6 +126,9 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 			Player2 = FightingCharacter;
 			if (Controller->HasAuthority())
 				OnRep_PlayerJoined();
+			if (instance->GetChromaData(1).IsValidCharacterChroma()) {
+				Player2->SetChromaInfo(instance->GetChromaData(1));
+			}
 		}
 	}
 
@@ -205,6 +216,7 @@ void AFightingGameState::HandlePlayerJoined()
 	if (IsValid(Player1))
 	{
 		LocallyControlledPlayer->BattleUI->RegisterPlayer1(Player1);
+
 	}
 
 	if (IsValid(Player2))
@@ -403,5 +415,10 @@ FVector AFightingGameState::GetDirectionToEnemy(const AFightingCharacter* Player
 	
 	LastNonZeroDirectionToEnemy = Direction;
 	return Direction;
+}
+
+float AFightingGameState::GetRoundTimePercent()
+{
+	return ElapsedTime/RoundStartTime;
 }
 

@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
 #include "UI/UINavigationPawn.h"
+#include "UI/CharacterSelect/CharacterSelectUI.h"
 #include "CharacterSelectPawn.generated.h"
 
 DECLARE_DYNAMIC_DELEGATE_TwoParams(FOnDoneWithPlayer, bool, IsDone, class ACharacterSelectPawn*, Pawn);
@@ -31,6 +32,11 @@ protected:
 	void MoveLeft(const FInputActionValue& Value);
 	void MoveUp(const FInputActionValue& Value);
 	void MoveDown(const FInputActionValue& Value);
+/*
+	UFUNCTION()
+	void OnSelectStateUpdate(ECharacterSelectState NewState);
+public:
+	void SetDelegateRef(FOnSelectStateChange& CallBack);*/
 
 public:
 	

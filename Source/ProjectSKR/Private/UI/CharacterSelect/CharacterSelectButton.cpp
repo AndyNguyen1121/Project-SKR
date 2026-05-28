@@ -3,10 +3,7 @@
 
 #include "UI/CharacterSelect/CharacterSelectButton.h"
 
-TSubclassOf<class AFightingCharacter> UCharacterSelectButton::GetCharacterColor2()
+TArray<FCharacterChromaData> UCharacterSelectButton::GetChromas()
 {
-    if (!IsValid(ButtonCharacterColor2)) {
-        return ButtonCharacter;
-    }
-    return ButtonCharacterColor2;
+    return CharacterChromas;
 }

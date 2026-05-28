@@ -25,9 +25,9 @@ protected:
 
 public:
 
-	UFUNCTION(BlueprintCallable, Client, Reliable)
-	void UpdateTime(float time);
-	void UpdateTime_Implementation(float time);
+	/*UFUNCTION(BlueprintCallable, Client, Reliable)
+	void UpdateTime(float time, float MaxTime);
+	void UpdateTime_Implementation(float time, float MaxTime);*/
 
 protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
@@ -35,6 +35,7 @@ protected:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
 	class UHealthBar* Player2HealthBar;
+
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta= (BindWidget))
 	class UStunDurationBar* Player1StunDurationBar;
@@ -65,6 +66,11 @@ public:
 	UFUNCTION()
 	bool IsCharacterRegister(int index);
 
+	void SetMaxTime(float MaxTime);
+
+	UFUNCTION()
+	float UpdateHourglass();
+
 public:
 	UPROPERTY(BlueprintReadWrite)
 	AFightingCharacter* Player1;
@@ -85,10 +91,13 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	bool IsTimerRunning = false;
 
-	float RoundTime = 0;
+
 	FNumberFormattingOptions Options;
 
 	UPROPERTY(BlueprintReadOnly)
 	class AFightingGameState* GameState;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (BindWidget))
+	class UProgressBar* HourglassDisplay;
 
 };

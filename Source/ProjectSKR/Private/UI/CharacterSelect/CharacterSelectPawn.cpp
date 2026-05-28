@@ -2,8 +2,8 @@
 
 
 #include "UI/CharacterSelect/CharacterSelectPawn.h"
-#include "UI/CharacterSelect/CharacterSelectUI.h"
 #include "Game/GameState/FightingGameState.h"
+#include "UI/CharacterSelect/CharacterChromaManager.h"
 
 // Sets default values
 ACharacterSelectPawn::ACharacterSelectPawn()
@@ -42,23 +42,46 @@ void ACharacterSelectPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 {
 	Super::ConfirmSelect(Value);
+	
 	UCharacterSelectButton* b;
-	UI->SelectCharacterInt(Number, b);
-	OnDoneWithPlayer.ExecuteIfBound(true, this);
+	switch (UI->GetSelectState(Number))
+	{
+	case ECharacterSelectState::Character:
+		UI->LockInCharacter(Number, true);
+		break;
+	case ECharacterSelectState::Chroma: 
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Selecting")));
+
+		UI->ChromaManager->SelectColor(Number);
+		UI->SelectCharacterInt(Number, b);
+		//UI->LockInCharacter(Number, true);
+		OnDoneWithPlayer.ExecuteIfBound(true, this);
+		break;
+	case ECharacterSelectState::Ready:
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Going to other level")));
+
+		UI->FinishedWithCharacterSelect();
+		break;
+	default:
+		break;
+	}
+	
 }
 
 void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 {
 
-	if (!UI->DeselectCharacterInt(Number)) {
+	switch (UI->GetSelectState(Number))
+	{
+	case ECharacterSelectState::Character:
 		switch (GameState->GetGameType())
 		{
 		case EGameType::Online:
-			if(!UI->GetPlayerLockinStatus(0)) 
+			if (!UI->GetPlayerLockinStatus(0))
 				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
 			break;
 		case EGameType::Local:
-			if(!UI->GetPlayerLockinStatus(Number))
+			if (!UI->GetPlayerLockinStatus(Number))
 				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
 			break;
 		case EGameType::Training:
@@ -69,17 +92,29 @@ void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 		default:
 			break;
 		}
-		
-	}
-	else if(UI->GetIsConfirmVisiable()){
+		break;
+	case ECharacterSelectState::Chroma:
+		UI->LockInCharacter(Number, false);
+		break;
+	case ECharacterSelectState::LockedIn:
+		UI->LockInCharacter(Number, false);
+		break;
+	case ECharacterSelectState::Ready:
 		UI->RemoveConfirmWidget(Number);
+		if (UI->GetSelectState(Number) == ECharacterSelectState::Ready) {
+			UI->LockInCharacter(Number, false);
+		}
+		break;
+	default:
+		break;
 	}
+	
 
 }
 
 void ACharacterSelectPawn::MoveRight(const FInputActionValue& Value)
 {
-	UI->MoveHoverInt(Number, {1,0});
+	UI->MoveHoverInt(Number, { 1,0 });
 }
 
 void ACharacterSelectPawn::MoveLeft(const FInputActionValue& Value)
@@ -97,6 +132,14 @@ void ACharacterSelectPawn::MoveDown(const FInputActionValue& Value)
 	UI->MoveHoverInt(Number, { 0,-1 });
 }
 
+/*
+void ACharacterSelectPawn::OnSelectStateUpdate(ECharacterSelectState NewState) {
+
+}
+
+void ACharacterSelectPawn::SetDelegateRef(FOnSelectStateChange& CallBack) {
+
+}*/
 /*
 // Called every frame
 void ACharacterSelectPawn::Tick(float DeltaTime)

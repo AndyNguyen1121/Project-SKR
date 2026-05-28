@@ -57,6 +57,8 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintGetter)
 	float GetRoundTime() { return ElapsedTime; }
 
+	float GetRoundTimePercent();
+
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	EGameState GetCurrentGameState() { return CurrentGameState; }
 

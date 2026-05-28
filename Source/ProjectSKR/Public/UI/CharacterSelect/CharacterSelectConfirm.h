@@ -21,6 +21,8 @@ public:
 	UFUNCTION(BlueprintImplementableEvent)
 	void FinishedCharacterSelect();
 
+	void DoneWithCharacterSelect();
+
 	UPROPERTY(BlueprintReadWrite)
 	TSoftObjectPtr<UWorld> LevelToOpen;
 
