@@ -109,6 +109,7 @@ void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 
 void ACharacterSelectPawn::MoveRight(const FInputActionValue& Value)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Moving")));
 	UI->MoveHoverInt(Number, { 1,0 });
 }
 
@@ -119,12 +120,14 @@ void ACharacterSelectPawn::MoveLeft(const FInputActionValue& Value)
 
 void ACharacterSelectPawn::MoveUp(const FInputActionValue& Value)
 {
-	UI->MoveHoverInt(Number, { 0,1 });
+	//UI->MoveHoverInt(Number, { 1, 0 });
+	//UI->MoveHoverInt(Number, { 0,1 });
 }
 
 void ACharacterSelectPawn::MoveDown(const FInputActionValue& Value)
 {
-	UI->MoveHoverInt(Number, { 0,-1 });
+	//UI->MoveHoverInt(Number, { 0,-1 });
+	//UI->MoveHoverInt(Number, { 0,-1 });
 }
 
 
