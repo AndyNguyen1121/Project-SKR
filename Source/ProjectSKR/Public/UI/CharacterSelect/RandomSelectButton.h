@@ -21,7 +21,7 @@ public:
 
 protected:
 
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TArray <TSubclassOf<class AFightingCharacter>> CharacterList;
 
 	

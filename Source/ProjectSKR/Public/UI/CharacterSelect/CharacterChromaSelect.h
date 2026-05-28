@@ -64,7 +64,8 @@ public:
 	}*/
 };
 
-UCLASS()
+//class AFightingCharacter;
+UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterChromaSelect : public UUserWidget
 {
 	GENERATED_BODY()
@@ -72,6 +73,41 @@ class PROJECTSKR_API UCharacterChromaSelect : public UUserWidget
 protected:
 	void NativeConstruct() override;
 
+	
+public:
+	void UpdateDisplay();
+
+	void LoadChromaData(TArray<FCharacterChromaData> chromaData, TSubclassOf<class AFightingCharacter> characterClass, int StartLocation = 0);
+
+	void ChangePosition(int position, int MoveDirection);
+
+	int GetSelectedColor() { return SelectedColor; }
+	int GetChromaDataSize() { return ChromaData.Num(); }
+	TSubclassOf<class AFightingCharacter> GetCharacterClass();
+
+	bool HasValidChromaData();
+
+	FCharacterChromaData GetChroma();
+
+	bool IsVisable = false;
 protected:
-	TArray< FCharacterChromaData> ChromaData;
+	TArray<FCharacterChromaData> ChromaData;
+
+	int SelectedColor;
+
+	TSubclassOf<class AFightingCharacter> CharacterClass;
+	
+
+	UPROPERTY(meta = (BindWidget))
+	class UTextBlock* ChromaNameDisplay;
+	UPROPERTY(meta = (BindWidget))
+	class UImage* ChromaColorDisplay;
+
+	UPROPERTY(meta = (BindWidget))
+	class UButton* LeftButton;
+
+	UPROPERTY(meta = (BindWidget))
+	class UButton* RightButton;
+
+	
 };

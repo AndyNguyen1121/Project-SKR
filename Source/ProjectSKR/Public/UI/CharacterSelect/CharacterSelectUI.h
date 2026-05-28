@@ -8,6 +8,16 @@
 #include "Game/GameState/FightingGameState.h"
 #include "CharacterSelectUI.generated.h"
 
+UENUM(Blueprintable)
+enum class ECharacterSelectState : uint8 {
+	None = 0,
+	Character = 1,
+	Chroma = 2,
+	LockedIn = 3,
+	Ready = 4
+};
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnSelectStateChange, ECharacterSelectState NewSate)
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
 {
@@ -33,15 +43,18 @@ protected:
 
 	void LoadPlayerDisplayData(int PlayerIndex);
 
-	void LockInCharacter(int PlayerIndex, bool IsLockedIn);
-
 	bool RandomSelect(class URandomSelectButton* RandButton, FVector2D location, int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
 
 	UFUNCTION()
 	void DoneWithPlayer(bool IsDone, class ACharacterSelectPawn* Pawn);
 
 	void SetCharacterClass(int PlayerIndex);
+
+	void UpdateSelectState(int PlayerIndex, ECharacterSelectState NewState);
+
+	ECharacterSelectState FindNextState(int PlayerIndex, bool IsIncreasing);
 public:
+	void LockInCharacter(int PlayerIndex, bool IsLockedIn);
 
 	UFUNCTION(BlueprintCallable)
 	bool SelectCharacterInt(int PlayerIndex, class UCharacterSelectButton*& SelectedCharater);
@@ -49,8 +62,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool DeselectCharacterInt(int PlayerIndex);
 
-	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
-	bool GetAreBothLockedIn() { return BothCharacterLockedIn; }
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	bool GetAreBothLockedIn() { return SelectStates[0] == ECharacterSelectState::LockedIn && (SelectStates[1] == ECharacterSelectState::LockedIn || SelectType == EGameType::Online); }
 
 	UFUNCTION(BlueprintImplementableEvent)
 	void FinishCharacterSelect();
@@ -66,9 +79,21 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void RemoveConfirmWidget(int PlayerIndex);
 
-	
+	ECharacterSelectState GetSelectState(int PlayerIndex) { return SelectStates[PlayerIndex]; }
+
+	void UpdateOnePlayerSelectState(int PlayerIndex, ECharacterSelectState NewState);
+
+	void UpdateAllPlayerSelectStates(ECharacterSelectState NewState);
+
+	void FinishedWithCharacterSelect();
+
+	FOnSelectStateChange GetDelegate(int PlayerIndex);
+public:
+	class ACharacterChromaManager* ChromaManager;
 
 protected:
+
+	TArray<FOnSelectStateChange> SelectUpdatesDelegates;
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UGridPanel* CharacterGrid;
@@ -79,6 +104,8 @@ protected:
 
 	UPROPERTY(BlueprintReadWrite, meta = (BindWidget))
 	class UCharacterSelectDisplay* Character2Display;
+
+	TArray<class UCharacterSelectDisplay*> Displays = { Character1Display, Character2Display };
 	//UPROPERTY(BlueprintReadWrite, EditDefaultsOnly)
 	//FVector2D P1Pos = {0,1};
 
@@ -116,18 +143,21 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	class UFightingGameInstance* GameInstance;
 
-	UPROPERTY(BlueprintGetter = GetAreBothLockedIn)
-	bool BothCharacterLockedIn = false;
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditDefaultsOnly, Category = "Subclasse Refrences")
 	TSubclassOf<class UCharacterSelectConfirm> ConfirmWidgetClass;
 
 	UPROPERTY(BlueprintReadOnly)
 	class UCharacterSelectConfirm* ConfirmWidget;
 
-	UPROPERTY(EditDefaultsOnly)
+	UPROPERTY(EditDefaultsOnly, Category = "Subclasse Refrences")
 	TSubclassOf<class ACharacterSelectPawn> PlayerToSpawn;
- 
-	bool Player1Locked = false;
-	bool Player2Locked = false;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Subclasse Refrences")
+	TSubclassOf<class UCharacterChromaSelect> ChromaSelectClass;
+
+	TArray<ECharacterSelectState> SelectStates;
+
+private:
+	
 };

@@ -21,8 +21,8 @@ public:
 
 	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
 	virtual TSubclassOf<class AFightingCharacter> GetCharacter() { return ButtonCharacter; }
-	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
-	virtual TSubclassOf<class AFightingCharacter> GetCharacterColor2();
+	//UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
+	//virtual TSubclassOf<class AFightingCharacter> GetCharacterColor2();
 
 	//UFUNCTION(BlueprintCallable)
 	//void SetGridPos(FVector2D pos) { GridPos = }
@@ -33,7 +33,7 @@ public:
 	UTexture2D* GetPortait() { return CharacterPortrait; }
 
 	UFUNCTION(BlueprintPure, BlueprintCallable, BlueprintGetter)
-	TArray<FCharacterChromaData> GetChromas() { return CharacterChromas; }
+	TArray<FCharacterChromaData> GetChromas();
 
 protected:
 	//UPROPERTY(BlueprintReadOnly, EditDefaultsOnly, BlueprintGetter = GetGridPos)
@@ -47,8 +47,8 @@ protected:
 	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacter)
 	TSubclassOf<class AFightingCharacter> ButtonCharacter;
 
-	UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacterColor2)
-	TSubclassOf<class AFightingCharacter> ButtonCharacterColor2;
+	//UPROPERTY(BlueprintReadOnly, EditAnywhere, BlueprintGetter = GetCharacterColor2)
+	//TSubclassOf<class AFightingCharacter> ButtonCharacterColor2;
 
 	UPROPERTY(EditAnywhere)
 	TArray< FCharacterChromaData> CharacterChromas;
