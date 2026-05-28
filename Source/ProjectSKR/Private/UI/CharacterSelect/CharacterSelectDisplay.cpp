@@ -82,7 +82,6 @@ bool UCharacterSelectDisplay::GetIsLockedIn()
 
 void UCharacterSelectDisplay::ChangeChromaDisplay(ESlateVisibility NewVisibility)
 {
-	ChromaSelectDisplay->IsVisable = !(NewVisibility == ESlateVisibility::Hidden || NewVisibility == ESlateVisibility::Collapsed);
 	ChromaSelectDisplay->SetVisibility(NewVisibility);
 }
 

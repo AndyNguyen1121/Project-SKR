@@ -89,7 +89,7 @@ public:
 
 	FCharacterChromaData GetChroma();
 
-	bool IsVisable = false;
+	void ResetData();
 protected:
 	TArray<FCharacterChromaData> ChromaData;
 

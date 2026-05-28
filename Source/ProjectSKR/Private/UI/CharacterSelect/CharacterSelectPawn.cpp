@@ -50,16 +50,11 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 		UI->LockInCharacter(Number, true);
 		break;
 	case ECharacterSelectState::Chroma: 
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Selecting")));
-
 		UI->ChromaManager->SelectColor(Number);
 		UI->SelectCharacterInt(Number, b);
-		//UI->LockInCharacter(Number, true);
 		OnDoneWithPlayer.ExecuteIfBound(true, this);
 		break;
 	case ECharacterSelectState::Ready:
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Going to other level")));
-
 		UI->FinishedWithCharacterSelect();
 		break;
 	default:
@@ -131,37 +126,5 @@ void ACharacterSelectPawn::MoveDown(const FInputActionValue& Value)
 {
 	UI->MoveHoverInt(Number, { 0,-1 });
 }
-
-/*
-void ACharacterSelectPawn::OnSelectStateUpdate(ECharacterSelectState NewState) {
-
-}
-
-void ACharacterSelectPawn::SetDelegateRef(FOnSelectStateChange& CallBack) {
-
-}*/
-/*
-// Called every frame
-void ACharacterSelectPawn::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
-
-void ACharacterSelectPawn::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Binding")));
-
-	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Sub")));
-		Subsystem->ClearAllMappings();
-		Subsystem->AddMappingContext(InputMapping, 0);
-	}
-}*/
-
 
 

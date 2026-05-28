@@ -26,22 +26,13 @@ void ACharacterChromaManager::BeginPlay()
 }
 
 bool ACharacterChromaManager::AreClassesEqual()
-{
-	//ChromaSelects[0]->GetCharacterClass();
-	/*if (!ChromaSelects[0]->IsVisible() && !ChromaSelects[1]->IsVisible()) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("one or both are hidden")));
-		return false;
-	}*/
-	//if (ChromaSelects.Num() <= 1) { return false; }
-	//&& ChromaSelects[0]->GetIsVisible() && !ChromaSelects[1]->GetIsVisible()
-	return ChromaSelects.Num() > 1  && ChromaSelects[0]->HasValidChromaData() && ChromaSelects[1]->HasValidChromaData() && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
+{	
+	return ChromaSelects.Num() > 1 && ChromaSelects[0]->HasValidChromaData() && ChromaSelects[1]->HasValidChromaData() && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
 }
 
 
 void ACharacterChromaManager::AddChromaSelect(UCharacterChromaSelect* selector)
 {
-
-	//selector->AddToViewport();
 	selector->SetVisibility(ESlateVisibility::Collapsed);
 	ChromaSelects.Add(selector);
 
@@ -50,8 +41,6 @@ void ACharacterChromaManager::AddChromaSelect(UCharacterChromaSelect* selector)
 void ACharacterChromaManager::MoveSelect(int PlayerIndex, int MoveBy)
 {
 	int WrappedValue = FMath::WrapExclusive(ChromaSelects[PlayerIndex]->GetSelectedColor() + MoveBy, 0, ChromaSelects[PlayerIndex]->GetChromaDataSize());
-	
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Moving")));
 
 	if (AreClassesEqual() && (WrappedValue == ChromaSelects[0]->GetSelectedColor() || WrappedValue == ChromaSelects[1]->GetSelectedColor())) {
 		WrappedValue = FMath::WrapExclusive(WrappedValue + (MoveBy == 0 ? 1 : MoveBy), 0, ChromaSelects[PlayerIndex]->GetChromaDataSize());
@@ -68,27 +57,17 @@ void ACharacterChromaManager::SelectColor(int PlayerIndex)
 
 void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex, TArray<FCharacterChromaData> ChromaData, TSubclassOf<AFightingCharacter> CharacterClass)
 {
-	if (ChromaData.IsEmpty()) { return; }
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("chromas size %i"), ChromaData.Num()));
+	if (ChromaData.IsEmpty()) { ResetChromaData(PlayerIndex); return; }
 
-	//if (ChromaSelects[PlayerIndex]->HasValidChromaData()) {
 	ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass);
 
-	//ChromaSelects.Num() > 1 && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass()
-
 	if (AreClassesEqual() && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass() && (ChromaSelects[PlayerIndex]->GetSelectedColor() == ChromaSelects[PlayerIndex == 0 ? 0 : 1]->GetSelectedColor())) {
-		ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass, 1);
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Equal Classes")));
-
+		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 1 : 0;
+		ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass, val);
 	}
-		//ChromaSelects[PlayerIndex]->AddToViewport();
-	//}
+
 }
 
-void ACharacterChromaManager::HideSelector(int PlayerIndex)
-{
-	ChromaSelects[PlayerIndex]->SetVisibility(ESlateVisibility::Collapsed);
-}
 
 void ACharacterChromaManager::UpdateDisplay(int PlayerIndex)
 {
@@ -98,6 +77,11 @@ void ACharacterChromaManager::UpdateDisplay(int PlayerIndex)
 bool ACharacterChromaManager::GetIsSelectValid(int PlayerIndex)
 {
 	return ChromaSelects[PlayerIndex]->HasValidChromaData();
+}
+
+void ACharacterChromaManager::ResetChromaData(int PlayerIndex)
+{
+	ChromaSelects[PlayerIndex]->ResetData();
 }
 
 
