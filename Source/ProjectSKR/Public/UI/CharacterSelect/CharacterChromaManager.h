@@ -33,11 +33,11 @@ public:
 
 	void LoadChromaInfo(int PlayerIndex, TArray<FCharacterChromaData> ChromaData, TSubclassOf<class AFightingCharacter> CharacterClass);
 
-	void HideSelector(int PlayerIndex);
-
 	void UpdateDisplay(int PlayerIndex);
 
 	bool GetIsSelectValid(int PlayerIndex);
+
+	void ResetChromaData(int PlayerIndex);
 protected:
 	TArray<class UCharacterChromaSelect*> ChromaSelects;
 

@@ -23,18 +23,13 @@ void UCharacterChromaSelect::LoadChromaData(TArray<FCharacterChromaData> chromaD
 	UpdateDisplay();
 }
 void UCharacterChromaSelect::UpdateDisplay() {
-	if (ChromaData.Num() <= 0) { return; }
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("chromas size %i"), ChromaData[SelectedColor].ChromaMaterials.Num()));
-	//ChromaData[SelectedColor].ChromaMaterials.Num() <= 0
-
+	if (ChromaData.Num() <= 0) { ResetData(); return; }
 	ChromaNameDisplay->SetText(FText::FromString(ChromaData[SelectedColor].ChromaName));
-	//if (ChromaData[SelectedColor].ChromaMaterials.Num() > 0)
 	ChromaColorDisplay->SetColorAndOpacity(ChromaData[SelectedColor].ChromaMaterials[0].MainColor);
 }
 
 void UCharacterChromaSelect::ChangePosition(int Position, int MoveDirection)
 {
-	//SelectedColor = FMath::WrapExclusive(SelectedColor + MoveBy, 0, ChromaData.Num());
 	SelectedColor = Position;
 	
 	if (MoveDirection > 0) {
@@ -58,3 +53,8 @@ bool UCharacterChromaSelect::HasValidChromaData()
 FCharacterChromaData UCharacterChromaSelect::GetChroma() { return ChromaData[SelectedColor]; }
 
 
+void UCharacterChromaSelect::ResetData() {
+	ChromaData = {};
+	SelectedColor = 0;
+	CharacterClass = TSubclassOf<class AFightingCharacter>();
+}
