@@ -278,6 +278,12 @@ void UCharacterBoxManager::Server_SetAllHurtBoxesActive_Implementation(bool SetA
 	
 	for (AHurtBox* HurtBox : AttachedHurtBoxes)
 	{
+		if (!IsValid(HurtBox))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Server_SetAllHurtBoxesActive: Skipping invalid HurtBox"));
+			continue;
+		}
+		
 		if (SetActive)
 		{
 			HurtBox->Server_SetHurtBoxEnabled(true);

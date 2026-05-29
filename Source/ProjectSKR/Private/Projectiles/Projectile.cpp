@@ -4,6 +4,7 @@
 #include "Projectiles/Projectile.h"
 
 #include "Characters/CharacterCombatManager.h"
+#include "Characters/CharacterEffectsManager.h"
 #include "Characters/FightingCharacter.h"
 #include "Components/BoxComponent.h"
 #include "GameFramework/ProjectileMovementComponent.h"
@@ -30,12 +31,15 @@ void AProjectile::BeginPlay()
 	MoveDirection.Normalize();
 	HitCollider->OnComponentBeginOverlap.AddDynamic(this, &AProjectile::OnBoxOverlap);
 
-	
+	LocalMoveDirection = GetActorForwardVector() * MoveDirection.X;
+	LocalMoveDirection += GetActorRightVector() * MoveDirection.Y;
+	LocalMoveDirection += GetActorUpVector() * MoveDirection.Z;
 }
 
 void AProjectile::FixedUpdate()
 {
-	AddActorWorldOffset(MoveDirection * Speed * GetWorld()->GetDeltaSeconds());
+	
+	AddActorWorldOffset(LocalMoveDirection * Speed * GetWorld()->GetDeltaSeconds());
 }
 
 void AProjectile::GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const
@@ -72,7 +76,7 @@ void AProjectile::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor*
 		{
 			HitCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			SetActorHiddenInGame(true);
-			Server_DealDamage(OtherActor, AttackAttributes, MoveDirection);	
+			Server_DealDamage(OtherActor, AttackAttributes, LocalMoveDirection);	
 			
 		}
 		else
@@ -92,9 +96,9 @@ void AProjectile::Server_DealDamage_Implementation(AActor* OtherActor,
 	
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(AttackAttributeInfo, FightingCharacterOwner, 10, HitBoxVelocity);
+		EnemyCharacter->GetCombatManager()->ProcessAttackAttributes(AttackAttributeInfo, FightingCharacterOwner, 10, LocalMoveDirection);
 	}
 
-	
+	FightingCharacterOwner->GetEffectsManager()->Server_PlayHitEffect(GetActorLocation(), GetActorRotation());
 }
 

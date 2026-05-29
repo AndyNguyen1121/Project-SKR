@@ -11,7 +11,6 @@
 void UFightingCheatManager::InitCheatManager()
 {
 	Super::InitCheatManager();
-	DEBUG_ERR("WHERE ARE THE CHEATS")
 }
 
 

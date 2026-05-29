@@ -21,5 +21,14 @@ class PROJECTSKR_API USpawnProjectile : public UAnimNotify
 public:
 	UPROPERTY(EditAnywhere)
 	TSubclassOf<AProjectile> ProjectileClass;
+	
+	UPROPERTY(EditAnywhere)
+	float OffsetX;
+	UPROPERTY(EditAnywhere)
+	float OffsetY;
+	UPROPERTY(EditAnywhere)
+	float OffsetZ;
 
+	UPROPERTY(EditAnywhere)
+	bool bYRelativeToCamera;
 };

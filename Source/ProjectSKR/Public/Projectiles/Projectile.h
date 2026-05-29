@@ -41,6 +41,8 @@ protected:
 protected:
 	bool bHitEnemy;
 
+	FVector LocalMoveDirection;
+
 public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;

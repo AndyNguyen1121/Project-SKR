@@ -3,6 +3,7 @@
 
 #include "AnimNotifies/SingleFireAnimNotifies/SpawnProjectile.h"
 
+#include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterActionManager.h"
 #include "Characters/FightingCharacter.h"
 
@@ -21,6 +22,28 @@ void USpawnProjectile::Notify(USkeletalMeshComponent* MeshComp, UAnimSequenceBas
 		if (!FightingCharacter->IsLocallyControlled())
 			return;
 		
-		FightingCharacter->GetActionManager()->Server_SpawnProjectile(ProjectileClass, FightingCharacter->GetActorLocation(), FightingCharacter->GetActorRotation());
+		FVector ForwardDir = FightingCharacter->GetDirectionToEnemy();
+		if (FightingCharacter->GetDirectionToEnemy().Dot(FightingCharacter->GetActorForwardVector()) < 0)
+		{
+			ForwardDir = -FightingCharacter->GetDirectionToEnemy();
+		}
+
+		FVector YMovementDir = (FightingCharacter->GetActorRightVector()) * OffsetY;
+		if (bYRelativeToCamera)
+		{
+			YMovementDir = FightingCharacter->CachedCamera->GetActorForwardVector();
+			YMovementDir.Z = 0;
+			YMovementDir.Normalize();
+			YMovementDir *= OffsetY;
+		}
+			
+		FVector DesiredDistance =
+			(ForwardDir * OffsetX)  +
+			YMovementDir +
+			FVector::UpVector * OffsetZ;
+		
+		FightingCharacter->
+			GetActionManager()->
+			Server_SpawnProjectile(ProjectileClass, FightingCharacter->GetActorLocation() + DesiredDistance, FightingCharacter->GetActorRotation());
 	}
 }

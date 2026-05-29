@@ -34,7 +34,7 @@ void AHurtBox::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* Fighti
 
 void AHurtBox::OnRep_HurtBoxEnabled(bool Active)
 {
-	if (!Active)
+	if (bHurtBoxEnabled)
 	{
 		SoftEnable();
 		Server_ChangeDebugColor(FColor::Green);
