@@ -170,7 +170,8 @@ void UCharacterActionManager::Server_SpawnProjectile_Implementation(TSubclassOf<
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.Owner = FightingCharacterOwner;
 	SpawnParameters.Instigator = FightingCharacterOwner;
-	GetWorld()->SpawnActor<AProjectile>(Projectile, Location, Rotation, SpawnParameters);
+	AProjectile* ProjectileObject = Cast<AProjectile>(GetWorld()->SpawnActor<AProjectile>(Projectile, Location, Rotation, SpawnParameters));
+	ProjectileObject->FightingCharacterOwner = FightingCharacterOwner;
 }
 #pragma endregion Projectiles
 

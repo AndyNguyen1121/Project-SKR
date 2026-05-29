@@ -32,6 +32,9 @@ public:
 	UFUNCTION()
 	void DisableActor();
 
+	UFUNCTION()
+	void EnableActor();
+
 public:
 
 	UPROPERTY(EditAnywhere, Instanced)
@@ -57,6 +60,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_ChangeDebugColor(const FColor& Color);
 
+	UFUNCTION(Server, Reliable)
+	void Server_SetBoxEnabled(bool Enable);
+
 protected:
 	
 	virtual void BeginPlay() override;
@@ -67,9 +73,15 @@ protected:
 
 	void Wakeup();
 
+	UFUNCTION()
+	void OnRep_BoxEnabled();
+
 protected:
 	UPROPERTY(Replicated)
 	FColor DebugColor;
+
+	UPROPERTY(ReplicatedUsing = OnRep_BoxEnabled)
+	bool bBoxEnabled;
 
 
 };

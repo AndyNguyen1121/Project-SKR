@@ -7,6 +7,8 @@
 #include "GameFramework/Actor.h"
 #include "Projectile.generated.h"
 
+class AFightingCharacter;
+class UBoxComponent;
 struct FAttackAttributes;
 
 UCLASS()
@@ -27,10 +29,17 @@ public:
 	UPROPERTY(EditAnywhere)
 	FAttackAttributes AttackAttributes;
 
+	UPROPERTY(VisibleAnywhere)
+	AFightingCharacter* FightingCharacterOwner;
+
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 	void FixedUpdate();
+	virtual void GetLifetimeReplicatedProps(TArray<class FLifetimeProperty>& OutLifetimeProps) const override;
+
+protected:
+	bool bHitEnemy;
 
 public:
 	// Called every frame
@@ -39,4 +48,15 @@ public:
 private:
 	float FixedUpdateAccumulator;
 	float FixedUpdateInterval = 1/60.f;
+
+	UPROPERTY(VisibleAnywhere)
+	UBoxComponent* HitCollider;
+
+	UFUNCTION()
+	void OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult);
+
+	UFUNCTION(Server, Reliable)
+	void Server_DealDamage(AActor* OtherActor, FAttackAttributes AttackAttributeInfo, FVector HitBoxVelocity);
+
+	
 };

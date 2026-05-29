@@ -148,6 +148,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 		return;
 	
 	//Box->InitializeBox(BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
+	Box->Server_SetBoxEnabled(true);
 	Multicast_InitializeBox(Box, BoxInfo, FightingCharacterOwner, IndexInSet, IndexInInfo, DataAsset);
 
 	if (AHurtBox* HurtBox = Cast<AHurtBox>(Box))
@@ -165,7 +166,7 @@ void UCharacterBoxManager::SpawnBox(const FBoxInfo& BoxInfo, UFightingCharacterD
 
 void UCharacterBoxManager::Multicast_DisableBox_Implementation(ABoxBase* Box)
 {
-	if (!Box)
+	if (!IsValid(Box))
 		return;
 	
 	Box->DisableActor();
@@ -173,7 +174,7 @@ void UCharacterBoxManager::Multicast_DisableBox_Implementation(ABoxBase* Box)
 
 void UCharacterBoxManager::Multicast_InitializeBox_Implementation(ABoxBase* Box, const FBoxInfo& BoxInfo, AFightingCharacter* Character, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	if (!Box)
+	if (!IsValid(Box))
 		return;
 	
 	Box->InitializeBox(BoxInfo, Character, IndexInSet, IndexInInfo, DataAsset);
@@ -189,28 +190,24 @@ void UCharacterBoxManager::DisableAllBoxes()
 	SetAllHitBoxDamageActive(false);
 	for (auto& HitBox: HitBoxPool)
 	{
-		HitBox->DisableActor();
-		Multicast_DisableBox(HitBox);
+		HitBox->Server_SetBoxEnabled(false);
 	}
 	AttachedHitBoxes.Empty();
 
 	for (auto& HurtBox : HurtBoxPool)
 	{
-		HurtBox->DisableActor();
-		Multicast_DisableBox(HurtBox);
+		HurtBox->Server_SetBoxEnabled(false);
 	}
 	AttachedHurtBoxes.Empty();
 
 	for (auto& BlockBox : BlockBoxPool)
 	{
-		BlockBox->DisableActor();
-		Multicast_DisableBox(BlockBox);
+		BlockBox->Server_SetBoxEnabled(false);
 	}
 
 	for (auto& GrabBox : GrabBoxPool)
 	{
-		GrabBox->DisableActor();
-		Multicast_DisableBox(GrabBox);
+		GrabBox->Server_SetBoxEnabled(false);
 	}
 
 	AttachedHitBoxes.Empty();

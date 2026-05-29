@@ -72,19 +72,12 @@ void ABoxBase::Server_SetBoxSize_Implementation(FVector Size)
 
 void ABoxBase::InitializeBox(const FBoxInfo& BoxInfo, AFightingCharacter* FightingCharacter, int IndexInSet, int IndexInInfo, UFightingCharacterDataAsset* DataAsset)
 {
-	SetReplicateMovement(true);
-	SetNetDormancy(DORM_Awake);
-	ForceNetUpdate();
-	
+	SetOwner(FightingCharacter);
+	SetInstigator(FightingCharacter);
 	CurrentBoxInfo = BoxInfo;
 	InfoIndex = IndexInInfo;
 	BoxSetIndex = IndexInSet;
 	FightingCharacterOwner = FightingCharacter;
-	SetActorHiddenInGame(false);
-	SetActorTickEnabled(true);
-	SetActorEnableCollision(true);
-	SetOwner(FightingCharacter);
-	SetInstigator(FightingCharacter);
 	
 	CurrentDataAsset = DataAsset;
 	// Set Location and Size
@@ -115,17 +108,34 @@ void ABoxBase::OnRep_BoxExtents()
 
 void ABoxBase::DisableActor()
 {
-	if (!BoxCollider)
+	if (!BoxCollider->IsValidLowLevel())
 		return;
 	
 	SetReplicateMovement(false);
+
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
-	BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+
+	/*if (BoxCollider->IsValidLowLevel() && BoxCollider->IsRegistered())
+	{
+		BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	}*/
+
 	SetActorEnableCollision(false);
 	SetActorHiddenInGame(true);
 	SetActorTickEnabled(false);
+
 	CurrentDataAsset = nullptr;
 	SetNetDormancy(DORM_DormantAll);
+}
+
+void ABoxBase::EnableActor()
+{
+	SetReplicateMovement(true);
+	SetNetDormancy(DORM_Awake);
+	ForceNetUpdate();
+	SetActorHiddenInGame(false);
+	SetActorTickEnabled(true);
+	SetActorEnableCollision(true);
 }
 
 void ABoxBase::DrawDebugBoxes(FColor Color)
@@ -188,6 +198,32 @@ void ABoxBase::Wakeup()
 	SetActorHiddenInGame(false);
 	SetActorTickEnabled(true);
 	SetActorEnableCollision(true);
+}
+
+void ABoxBase::OnRep_BoxEnabled()
+{
+	if (!bBoxEnabled)
+	{
+		DisableActor();	
+	}
+	else
+	{
+		EnableActor();
+	}
+}
+
+void ABoxBase::Server_SetBoxEnabled_Implementation(bool Enable)
+{
+	bBoxEnabled = Enable;
+
+	if (bBoxEnabled)
+	{
+		EnableActor();
+	}
+	else
+	{
+		DisableActor();
+	}
 }
 
 
