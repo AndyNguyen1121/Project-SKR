@@ -6,6 +6,7 @@
 #include "GameFramework/Actor.h"
 #include "UI/CharacterSelect/CharacterChromaSelect.h"
 #include "CharacterChromaManager.generated.h"
+ 
 
 UCLASS()
 class PROJECTSKR_API ACharacterChromaManager : public AActor
@@ -38,6 +39,8 @@ public:
 	bool GetIsSelectValid(int PlayerIndex);
 
 	void ResetChromaData(int PlayerIndex);
+
+	UCharacterChromaSelect* GetSelector(int PlayerIndex);
 protected:
 	TArray<class UCharacterChromaSelect*> ChromaSelects;
 

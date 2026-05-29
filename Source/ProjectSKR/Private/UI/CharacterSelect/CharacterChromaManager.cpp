@@ -2,6 +2,7 @@
 
 
 #include "UI/CharacterSelect/CharacterChromaManager.h"
+#include "UI/CharacterSelect/CharacterSelectUI.h"
 #include "Characters/FightingCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "Game/GameInstance/FightingGameInstance.h"
@@ -27,7 +28,12 @@ void ACharacterChromaManager::BeginPlay()
 
 bool ACharacterChromaManager::AreClassesEqual()
 {	
-	return ChromaSelects.Num() > 1 && ChromaSelects[0]->HasValidChromaData() && ChromaSelects[1]->HasValidChromaData() && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
+	if (ChromaSelects.Num() <= 1) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("less than 1")));
+		return false;
+	}
+	//return ChromaSelects.Num() > 1 && (ChromaSelects[0]->IsVisible() || ChromaSelects[0]->IsDoneWithSelection) && (ChromaSelects[1]->HasValidChromaData() || ChromaSelects[1]->IsDoneWithSelection) && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
+	return ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
 }
 
 
@@ -52,6 +58,7 @@ void ACharacterChromaManager::MoveSelect(int PlayerIndex, int MoveBy)
 
 void ACharacterChromaManager::SelectColor(int PlayerIndex)
 {
+	ChromaSelects[PlayerIndex]->IsDoneWithSelection = true;
 	Instance->Server_SetPlayerChromaByIndex_Implementation(PlayerIndex, ChromaSelects[PlayerIndex]->GetChroma());
 }
 
@@ -61,8 +68,10 @@ void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex, TArray<FCharacterC
 
 	ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass);
 
-	if (AreClassesEqual() && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass() && (ChromaSelects[PlayerIndex]->GetSelectedColor() == ChromaSelects[PlayerIndex == 0 ? 0 : 1]->GetSelectedColor())) {
-		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 1 : 0;
+	// && (ChromaSelects[0]->IsDoneWithSelection && ChromaSelects[1]->IsDoneWithSelection
+	if (AreClassesEqual() && (ChromaSelects[0]->GetSelectedColor() == ChromaSelects[1]->GetSelectedColor() && (ChromaSelects[0]->IsDoneWithSelection || ChromaSelects[1]->IsDoneWithSelection))) {
+		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 0 : 1;
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("val %i"), val));
 		ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass, val);
 	}
 
@@ -81,7 +90,12 @@ bool ACharacterChromaManager::GetIsSelectValid(int PlayerIndex)
 
 void ACharacterChromaManager::ResetChromaData(int PlayerIndex)
 {
+	ChromaSelects[PlayerIndex]->IsDoneWithSelection = false;
 	ChromaSelects[PlayerIndex]->ResetData();
 }
 
+UCharacterChromaSelect* ACharacterChromaManager::GetSelector(int PlayerIndex)
+{
+	return ChromaSelects[PlayerIndex];
+}
 

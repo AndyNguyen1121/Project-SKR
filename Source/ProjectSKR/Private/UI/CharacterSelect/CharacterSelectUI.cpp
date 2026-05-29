@@ -17,6 +17,7 @@
 #include "UI/CharacterSelect/CharacterSelectPawn.h"
 #include "TimerManager.h"
 #include "UI/CharacterSelect/CharacterChromaManager.h"
+#include "Math/UnrealMathUtility.h"
 
 
 
@@ -42,14 +43,10 @@ void UCharacterSelectUI::NativeConstruct() {
 				CharacterButtonList.Add(ButtonPos, CharBut);
 
 				MinGridPos = { ButtonPos.X < MinGridPos.X ? ButtonPos.X : MinGridPos.X, ButtonPos.Y < MinGridPos.Y ? ButtonPos.Y : MinGridPos.Y };
-				MaxGridPos = { ButtonPos.X > MaxGridPos.X ? ButtonPos.X : MaxGridPos.X, ButtonPos.Y > MaxGridPos.Y ? ButtonPos.Y : MaxGridPos.Y };
-
-				
+				MaxGridPos = { ButtonPos.X > MaxGridPos.X ? ButtonPos.X : MaxGridPos.X, ButtonPos.Y > MaxGridPos.Y ? ButtonPos.Y : MaxGridPos.Y };		
 			}
-		}
-		
+		}		
 	}
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i buttons"), CharacterButtonList.Num()));
 	
 	ChromaManager = GetWorld()->SpawnActor<ACharacterChromaManager>(ACharacterChromaManager::StaticClass());
 
@@ -70,6 +67,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		SelectUpdatesDelegates.Add(FOnSelectStateChange());
 
 		ChromaManager->AddChromaSelect(Displays[i]->GetChromaSelectDisplay());
+		ChromaManager->GetSelector(i)->SetDelegateRef(SelectUpdatesDelegates[i]);
 		
 		SelectStates.Add(ECharacterSelectState::None);
 		Displays[i]->SetDelegateRef(SelectUpdatesDelegates[i]);
@@ -132,7 +130,7 @@ void UCharacterSelectUI::NativeConstruct() {
 			}
 			break;
 		default:
-			GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn set up")));
+			//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("Can't Spawn set up")));
 			break;
 		}
 		
@@ -176,24 +174,15 @@ bool UCharacterSelectUI::DeselectCharacterInt(int PlayerIndex)
 
 void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Moving")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Moving")));
 	UPlayerCharacterHover* hover = Players[PlayerIndex];
 	if (hover == nullptr) { GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Green, FString::Printf(TEXT("Not Valid"))); return; }
 
 	switch (GetSelectState(PlayerIndex))
 	{
 	case ECharacterSelectState::Character:
-		FVector2D comboPos = hover->GetPosition() + MoveBy;
-		if (comboPos.X > MaxGridPos.X || comboPos.Y > MaxGridPos.Y) {
-			hover->SetPosition({ comboPos.X > MaxGridPos.X ? MinGridPos.X : comboPos.X, comboPos.Y > MaxGridPos.Y ? MinGridPos.Y : comboPos.Y });
-		}
-		else if (comboPos.X < MinGridPos.X || comboPos.Y < MinGridPos.Y) {
-			hover->SetPosition({ comboPos.X < MinGridPos.X ? MaxGridPos.X : comboPos.X, comboPos.Y < MinGridPos.Y ? MaxGridPos.Y : comboPos.Y });
-		}
-		else {
-			hover->SetPosition(comboPos);
-		}
-
+		FVector2D comboPos = { (double)FMath::WrapExclusive<int>((hover->GetPosition().X + MoveBy.X), MinGridPos.X, (MaxGridPos.X + 1)), 0 };
+		hover->SetPosition(comboPos);
 			
 		if (Cast<URandomSelectButton>(CharacterButtonList[comboPos])) {
 			hover->LoadNewTextures(RandomHover.NormalBrush, PlayerIndex % 2 == 1 ? RandomHover.TopBrush : RandomHover.BottomBrush, CharacterButtonList[comboPos]->GetRenderTransform().Scale.X);
@@ -232,7 +221,10 @@ bool UCharacterSelectUI::GetIsConfirmVisiable()
 void UCharacterSelectUI::RemoveConfirmWidget(int PlayerIndex)
 {
 	ConfirmWidget->RemoveFromParent();
+	SelectStates[PlayerIndex == 1? 0 : 1] = ECharacterSelectState::LockedIn;
+	//SelectStates[1] = ECharacterSelectState::LockedIn;
 	DeselectCharacterInt(PlayerIndex);
+	
 }
 
 void UCharacterSelectUI::UpdateOnePlayerSelectState(int PlayerIndex, ECharacterSelectState NewState)

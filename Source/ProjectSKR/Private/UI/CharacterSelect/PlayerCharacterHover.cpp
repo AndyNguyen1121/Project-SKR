@@ -15,7 +15,6 @@ UGridSlot* UPlayerCharacterHover::GetGridSlot() {
 
 void UPlayerCharacterHover::MoveHover()
 {
-	if (IsLockedIn()) { return; }
 	if (GridSlot == nullptr) {
 		GridSlot = Cast<UGridSlot>(this->Slot);
 	}
