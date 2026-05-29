@@ -4,7 +4,10 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "UI/CharacterSelect/CharacterSelectUI.h"
 #include "CharacterChromaSelect.generated.h"
+
+class UCharacterSelectUI;
 
 USTRUCT(BlueprintType)
 struct FChromaData {
@@ -73,7 +76,8 @@ class PROJECTSKR_API UCharacterChromaSelect : public UUserWidget
 protected:
 	void NativeConstruct() override;
 
-	
+	UFUNCTION()
+	void SetIsLockedIn(ECharacterSelectState NewState);
 public:
 	void UpdateDisplay();
 
@@ -90,6 +94,10 @@ public:
 	FCharacterChromaData GetChroma();
 
 	void ResetData();
+
+	void SetDelegateRef(FOnSelectStateChange& Callback);
+
+	bool IsDoneWithSelection = false;
 protected:
 	TArray<FCharacterChromaData> ChromaData;
 

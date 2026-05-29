@@ -15,7 +15,6 @@ UGridSlot* UPlayerCharacterHover::GetGridSlot() {
 
 void UPlayerCharacterHover::MoveHover()
 {
-	if (IsLockedIn()) { return; }
 	if (GridSlot == nullptr) {
 		GridSlot = Cast<UGridSlot>(this->Slot);
 	}
@@ -50,12 +49,8 @@ void UPlayerCharacterHover::LoadCharacterHoverData(UGridSlot* gridSlot, UTexture
 		GridSlot = gridSlot;
 	}
 
-	//UTexture2D tex = CreateIns
+	DefaultTransform = GetRenderTransform();
 
-	//NormalTexture = normal;
-	//OverlapTexture = overlap;
-
-	//NormalTexture->
 	NormalBrush.SetResourceObject(normal);
 	NormalBrush.ImageSize = FVector2D( normal->GetSizeX(), normal->GetSizeY() );
 	NormalBrush.TintColor = color;
@@ -74,5 +69,16 @@ void UPlayerCharacterHover::OverrideHoverLocation(FVector2D NewLocation)
 	MoveHover();
 }
 
+void UPlayerCharacterHover::LoadNewTextures(UTexture2D* Normal, UTexture2D* Overlap, int Scale)
+{
+	SetRenderScale(FVector2D(Scale, 1));
 
+	NormalBrush.SetResourceObject(Normal);
+	NormalBrush.ImageSize = FVector2D(Normal->GetSizeX(), Normal->GetSizeY());
 
+	OverlapBrush.SetResourceObject(Overlap);
+	OverlapBrush.ImageSize = FVector2D(Overlap->GetSizeX(), Overlap->GetSizeY());
+
+	SetBrush(NormalBrush);
+
+}

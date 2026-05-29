@@ -1,6 +1,7 @@
 // Fill out your copyright notice in the Description page of Project Settings.
 
 
+//#include "UI/ControllerSelect/ControllerSelectWidget.h"
 #include "UI/ControllerSelect/ControllerSelectWidget.h"
 #include "Components/VerticalBox.h"
 #include "Kismet/GameplayStatics.h"
@@ -72,23 +73,17 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 		if (!Player1Box->HasAnyChildren()) {
 			IconToMove->RemoveFromParent();
 			Player1Box->AddChild(IconToMove);
-			
-			//IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
 		}
-		//else { IconToMove->CurrentPosition++; }
 		break;
 	case 1:
 		IconToMove->RemoveFromParent();
 		DefaultControllerBox->AddChild(IconToMove);
-		
-		//IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
 		break;
 	case 2:
 		if (!Player2Box->HasAnyChildren()) {
 			IconToMove->RemoveFromParent();
 			Player2Box->AddChild(IconToMove);
 		}
-		//else { IconToMove->CurrentPosition--; }
 		break;
 	default:
 		break;

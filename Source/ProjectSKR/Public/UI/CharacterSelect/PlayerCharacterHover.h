@@ -6,10 +6,11 @@
 #include "Components/Image.h"
 #include "PlayerCharacterHover.generated.h"
 
+
 /**
  * 
  */
-UCLASS()
+UCLASS(Blueprintable)
 class PROJECTSKR_API UPlayerCharacterHover : public UImage
 {
 	GENERATED_BODY()
@@ -53,6 +54,8 @@ public:
 
 	void OverrideHoverLocation(FVector2D NewLocation);
 
+	void LoadNewTextures(UTexture2D* Normal, UTexture2D* Overlap, int Scale = 1);
+
 protected:
 	UPROPERTY(BlueprintReadOnly, BlueprintGetter = GetGridSlot)
 	class UGridSlot* GridSlot;
@@ -71,5 +74,7 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly, BlueprintGetter = GetPlayerIndex)
 	int PlayerIndex = -1;
+
+	FWidgetTransform DefaultTransform;
 
 };

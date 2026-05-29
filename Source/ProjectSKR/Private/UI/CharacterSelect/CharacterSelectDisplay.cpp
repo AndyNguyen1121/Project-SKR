@@ -56,6 +56,7 @@ void UCharacterSelectDisplay::LoadData(FString CharacterName, UTexture2D* Portra
 
 void UCharacterSelectDisplay::SetLockedInStatus(bool isLockedIn)
 {
+
 	if (isLockedIn) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Emerald, FString::Printf(TEXT("Set to True")));
 		LockedInView->SetText(FText::FromString("Locked In"));

@@ -14,6 +14,19 @@ void UCharacterChromaSelect::NativeConstruct()
 	Super::NativeConstruct();
 }
 
+void UCharacterChromaSelect::SetIsLockedIn(ECharacterSelectState NewState)
+{
+	
+	IsDoneWithSelection = NewState == ECharacterSelectState::LockedIn || NewState == ECharacterSelectState::Ready || NewState == ECharacterSelectState::Chroma;
+
+	if (IsDoneWithSelection) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("true")));
+	}
+	else {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("false")));
+	}
+}
+
 void UCharacterChromaSelect::LoadChromaData(TArray<FCharacterChromaData> chromaData, TSubclassOf<class AFightingCharacter> characterClass, int StartLocation)
 {
 	ChromaData = chromaData;
@@ -47,6 +60,7 @@ TSubclassOf<class AFightingCharacter> UCharacterChromaSelect::GetCharacterClass(
 
 bool UCharacterChromaSelect::HasValidChromaData()
 {
+	//&& !IsDoneWithSelection
 	return !(ChromaData.IsEmpty() || ChromaData.Num() <= 0);
 }
 
@@ -54,7 +68,14 @@ FCharacterChromaData UCharacterChromaSelect::GetChroma() { return ChromaData[Sel
 
 
 void UCharacterChromaSelect::ResetData() {
+	IsDoneWithSelection = false;
 	ChromaData = {};
 	SelectedColor = 0;
 	CharacterClass = TSubclassOf<class AFightingCharacter>();
+}
+void UCharacterChromaSelect::SetDelegateRef(FOnSelectStateChange& Callback)
+{
+	//FOnSelectStateChange delegate = Callback;
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("setting ref")));
+	Callback.AddUObject(this, &UCharacterChromaSelect::SetIsLockedIn);
 }

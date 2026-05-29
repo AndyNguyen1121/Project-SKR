@@ -17,6 +17,20 @@ enum class ECharacterSelectState : uint8 {
 	Ready = 4
 };
 
+USTRUCT(BlueprintType)
+struct FHoverOutlineData {
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere)
+	UTexture2D* NormalBrush;
+
+	UPROPERTY(EditAnywhere)
+	UTexture2D* TopBrush;
+
+	UPROPERTY(EditAnywhere)
+	UTexture2D* BottomBrush;
+};
+
 DECLARE_MULTICAST_DELEGATE_OneParam(FOnSelectStateChange, ECharacterSelectState NewSate)
 UCLASS(Blueprintable)
 class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
@@ -25,15 +39,6 @@ class PROJECTSKR_API UCharacterSelectUI : public UUserWidget
 
 protected:
 	void NativeConstruct() override;
-	
-
-	//UFUNCTION(BlueprintCallable)
-	//void MoveHover(class UPlayerCharacterHover* hover, FVector2D MoveBy);
-
-	
-
-	//UFUNCTION(BlueprintCallable)
-	//bool SelectCharacter(class UPlayerCharacterHover* hover, class UCharacterSelectButton*& SelectedCharater);
 
 
 	UFUNCTION(BlueprintPure)
@@ -128,10 +133,10 @@ protected:
 	UTexture2D* DefaultTexture;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hover Formatting")
-	UTexture2D* BottomHalfTexture;
+	FHoverOutlineData NormalHover;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hover Formatting")
-	UTexture2D* TopHalfTexture;
+	FHoverOutlineData RandomHover;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Hover Formatting")
 	TArray<FColor> PlayerHoverColors;
@@ -157,7 +162,4 @@ protected:
 	TSubclassOf<class UCharacterChromaSelect> ChromaSelectClass;
 
 	TArray<ECharacterSelectState> SelectStates;
-
-private:
-	
 };
