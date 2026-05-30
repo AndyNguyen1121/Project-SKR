@@ -68,6 +68,7 @@ void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex, TArray<FCharacterC
 
 	ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass);
 
+
 	// && (ChromaSelects[0]->IsDoneWithSelection && ChromaSelects[1]->IsDoneWithSelection
 	if (AreClassesEqual() && (ChromaSelects[0]->GetSelectedColor() == ChromaSelects[1]->GetSelectedColor() && (ChromaSelects[0]->IsDoneWithSelection || ChromaSelects[1]->IsDoneWithSelection))) {
 		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 0 : 1;

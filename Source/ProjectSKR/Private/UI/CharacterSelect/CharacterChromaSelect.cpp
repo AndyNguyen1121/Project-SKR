@@ -29,8 +29,11 @@ void UCharacterChromaSelect::SetIsLockedIn(ECharacterSelectState NewState)
 
 void UCharacterChromaSelect::LoadChromaData(TArray<FCharacterChromaData> chromaData, TSubclassOf<class AFightingCharacter> characterClass, int StartLocation)
 {
+	if (CharacterClass != TSubclassOf<class AFightingCharacter>() && CharacterClass != characterClass) {
+		SelectedColor = StartLocation;
+	}
+
 	ChromaData = chromaData;
-	SelectedColor = StartLocation;
 	CharacterClass = characterClass;
 
 	UpdateDisplay();
