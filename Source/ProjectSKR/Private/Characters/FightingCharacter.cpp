@@ -6,6 +6,7 @@
 #include "Blueprint/UserWidget.h"
 #include "Camera/FightingGameCamera.h"
 #include "Characters/CharacterActionManager.h"
+#include "Characters/CharacterAudioManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterCombatManager.h"
 #include "Characters/CharacterEffectsManager.h"
@@ -41,6 +42,7 @@ AFightingCharacter::AFightingCharacter()
 	CombatManager = CreateDefaultSubobject<UCharacterCombatManager>(FName("CombatManager"));
 	ActionManager = CreateDefaultSubobject<UCharacterActionManager>(FName("ActionManager"));
 	EffectsManager = CreateDefaultSubobject<UCharacterEffectsManager>(FName("EffectsManager"));
+	AudioManager = CreateDefaultSubobject<UCharacterAudioManager>(FName("AudioManager"));
 	SetCanBeDamaged(true);
 
 	
