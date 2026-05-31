@@ -27,6 +27,7 @@
 #include "UI/Menus/PauseMenu.h"
 #include "UI/HUD/HealthBar.h"
 #include "UI/CharacterSelect/CharacterChromaSelect.h"
+#include "Engine/DataTable.h"
 
 
 
@@ -678,6 +679,11 @@ void AFightingCharacter::SetCameraTrackingActive(bool Active)
 	{
 		CachedCamera->bActive = Active;
 	}
+}
+
+UDataTable* AFightingCharacter::GetChromaData()
+{
+	return ChromaDataTable;
 }
 
 void AFightingCharacter::Client_SetCameraTrackingActive_Implementation(bool Active)

@@ -208,6 +208,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_ApplyDamage(float Damage);
+
+	UFUNCTION()
+	class UDataTable* GetChromaData();
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -279,7 +282,7 @@ protected:
 	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-	
+
 	void SetCollisionLayerBasedOnGroundedState();
 
 	UPROPERTY(VisibleAnywhere)
@@ -310,6 +313,10 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly)
 	AFightingCharacter* Enemy;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Chromas")
+	class UDataTable* ChromaDataTable;
+
 private:
 	
 	UFUNCTION()

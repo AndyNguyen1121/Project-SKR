@@ -33,6 +33,7 @@ public:
 	void SelectColor(int PlayerIndex);
 
 	void LoadChromaInfo(int PlayerIndex, TArray<FCharacterChromaData> ChromaData, TSubclassOf<class AFightingCharacter> CharacterClass);
+	void LoadChromaInfo(int PlayerIndex, TSubclassOf<class AFightingCharacter> CharacterClass);
 
 	void UpdateDisplay(int PlayerIndex);
 
