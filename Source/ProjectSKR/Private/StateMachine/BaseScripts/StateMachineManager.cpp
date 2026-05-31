@@ -70,8 +70,13 @@ void UStateMachineManager::RetrieveStates(UCombatStateDataAsset* State, TArray<U
 		}
 		
 		RetrieveReactionStates(DefaultStateData, StateList);
-		GrabAttackDataAsset = DefaultDataAsset->GrabAttack;
-		StateList.Add(DefaultDataAsset->GrabAttack);
+		
+
+		if (DefaultDataAsset->GrabAttack)
+		{
+			StateList.Add(DefaultDataAsset->GrabAttack);
+			GrabAttackDataAsset = DefaultDataAsset->GrabAttack;
+		}
 	}
 	
 	for (UCombatStateDataAsset* DataAsset : State->TransitionStates)
