@@ -18,6 +18,7 @@
 #include "TimerManager.h"
 #include "UI/CharacterSelect/CharacterChromaManager.h"
 #include "Math/UnrealMathUtility.h"
+//#include "Components/GridSlot.h"
 
 
 
@@ -71,6 +72,8 @@ void UCharacterSelectUI::NativeConstruct() {
 		
 		SelectStates.Add(ECharacterSelectState::None);
 		Displays[i]->SetDelegateRef(SelectUpdatesDelegates[i]);
+		hover->GetGridSlot()->SetPadding(Cast<UGridSlot>(CharacterButtonList[{1, 0}]->Slot)->GetPadding());
+
 	}
 
 	
@@ -192,6 +195,7 @@ void UCharacterSelectUI::MoveHoverInt(int PlayerIndex, FVector2D MoveBy)
 		}
 
 		hover->MoveHover();
+		hover->GetGridSlot()->SetPadding(Cast<UGridSlot>(CharacterButtonList[comboPos]->Slot)->GetPadding());
 
 		CheckAllOverlap();
 

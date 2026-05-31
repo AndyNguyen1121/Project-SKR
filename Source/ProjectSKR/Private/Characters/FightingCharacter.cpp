@@ -788,6 +788,9 @@ void AFightingCharacter::Multicast_OnDamageTaken_Implementation(float RemainingH
 
 void AFightingCharacter::Server_ApplyDamage_Implementation(float Damage)
 {
+	if (Health == 0)
+		return;
+	
 	Health = FMath::Max(0, Health - Damage);
 	
 
