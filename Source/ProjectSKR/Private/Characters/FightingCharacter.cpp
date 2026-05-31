@@ -678,11 +678,6 @@ void AFightingCharacter::SetCameraTrackingActive(bool Active)
 	{
 		CachedCamera->bActive = Active;
 	}
-	else if (HasAuthority())
-	{
-		Client_SetCameraTrackingActive(Active);
-	}
-	
 }
 
 void AFightingCharacter::Client_SetCameraTrackingActive_Implementation(bool Active)
