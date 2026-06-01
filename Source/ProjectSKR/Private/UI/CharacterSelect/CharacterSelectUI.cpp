@@ -270,7 +270,8 @@ void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 	Displays[PlayerIndex]->LoadData(button->GetName(), button->GetPortait());
 
 	if (SelectStates[PlayerIndex] != ECharacterSelectState::None) {
-		ChromaManager->LoadChromaInfo(PlayerIndex, button->GetChromas(), button->GetCharacter());
+		//ChromaManager->LoadChromaInfo(PlayerIndex, button->GetChromas(), button->GetCharacter());
+		ChromaManager->LoadChromaInfo(PlayerIndex, button->GetCharacter());
 	}
 
 }

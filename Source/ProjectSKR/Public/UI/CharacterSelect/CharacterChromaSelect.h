@@ -83,6 +83,8 @@ public:
 
 	void LoadChromaData(TArray<FCharacterChromaData> chromaData, TSubclassOf<class AFightingCharacter> characterClass, int StartLocation = 0);
 
+	void LoadChromaData(TSubclassOf<class AFightingCharacter> characterClass, int StartLocation = 0);
+
 	void ChangePosition(int position, int MoveDirection);
 
 	int GetSelectedColor() { return SelectedColor; }

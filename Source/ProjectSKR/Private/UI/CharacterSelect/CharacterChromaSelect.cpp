@@ -6,6 +6,7 @@
 #include "Components/TextBlock.h"
 #include "Components/Button.h"
 #include "Components/Image.h"
+#include "UI/CharacterSelect/ChromaDataTable.h"
 
 
 
@@ -16,15 +17,7 @@ void UCharacterChromaSelect::NativeConstruct()
 
 void UCharacterChromaSelect::SetIsLockedIn(ECharacterSelectState NewState)
 {
-	
 	IsDoneWithSelection = NewState == ECharacterSelectState::LockedIn || NewState == ECharacterSelectState::Ready || NewState == ECharacterSelectState::Chroma;
-
-	if (IsDoneWithSelection) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("true")));
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("false")));
-	}
 }
 
 void UCharacterChromaSelect::LoadChromaData(TArray<FCharacterChromaData> chromaData, TSubclassOf<class AFightingCharacter> characterClass, int StartLocation)
@@ -37,6 +30,31 @@ void UCharacterChromaSelect::LoadChromaData(TArray<FCharacterChromaData> chromaD
 	CharacterClass = characterClass;
 
 	UpdateDisplay();
+}
+void UCharacterChromaSelect::LoadChromaData(TSubclassOf<class AFightingCharacter> characterClass, int StartLocation)
+{
+	if(characterClass == TSubclassOf<class AFightingCharacter>()) {
+		ChromaData = {};
+		CharacterClass = characterClass; 
+		return; 
+	}
+	if (CharacterClass == characterClass) { return; }
+
+	CharacterClass = characterClass;
+	SelectedColor = StartLocation;
+	ChromaData.Empty();
+
+	FString ContextString;
+	UDataTable* table = CharacterClass.GetDefaultObject()->GetChromaData();
+	TArray< FName> RowNames = table->GetRowNames();
+
+	for (FName row : RowNames) {
+		ChromaData.Add(table->FindRow<FChromaDataRow>(row, ContextString)->ChromaData);
+	}
+
+	UpdateDisplay();
+	
+	
 }
 void UCharacterChromaSelect::UpdateDisplay() {
 	if (ChromaData.Num() <= 0) { ResetData(); return; }
@@ -79,6 +97,5 @@ void UCharacterChromaSelect::ResetData() {
 void UCharacterChromaSelect::SetDelegateRef(FOnSelectStateChange& Callback)
 {
 	//FOnSelectStateChange delegate = Callback;
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("setting ref")));
 	Callback.AddUObject(this, &UCharacterChromaSelect::SetIsLockedIn);
 }
