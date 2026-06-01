@@ -13,6 +13,7 @@
 #include "Projectiles/Projectile.h"
 #include "ProjectSKR/DebugMacros.h"
 #include "StateMachine/Character/CharacterStateMachineManager.h"
+#include "Structs/CharacterGrabReaction.h"
 
 
 // Sets default values for this component's properties
@@ -42,13 +43,13 @@ void UCharacterActionManager::TickComponent(float DeltaTime, ELevelTick TickType
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	if (bIsGrabbed && GrabbedByCharacter && TestReaction)
+	if (bIsGrabbed && GrabbedByCharacter && CurrentGrabReaction)
 	{
 		USkeletalMeshComponent* EnemyMesh = GrabbedByCharacter->GetMesh();
-		if (EnemyMesh && EnemyMesh->DoesSocketExist(FName("Hand_L")))
+		if (EnemyMesh && EnemyMesh->DoesSocketExist(CurrentGrabReaction->AttachmentBone))
 		{
-			FTransform BoneTransform = EnemyMesh->GetSocketTransform(FName("Hand_R"), RTS_World);
-			FVector Offset = TestReaction->GrabBoneOffset;
+			FTransform BoneTransform = EnemyMesh->GetSocketTransform(CurrentGrabReaction->AttachmentBone, RTS_World);
+			FVector Offset = CurrentGrabReaction->GrabBoneOffset;
 			FVector FinalizedLocation = GrabbedByCharacter->GetActorForwardVector() * Offset.X;
 			FinalizedLocation += GrabbedByCharacter->GetActorRightVector() * Offset.Y;
 			FinalizedLocation += GrabbedByCharacter->GetActorUpVector() * Offset.Z;
@@ -79,7 +80,7 @@ void UCharacterActionManager::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UCharacterActionManager, bIsGrabbed)
 	DOREPLIFETIME(UCharacterActionManager, GrabbedByCharacter)
-	DOREPLIFETIME(UCharacterActionManager, TestReaction)
+	//DOREPLIFETIME(UCharacterActionManager, TestReaction)
 	DOREPLIFETIME(UCharacterActionManager, NewRotation)
 	DOREPLIFETIME(UCharacterActionManager, FramesSinceGrabbed)
 }
@@ -97,7 +98,16 @@ void UCharacterActionManager::OnRep_IsGrabbed(bool Grabbed)
 {
 	if (bIsGrabbed)
 	{
-		FightingCharacterOwner->GetStateMachineManager()->SwitchState(TestReaction);
+		if (FightingCharacterOwner->GetEnemy()->Name == ECharacterName::ECN_Zurameis)
+		{
+			FightingCharacterOwner->GetStateMachineManager()->SwitchState(ZuraGrabReaction);
+			CurrentGrabReaction = ZuraGrabReaction;
+		}
+		else
+		{
+			FightingCharacterOwner->GetStateMachineManager()->SwitchState(CJGrabReaction);
+			CurrentGrabReaction = CJGrabReaction;
+		}
 	}
 }
 
@@ -153,12 +163,28 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->bIsPushBoxActive = false;
 	bIsGrabbed = true;
-	GrabbedByCharacter = Grabber;
-	FramesSinceGrabbed = 0;
-	FightingCharacterOwner->RotateTowardsEnemy();
-	NewRotation = FightingCharacterOwner->GetActorRotation() + TestReaction->RotationOffset;
-	OnRep_IsGrabbed(false);
-	//FightingCharacterOwner->Multicast_AddActorWorldRotation(TestReaction->RotationOffset);
+
+	UGrabReactDataAsset* GrabAsset;
+
+	if (FightingCharacterOwner->GetEnemy()->Name == ECharacterName::ECN_Zurameis)
+	{
+		FightingCharacterOwner->GetStateMachineManager()->SwitchState(ZuraGrabReaction);
+		GrabAsset = ZuraGrabReaction;
+	}
+	else
+	{
+		FightingCharacterOwner->GetStateMachineManager()->SwitchState(CJGrabReaction);
+		GrabAsset = CJGrabReaction;
+	}
+
+	if (GrabAsset)
+	{
+		GrabbedByCharacter = Grabber;
+		FramesSinceGrabbed = 0;
+		FightingCharacterOwner->RotateTowardsEnemy();
+		NewRotation = FightingCharacterOwner->GetActorRotation() + GrabAsset->RotationOffset;
+		OnRep_IsGrabbed(false);
+	}
 }
 #pragma endregion Grabbing
 #pragma region Projectiles

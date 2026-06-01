@@ -3,12 +3,16 @@
 
 #include "Characters/CJ/CJustice.h"
 
+#include "Enums/CharacterNames.h"
+
 
 // Sets default values
 ACJustice::ACJustice()
 {
 	// Set this character to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
 	PrimaryActorTick.bCanEverTick = true;
+
+	Name = ECharacterName::ECN_CJ;
 }
 
 // Called when the game starts or when spawned

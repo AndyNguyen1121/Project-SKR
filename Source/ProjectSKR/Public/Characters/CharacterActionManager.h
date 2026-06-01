@@ -52,7 +52,13 @@ public:
 
 public:
 	UPROPERTY(Replicated, EditAnywhere)
-	UGrabReactDataAsset* TestReaction;
+	UGrabReactDataAsset* ZuraGrabReaction;
+
+	UPROPERTY(Replicated, EditAnywhere)
+	UGrabReactDataAsset* CJGrabReaction;
+
+	UPROPERTY()
+	UGrabReactDataAsset* CurrentGrabReaction;
 
 	UPROPERTY(Replicated)
 	FRotator NewRotation;
