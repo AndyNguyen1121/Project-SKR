@@ -4,6 +4,7 @@
 #include "Characters/CharacterCombatManager.h"
 #include "UI/HUD/HealthBar.h"
 #include "Boxes/HitBox.h"
+#include "Characters/CharacterAudioManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
@@ -660,7 +661,7 @@ void UCharacterCombatManager::Server_DealDamageRaw_Implementation(float Damage, 
 	ProcessStun(StunFrames);
 }
 
-void UCharacterCombatManager::RegisterSuccessfulHit()
+void UCharacterCombatManager::RegisterSuccessfulHit(EHitBoxType HitBoxType)
 {
 	if (bStopAttackMoveOnHit)
 	{
@@ -668,6 +669,7 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Stop Movement")
 	}
+	FightingCharacterOwner->GetAudioManager()->Server_PlayHitSFX(HitBoxType);
 	bHitOpponent = true;
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 }

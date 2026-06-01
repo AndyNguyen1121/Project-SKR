@@ -6,6 +6,8 @@
 #include "UObject/Object.h"
 #include "CharacterAudioManager.generated.h"
 
+class AFightingCharacter;
+enum class EHitBoxType : uint8;
 /**
  * 
  */
@@ -13,6 +15,15 @@ UCLASS()
 class PROJECTSKR_API UCharacterAudioManager : public UActorComponent
 {
 	GENERATED_BODY()
+
+	virtual void BeginPlay() override;
+
+public:
+	UFUNCTION(Server, Reliable)
+	void Server_PlayHitSFX(EHitBoxType HitBoxType);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_PlayHitSFX(EHitBoxType HitBoxType);
 
 public:
 	UPROPERTY(EditAnywhere)
@@ -23,5 +34,9 @@ public:
 	USoundBase* HeavyBlock;
 	UPROPERTY(EditAnywhere)
 	USoundBase* LightBlock;
+
+protected:
+	UPROPERTY()
+	AFightingCharacter* FightingCharacterOwner;
 	
 };

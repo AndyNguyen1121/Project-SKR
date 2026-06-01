@@ -132,7 +132,7 @@ void UCharacterActionManager::Server_InitiateGrab_Implementation()
 	if (!FightingCharacterOwner)
 		return;
 	
-	FightingCharacterOwner->SetCameraTrackingActive(false);
+	FightingCharacterOwner->Client_SetCameraTrackingActive(false);
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->bIsPushBoxActive = false;
 	
