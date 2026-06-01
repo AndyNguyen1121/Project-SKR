@@ -25,6 +25,12 @@ public:
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlayHitSFX(EHitBoxType HitBoxType);
 
+	UFUNCTION(Server, Reliable)
+	void Server_PlayBlockFX(EHitBoxType HitBoxType);
+
+	UFUNCTION(NetMulticast, Reliable)
+	void Multicast_PlayBlockSFX(EHitBoxType HitBoxType);
+
 public:
 	UPROPERTY(EditAnywhere)
 	USoundBase* LightAttack;

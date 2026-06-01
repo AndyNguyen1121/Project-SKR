@@ -21,18 +21,21 @@ void UCharacterAudioManager::Multicast_PlayHitSFX_Implementation(EHitBoxType Hit
 	USoundBase* SoundToPlay = nullptr;
 	switch (HitBoxType)
 	{
-		case EHitBoxType::EHBT_High:
-			SoundToPlay = HeavyAttack;
-			break;
-		case EHitBoxType::EHBT_Low:
-			SoundToPlay = LightAttack;
-			break;
-		default:
-			SoundToPlay = HeavyAttack;
-			break;
-	};
+	case EHitBoxType::EHBT_High:
+		SoundToPlay = HeavyAttack;
+		break;
 
-	UGameplayStatics::PlaySoundAtLocation(GetWorld(), SoundToPlay, FightingCharacterOwner->GetActorLocation(), FightingCharacterOwner->GetActorRotation());
+	case EHitBoxType::EHBT_Low:
+		SoundToPlay = LightAttack;
+		break;
+
+	default:
+		SoundToPlay = HeavyAttack;
+		break;
+	}
+
+	if (SoundToPlay)
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), SoundToPlay, FightingCharacterOwner->GetActorLocation(), FightingCharacterOwner->GetActorRotation());
 }
 
 void UCharacterAudioManager::BeginPlay()
@@ -47,4 +50,32 @@ void UCharacterAudioManager::BeginPlay()
 	{
 		DEBUG_ERR("No fighting character found for AudioManager.")
 	}
+}
+
+void UCharacterAudioManager::Multicast_PlayBlockSFX_Implementation(EHitBoxType HitBoxType)
+{
+	if (!IsValid(FightingCharacterOwner))
+		return;
+	
+	USoundBase* SoundToPlay = nullptr;
+	switch (HitBoxType)
+	{
+	case EHitBoxType::EHBT_High:
+		SoundToPlay = HeavyBlock;
+		break;
+	case EHitBoxType::EHBT_Low:
+		SoundToPlay = LightBlock;
+		break;
+	default:
+		SoundToPlay = HeavyBlock;
+		break;
+	};
+
+	if (SoundToPlay)
+		UGameplayStatics::PlaySoundAtLocation(GetWorld(), SoundToPlay, FightingCharacterOwner->GetActorLocation(), FightingCharacterOwner->GetActorRotation());
+}
+
+void UCharacterAudioManager::Server_PlayBlockFX_Implementation(EHitBoxType HitBoxType)
+{
+	Multicast_PlayBlockSFX(HitBoxType);
 }

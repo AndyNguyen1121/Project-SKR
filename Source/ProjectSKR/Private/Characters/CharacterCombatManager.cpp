@@ -635,6 +635,11 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
 	}
 
+	if (AttackIsBlocked)
+	{
+		FightingCharacterOwner->GetAudioManager()->Multicast_PlayBlockSFX(AttackAttributes.HitBoxType);
+	}
+
 	Multicast_OnUpdateComboCount();
 	FightingCharacterOwner->bGravityEffectActive = false;
 }
