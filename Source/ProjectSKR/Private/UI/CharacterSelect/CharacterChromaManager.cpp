@@ -81,7 +81,9 @@ void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex, TArray<FCharacterC
 void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex,TSubclassOf<AFightingCharacter> CharacterClass)
 {
 	if (CharacterClass == TSubclassOf<AFightingCharacter>()) { ResetChromaData(PlayerIndex); return; }
-	if (CharacterClass.GetDefaultObject()->GetChromaData() == nullptr) { GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Blue, FString::Printf(TEXT("No Chroma Datat"))); return; }
+	if (CharacterClass.GetDefaultObject()->GetChromaData() == nullptr) {  return; }
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Blue, FString::Printf(TEXT("No Chroma Datat")));
 
 	ChromaSelects[PlayerIndex]->LoadChromaData(CharacterClass);
 

@@ -74,6 +74,10 @@ void UCharacterSelectUI::NativeConstruct() {
 		Displays[i]->SetDelegateRef(SelectUpdatesDelegates[i]);
 		hover->GetGridSlot()->SetPadding(Cast<UGridSlot>(CharacterButtonList[{1, 0}]->Slot)->GetPadding());
 
+		UCharacterSelectButton* button = CharacterButtonList[Players[i]->GetPosition()];
+
+		Displays[i]->LoadData(button->GetName(), button->GetPortait());
+
 	}
 
 	
