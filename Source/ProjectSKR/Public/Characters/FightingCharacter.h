@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+enum class ECharacterName : uint8;
 class UCharacterAudioManager;
 class UCharacterEffectsManager;
 class UCharacterActionManager;
@@ -270,6 +271,8 @@ public:
 	UPROPERTY(Replicated);
 	bool bIsPushBoxActive;
 
+	UPROPERTY(EditAnywhere)
+	ECharacterName Name;
 	//FOnPausedSelected OnPauseSelected;
 	
 protected:

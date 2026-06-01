@@ -86,7 +86,7 @@ public:
 	TArray<AGrabBox*> AttachedGrabBoxes;
 
 	UPROPERTY(Replicated, VisibleAnywhere)
-	TArray<AHurtBox*> AttachedHurtBoxes;
+	TArray<TWeakObjectPtr<AHurtBox>> AttachedHurtBoxes;
 	
 	int ActiveHitboxes;
 	int ActiveGrabBoxes;

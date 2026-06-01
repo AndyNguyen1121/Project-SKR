@@ -78,7 +78,7 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_DealDamageRaw(float Damage, EReactionState HitReaction, float KnockupDistance, float KnockbackDistance, int32 StunFrames);
 
-	void RegisterSuccessfulHit(EHitBoxType HitBoxType);
+	void RegisterSuccessfulHit(EHitBoxType HitBoxType, bool PlaySFX = true);
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetBlockState(EBlockBoxType NewBlockState);

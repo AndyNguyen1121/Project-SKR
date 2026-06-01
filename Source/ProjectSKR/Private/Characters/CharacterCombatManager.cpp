@@ -667,7 +667,7 @@ void UCharacterCombatManager::Server_DealDamageRaw_Implementation(float Damage, 
 	ProcessStun(StunFrames);
 }
 
-void UCharacterCombatManager::RegisterSuccessfulHit(EHitBoxType HitBoxType)
+void UCharacterCombatManager::RegisterSuccessfulHit(EHitBoxType HitBoxType, bool PlaySFX)
 {
 	if (bStopAttackMoveOnHit)
 	{
@@ -675,7 +675,10 @@ void UCharacterCombatManager::RegisterSuccessfulHit(EHitBoxType HitBoxType)
 		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Stop Movement")
 	}
-	FightingCharacterOwner->GetAudioManager()->Server_PlayHitSFX(HitBoxType);
+
+	if (PlaySFX)
+		FightingCharacterOwner->GetAudioManager()->Server_PlayHitSFX(HitBoxType);
+	
 	bHitOpponent = true;
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 }
