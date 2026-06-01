@@ -647,6 +647,7 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 void UCharacterCombatManager::ProcessDamage(float Damage)
 {
 	FightingCharacterOwner->Server_ApplyDamage(Damage);
+	FightingCharacterOwner->GetAudioManager()->Multicast_PlayBlockSFX(EHitBoxType::EHBT_High);
 	Multicast_OnUpdateComboCount();
 }
 

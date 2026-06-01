@@ -149,7 +149,7 @@ void UCharacterActionManager::Server_GetGrabbed_Implementation(AFightingCharacte
 
 	DEBUG_ERR("Get grabbed")
 	FightingCharacterOwner->GetCombatManager()->bCanRotate = false;
-	FightingCharacterOwner->SetCameraTrackingActive(false);
+	FightingCharacterOwner->Client_SetCameraTrackingActive(false);
 	FightingCharacterOwner->GetCharacterMovement()->DisableMovement();
 	FightingCharacterOwner->bIsPushBoxActive = false;
 	bIsGrabbed = true;
