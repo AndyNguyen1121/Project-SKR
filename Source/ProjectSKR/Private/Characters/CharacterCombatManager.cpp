@@ -4,6 +4,7 @@
 #include "Characters/CharacterCombatManager.h"
 #include "UI/HUD/HealthBar.h"
 #include "Boxes/HitBox.h"
+#include "Characters/CharacterAudioManager.h"
 #include "Characters/CharacterBoxManager.h"
 #include "Characters/CharacterInputManager.h"
 #include "Characters/FightingCharacter.h"
@@ -634,6 +635,11 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 		FightingCharacterOwner->Server_ApplyDamage(AttackAttributes.Damage);
 	}
 
+	if (AttackIsBlocked)
+	{
+		FightingCharacterOwner->GetAudioManager()->Multicast_PlayBlockSFX(AttackAttributes.HitBoxType);
+	}
+
 	Multicast_OnUpdateComboCount();
 	FightingCharacterOwner->bGravityEffectActive = false;
 }
@@ -641,6 +647,7 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 void UCharacterCombatManager::ProcessDamage(float Damage)
 {
 	FightingCharacterOwner->Server_ApplyDamage(Damage);
+	FightingCharacterOwner->GetAudioManager()->Multicast_PlayBlockSFX(EHitBoxType::EHBT_High);
 	Multicast_OnUpdateComboCount();
 }
 
@@ -660,7 +667,7 @@ void UCharacterCombatManager::Server_DealDamageRaw_Implementation(float Damage, 
 	ProcessStun(StunFrames);
 }
 
-void UCharacterCombatManager::RegisterSuccessfulHit()
+void UCharacterCombatManager::RegisterSuccessfulHit(EHitBoxType HitBoxType, bool PlaySFX)
 {
 	if (bStopAttackMoveOnHit)
 	{
@@ -668,6 +675,10 @@ void UCharacterCombatManager::RegisterSuccessfulHit()
 		Server_SetAttackMoveCancelled(true);;
 		DEBUG_LOG("Stop Movement")
 	}
+
+	if (PlaySFX)
+		FightingCharacterOwner->GetAudioManager()->Server_PlayHitSFX(HitBoxType);
+	
 	bHitOpponent = true;
 	FightingCharacterOwner->GetStateMachineManager()->SetCurrentTransitionStatesSetToIdle();
 }

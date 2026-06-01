@@ -51,15 +51,14 @@ void AGrabBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Ot
 	
 	if (AGrabBox* GrabBox = Cast<AGrabBox>(OtherActor))
 	{
-		DEBUG_ERR("Grab")
 		FightingCharacterOwner->CachedGameState->Server_ActivateThrowBreaks();
-		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
+		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(CurrentBoxInfo.AttackAttributes.HitBoxType, false);
 		return;
 	}
 	
 	if (AFightingCharacter* EnemyCharacter = Cast<AFightingCharacter>(OtherActor->GetOwner()))
 	{
-		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit();
+		FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(CurrentBoxInfo.AttackAttributes.HitBoxType, false);
 		FightingCharacterOwner->GetActionManager()->Server_AttemptToGrab(EnemyCharacter);
 	}
 }

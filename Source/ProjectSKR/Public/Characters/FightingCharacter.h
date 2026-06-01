@@ -6,6 +6,7 @@
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "FightingCharacter.generated.h"
+enum class ECharacterName : uint8;
 class UCharacterAudioManager;
 class UCharacterEffectsManager;
 class UCharacterActionManager;
@@ -208,6 +209,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_ApplyDamage(float Damage);
+
+	UFUNCTION()
+	class UDataTable* GetChromaData();
 	
 public:
 	UPROPERTY(EditAnywhere)
@@ -267,6 +271,8 @@ public:
 	UPROPERTY(Replicated);
 	bool bIsPushBoxActive;
 
+	UPROPERTY(EditAnywhere)
+	ECharacterName Name;
 	//FOnPausedSelected OnPauseSelected;
 	
 protected:
@@ -279,7 +285,7 @@ protected:
 	
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-	
+
 	void SetCollisionLayerBasedOnGroundedState();
 
 	UPROPERTY(VisibleAnywhere)
@@ -310,6 +316,10 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly)
 	AFightingCharacter* Enemy;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Chromas")
+	class UDataTable* ChromaDataTable;
+
 private:
 	
 	UFUNCTION()

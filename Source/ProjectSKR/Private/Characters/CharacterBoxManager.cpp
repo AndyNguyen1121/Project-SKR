@@ -276,9 +276,9 @@ void UCharacterBoxManager::Server_SetAllHurtBoxesActive_Implementation(bool SetA
 		return;
 	}
 	
-	for (AHurtBox* HurtBox : AttachedHurtBoxes)
+	for (TWeakObjectPtr<AHurtBox>& HurtBox : AttachedHurtBoxes)
 	{
-		if (!IsValid(HurtBox))
+		if (!HurtBox.IsValid())
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Server_SetAllHurtBoxesActive: Skipping invalid HurtBox"));
 			continue;

@@ -100,7 +100,7 @@ void AHitBox::OnBoxOverlap(UPrimitiveComponent* OverlappedComponent, AActor* Oth
 	{
 		if (EnemyCharacter->CanDamageCharacter(CurrentBoxInfo.AttackAttributes))
 		{
-			FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(); // register successful hit
+			FightingCharacterOwner->GetCombatManager()->RegisterSuccessfulHit(CurrentBoxInfo.AttackAttributes.HitBoxType); // register successful hit
 		}
 		else
 		{

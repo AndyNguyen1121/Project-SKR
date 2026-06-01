@@ -74,6 +74,10 @@ void UCharacterSelectUI::NativeConstruct() {
 		Displays[i]->SetDelegateRef(SelectUpdatesDelegates[i]);
 		hover->GetGridSlot()->SetPadding(Cast<UGridSlot>(CharacterButtonList[{1, 0}]->Slot)->GetPadding());
 
+		UCharacterSelectButton* button = CharacterButtonList[Players[i]->GetPosition()];
+
+		Displays[i]->LoadData(button->GetName(), button->GetPortait());
+
 	}
 
 	
@@ -270,7 +274,8 @@ void UCharacterSelectUI::LoadPlayerDisplayData(int PlayerIndex)
 	Displays[PlayerIndex]->LoadData(button->GetName(), button->GetPortait());
 
 	if (SelectStates[PlayerIndex] != ECharacterSelectState::None) {
-		ChromaManager->LoadChromaInfo(PlayerIndex, button->GetChromas(), button->GetCharacter());
+		//ChromaManager->LoadChromaInfo(PlayerIndex, button->GetChromas(), button->GetCharacter());
+		ChromaManager->LoadChromaInfo(PlayerIndex, button->GetCharacter());
 	}
 
 }

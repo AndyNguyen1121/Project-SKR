@@ -29,7 +29,7 @@ void ACharacterChromaManager::BeginPlay()
 bool ACharacterChromaManager::AreClassesEqual()
 {	
 	if (ChromaSelects.Num() <= 1) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("less than 1")));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("less than 1")));
 		return false;
 	}
 	//return ChromaSelects.Num() > 1 && (ChromaSelects[0]->IsVisible() || ChromaSelects[0]->IsDoneWithSelection) && (ChromaSelects[1]->HasValidChromaData() || ChromaSelects[1]->IsDoneWithSelection) && ChromaSelects[0]->GetCharacterClass() == ChromaSelects[1]->GetCharacterClass();
@@ -72,8 +72,27 @@ void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex, TArray<FCharacterC
 	// && (ChromaSelects[0]->IsDoneWithSelection && ChromaSelects[1]->IsDoneWithSelection
 	if (AreClassesEqual() && (ChromaSelects[0]->GetSelectedColor() == ChromaSelects[1]->GetSelectedColor() && (ChromaSelects[0]->IsDoneWithSelection || ChromaSelects[1]->IsDoneWithSelection))) {
 		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 0 : 1;
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("val %i"), val));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("val %i"), val));
 		ChromaSelects[PlayerIndex]->LoadChromaData(ChromaData, CharacterClass, val);
+	}
+
+}
+
+void ACharacterChromaManager::LoadChromaInfo(int PlayerIndex,TSubclassOf<AFightingCharacter> CharacterClass)
+{
+	if (CharacterClass == TSubclassOf<AFightingCharacter>()) { ResetChromaData(PlayerIndex); return; }
+	if (CharacterClass.GetDefaultObject()->GetChromaData() == nullptr) {  return; }
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Blue, FString::Printf(TEXT("No Chroma Datat")));
+
+	ChromaSelects[PlayerIndex]->LoadChromaData(CharacterClass);
+
+
+	// && (ChromaSelects[0]->IsDoneWithSelection && ChromaSelects[1]->IsDoneWithSelection
+	if (AreClassesEqual() && (ChromaSelects[0]->GetSelectedColor() == ChromaSelects[1]->GetSelectedColor() && (ChromaSelects[0]->IsDoneWithSelection || ChromaSelects[1]->IsDoneWithSelection))) {
+		int val = ChromaSelects[PlayerIndex]->GetSelectedColor() == 1 ? 0 : 1;
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("val %i"), val));
+		ChromaSelects[PlayerIndex]->LoadChromaData(CharacterClass, val);
 	}
 
 }
