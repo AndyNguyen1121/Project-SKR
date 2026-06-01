@@ -13,4 +13,15 @@ UCLASS()
 class PROJECTSKR_API UCharacterAudioManager : public UActorComponent
 {
 	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere)
+	USoundBase* LightAttack;
+	UPROPERTY(EditAnywhere)
+	USoundBase* HeavyAttack;
+	UPROPERTY(EditAnywhere)
+	USoundBase* HeavyBlock;
+	UPROPERTY(EditAnywhere)
+	USoundBase* LightBlock;
+	
 };
