@@ -22,8 +22,8 @@ void UControllerSelectWidget::NativeConstruct()
 
 	//instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(-1));
 
-	TArray<FInputDeviceId> ConnectedDevices;
-	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
+	TArray<FPlatformUserId> ConnectedDevices;
+	int32 DeviceCount = UInputDeviceLibrary::GetAllActiveUsers(ConnectedDevices);
 	
 	
 	//UInputDeviceLibrary::GetAll
@@ -36,15 +36,18 @@ void UControllerSelectWidget::NativeConstruct()
 	FActorSpawnParameters Params;
 
 	FInputModeGameAndUI mode;
+	mode.ShouldFlushInputOnViewportFocus();
+
 	for (int i = 0; i < DeviceCount && i < 4; i++) {
 	
 			
 		UControllerIcon* icon = CreateWidget<UControllerIcon>(GetWorld(), ControllerWidget);
-		icon->IconControllerID = ConnectedDevices[i].GetId();
+		//icon->IconControllerID = ConnectedDevices[i].GetId();
 		icon->SetPlayerControllerIndex(i);
 		Controllers.Add(icon);
 		DefaultControllerBox->AddChild(icon);
-		icon->Platform = CreatePlayerID(i);
+		icon->Platform = ConnectedDevices[i];
+		//icon->Platform = CreatePlayerID(i);
 			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
 
@@ -70,7 +73,6 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 	
 	IconToMove->CurrentPosition = FMath::Clamp(IconToMove->CurrentPosition + MoveChange, 0, 2);
 
-
 	switch (IconToMove->CurrentPosition)
 	{
 	case 0:
@@ -78,6 +80,7 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 		if (!Player1Box->HasAnyChildren()) {
 			IconToMove->RemoveFromParent();
 			Player1Box->AddChild(IconToMove);
+			
 		}
 		break;
 	case 1:
@@ -116,6 +119,7 @@ void UControllerSelectWidget::ConfirmCharacters()
 			UGameplayStatics::GetPlayerControllerFromID(GetWorld(), 1)->GetLocalPlayer()->SetPlatformUserId(p2);
 		//instance->Server_SetControllerID(1, p2);
 		instance->Server_SetControllerPlatform(1, p2);
+
 	}
 
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
@@ -124,6 +128,8 @@ void UControllerSelectWidget::ConfirmCharacters()
 FPlatformUserId UControllerSelectWidget::GetPlatformFromBox(UVerticalBox* VertBox)
 {
 	if (VertBox->HasAnyChildren()) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Has Children %i"), VertBox->GetChildrenCount()));
+
 		if (UControllerIcon* con = Cast<UControllerIcon>(VertBox->GetChildAt(0))) {
 			return con->Platform;
 		}
@@ -141,10 +147,10 @@ FPlatformUserId UControllerSelectWidget::CreatePlayerID(int index)
 
 	for (FPlatformUserId id : PlatformIDs) {
 		if (id.GetInternalId() == index) {
-			/*if (index > 0) {
-				return CreatePlayerID(index--);
-			}*/
-			FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(index - 1);
+			TArray<FPlatformUserId> ConnectedDevices;
+			int32 DeviceCount = UInputDeviceLibrary::GetAllActiveUsers(ConnectedDevices);
+
+			FPlatformUserId createdID = FPlatformUserId::CreateFromInternalId(FMath::WrapExclusive(index -1, 0, DeviceCount));
 			PlatformIDs.Add(createdID);
 
 			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player %i Set to %i"), index, createdID.GetInternalId()));

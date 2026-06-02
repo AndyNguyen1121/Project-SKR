@@ -21,6 +21,8 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetPlayerControllerIndex(int index);
 
+	int GetControllerIndex() { return PlayerControllerIndex; }
+
 protected:
 	UPROPERTY(BlueprintReadOnly, meta = (BindWidget))
 	class UImage* ControllerIcon;

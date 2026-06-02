@@ -65,6 +65,7 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 {
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Backing")));
 
 	switch (UI->GetSelectState(Number))
 	{
@@ -72,16 +73,13 @@ void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 		switch (GameState->GetGameType())
 		{
 		case EGameType::Online:
-			if (!UI->GetPlayerLockinStatus(0))
-				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
+			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
 			break;
 		case EGameType::Local:
-			if (!UI->GetPlayerLockinStatus(Number))
-				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
+			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
 			break;
 		case EGameType::Training:
-			if (!UI->GetPlayerLockinStatus(0))
-				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), TrainingPrevious);
+			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), TrainingPrevious);
 			OnDoneWithPlayer.ExecuteIfBound(false, this);
 			break;
 		default:
@@ -96,9 +94,6 @@ void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 		break;
 	case ECharacterSelectState::Ready:
 		UI->RemoveConfirmWidget(Number);
-		//if (UI->GetSelectState(Number) == ECharacterSelectState::Ready) {
-			//UI->LockInCharacter(Number, false);
-		//}
 		break;
 	default:
 		break;

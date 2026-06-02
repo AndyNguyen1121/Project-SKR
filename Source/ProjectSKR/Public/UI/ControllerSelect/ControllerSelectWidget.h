@@ -17,6 +17,8 @@ class PROJECTSKR_API UControllerSelectWidget : public UUserWidget
 protected:
 	void NativeConstruct() override;
 
+	//bool MatchesAnyPlatforms();
+
 public:
 	UFUNCTION()
 	void MoveController(int MoveChange, class UControllerIcon* IconToMove);

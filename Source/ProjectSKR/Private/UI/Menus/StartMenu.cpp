@@ -13,7 +13,29 @@
 #include "TimerManager.h"
 
 
+void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
+{
+	//UGameplayStatics::GetPlayerController(GetWorld(), id.GetInternalId())->GetLocalPlayer()->SetPlatformUserId(LocalControllers[0]->GetPlatformUserId());
+	//UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetLocalPlayer()
+	//LocalControllers[0]->GetLocalPlayer()->SetPlatformUserId(id);
 
+	/*for (size_t i = LocalControllers.Num(); i > i; i--) {
+		if (LocalControllers[i]->GetPlatformUserId() != id) {
+			APlayerController* con = LocalControllers[i];
+			LocalControllers.RemoveAt(i);
+			con->Destroy();
+		}
+	}*/
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Ending id %i"), id.GetInternalId()));
+
+
+	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
+	Menu->SetPlayerCon(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id));
+	Menu->AddToViewport();
+
+	RemoveFromParent();
+	//Destruct();
+}
 
 
 void UStartMenu::NativeConstruct()
@@ -28,9 +50,6 @@ void UStartMenu::NativeConstruct()
 	}
 
 	
-	
-	
-	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 		TArray<FPlatformUserId> ConnectedDevices;
 		int32 DeviceCount = UInputDeviceLibrary::GetAllActiveUsers(ConnectedDevices);
 		FActorSpawnParameters Params;
@@ -43,7 +62,8 @@ void UStartMenu::NativeConstruct()
 
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i Controllers"), DeviceCount));
 		for (size_t i = 0; i < DeviceCount && i < 4; i++) {
-			AStartMainPawn* pawn = GetWorld()->SpawnActor<AStartMainPawn>(PawnClass, FTransform(), Params);
+			AStartMainPawn* pawn = GetWorld()->SpawnActor<AStartMainPawn>(PawnClass);
+			//, FTransform(), Params
 			//pawn->PlatformID = FPlatformUserId::CreateFromInternalId(i);
 			pawn->PlatformID = ConnectedDevices[i];
 			pawn->OnComplete.BindDynamic(this, &UStartMenu::CompleteSelect);
@@ -53,28 +73,44 @@ void UStartMenu::NativeConstruct()
 			LocalControllers[i]->Possess(pawn);
 
 			LocalControllers[i]->SetInputMode(mode);
-			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i Controllers"), DeviceCount));
 		}
-		});
-	
+
 }
 
-void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
-{
-	UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetLocalPlayer()->SetPlatformUserId(id);
-	
-	/*for (size_t i = LocalControllers.Num(); i > i; i--) {
-		if (LocalControllers[i]->GetPlatformUserId() != id) {
-			APlayerController* con = LocalControllers[i];
-			LocalControllers.RemoveAt(i);
-			con->Destroy();
-		}
-	}*/
 
-	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
-	Menu->SetPlayerCon(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id));
-	Menu->AddToViewport();
 
-	RemoveFromParent();
-	//Destruct();
-}
+//GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
+/*	TArray<FPlatformUserId> ConnectedDevices;
+	int32 DeviceCount = UInputDeviceLibrary::GetAllActiveUsers(ConnectedDevices);
+
+	if (ConnectedDevices.IsEmpty()) { GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Controllers"))); return; }
+	FActorSpawnParameters Params;
+	FInputModeGameAndUI mode;
+
+	mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	//mode.SetWidgetToFocus(GetAccessibleWidget());
+	mode.SetHideCursorDuringCapture(true);
+
+	//&& i < 4
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i Controllers"), DeviceCount));
+	for (size_t i = 0; i < DeviceCount; i++) {
+		AStartMainPawn* pawn = GetWorld()->SpawnActor<AStartMainPawn>(PawnClass, FTransform(), Params);
+		//
+		//pawn->PlatformID = FPlatformUserId::CreateFromInternalId(i);
+		LocalControllers.Add(UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), ConnectedDevices[i]));
+		pawn->PlatformID = ConnectedDevices[i];
+
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Device %i at index %i"), ConnectedDevices[i].GetInternalId(), i));
+
+		pawn->OnComplete.BindDynamic(this, &UStartMenu::CompleteSelect);
+		//LocalControllers.Add(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), pawn->PlatformID));
+
+		LocalControllers[i]->Possess(pawn);
+		//UGameplayStatics::GetPlayerControllerFromID(GetWorld(), pawn->PlatformID)->Possess(pawn);
+
+		//UGameplayStatics::GetPlayerControllerFromID(GetWorld(), pawn->PlatformID)->SetInputMode(mode);
+		//if(LocalControllers[i] != nullptr)
+		//LocalControllers[i]->SetInputMode(mode);
+	}
+	//});
+*/

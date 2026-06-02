@@ -87,9 +87,11 @@ void UCharacterSelectUI::NativeConstruct() {
 
 	GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
 
-		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1 && GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
+		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1) {
 			//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
 			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
+		}
+		if (GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
 		
@@ -99,6 +101,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		ACharacterSelectPawn* Player1Pawn;
 		ACharacterSelectPawn* Player2Pawn;
 		FInputModeGameAndUI mode;
+		mode.ShouldFlushInputOnViewportFocus();
 
 		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
 		
@@ -111,7 +114,6 @@ void UCharacterSelectUI::NativeConstruct() {
 		switch (SelectType)
 		{
 		case EGameType::Local:
-
 			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(1));
 
 			Player2Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);

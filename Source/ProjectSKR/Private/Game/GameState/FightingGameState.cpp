@@ -288,6 +288,7 @@ void AFightingGameState::HandleRematch()
 
 	FInputModeGameAndUI input;
 	input.SetWidgetToFocus(widget->GetCachedWidget());
+	input.ShouldFlushInputOnViewportFocus();
 
 	if (IsValid(p1)) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Valid p1")));

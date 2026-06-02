@@ -16,7 +16,7 @@ void UMainMenu::NativeConstruct()
 	//if (GameState->GetCurrentGameState() != EGameState::Playing) {
 		GameState->UpdateGameState(EGameState::Menu);
 		LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
-		OnlineButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
+		OnlineButton->OnClicked.AddDynamic(this, &UMainMenu::SelectOnline);
 		TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
 	//}
 	//else {
@@ -65,15 +65,18 @@ void UMainMenu::SelectItem()
 
 void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 {
-	this->PlayerCon = playerCon;
+	PlayerCon = playerCon;
 	FInputModeGameAndUI mode;
 
-	//mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
-	mode.SetWidgetToFocus(this->GetAccessibleWidget());
+	mode.SetLockMouseToViewportBehavior(EMouseLockMode::LockAlways);
+	mode.SetWidgetToFocus(GetAccessibleWidget());
+	mode.SetHideCursorDuringCapture(true);
 	PlayerCon->SetInputMode(mode);
 
 	TArray<UWidget*> AllChildren;
 	WidgetTree->GetAllWidgets(AllChildren);
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Menu Platform %i"), playerCon->GetLocalPlayer()->GetPlatformUserId().GetInternalId()));
 
 	for (UWidget* child : AllChildren) {
 		if (UButton* b = Cast<UButton>(child)) {
@@ -82,7 +85,7 @@ void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 		}
 	}
 
-	if(AStartMainPawn * pawn = Cast<AStartMainPawn>(UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetPawn())) {
+	if(AStartMainPawn * pawn = Cast<AStartMainPawn>(playerCon->GetPawn())) {
 		pawn->mainMenu = this;
 		Buttons[0]->SetStyle(FocusedStyle);
 		//Buttons[0]->SetUserFocus(PlayerCon);
