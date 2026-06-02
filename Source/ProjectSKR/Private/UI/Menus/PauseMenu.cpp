@@ -95,5 +95,6 @@ void UPauseMenu::MovePlayerBy(int MoveBy)
 }
 
 void UPauseMenu::SelectItem() {
-	ResumeGame();
+
+	Buttons[PlayerPosition]->OnClicked.Broadcast();
 }

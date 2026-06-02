@@ -5,6 +5,8 @@
 #include "Kismet/GameplayStatics.h"
 #include "Components/Button.h"
 #include "Game/GameState/FightingGameState.h"
+#include "Game/GameInstance/FightingGameInstance.h"
+
 
 void URematchWidget::NativeConstruct()
 {
@@ -37,6 +39,7 @@ void URematchWidget::CharacterSelect()
 
 void URematchWidget::MainMenu()
 {
+	
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), MainMenuWorld);
 }

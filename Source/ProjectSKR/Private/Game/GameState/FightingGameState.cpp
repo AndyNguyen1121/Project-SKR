@@ -186,7 +186,8 @@ void AFightingGameState::HandlePlayerJoined()
 		//LocallyControlledPlayer->BattleUI->StartRoundTimer(RoundStartTime);
 		//IsRunning = true;
 		
-		ElapsedTime = RoundStartTime;
+		//if (ElapsedTime == 0) { 
+			ElapsedTime = RoundStartTime; 
 		UpdateGameState(EGameState::Playing);
 		if (IsRunning)
 		{

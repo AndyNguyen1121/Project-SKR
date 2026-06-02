@@ -17,10 +17,15 @@ void UControllerSelectWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	//instance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(-1));
+
+	//instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(-1));
+
 	TArray<FInputDeviceId> ConnectedDevices;
 	int32 DeviceCount = UInputDeviceLibrary::GetAllConnectedInputDevices(ConnectedDevices);
 	
-	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	
 	//UInputDeviceLibrary::GetAll
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));
 	/*for (int j = 0; j < DeviceCount; j++) {

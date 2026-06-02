@@ -52,7 +52,7 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 void AStartMainPawn::BackSelect(const FInputActionValue& Value)
 {
 	if (!IsValid(mainMenu)) {
-		UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
+		//UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
 		return;
 	}
 	Super::BackSelect(Value);

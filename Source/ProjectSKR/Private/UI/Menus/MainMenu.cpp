@@ -13,11 +13,18 @@ void UMainMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
 	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
-	GameState->UpdateGameState(EGameState::Menu);
+	//if (GameState->GetCurrentGameState() != EGameState::Playing) {
+		GameState->UpdateGameState(EGameState::Menu);
+		LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
+		OnlineButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
+		TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
+	//}
+	//else {
+		//RemoveFromParent();
+	//}
 
-	OnlineButton->OnClicked.AddDynamic(this, &UMainMenu::SelectOnline);
-	LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
-	TrainingButton->OnClicked.AddDynamic(this, &UMainMenu::SelectTraining);
+	//OnlineButton->OnClicked.AddDynamic(this, &UMainMenu::SelectOnline);
+	
 
 }
 
@@ -70,7 +77,8 @@ void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 
 	for (UWidget* child : AllChildren) {
 		if (UButton* b = Cast<UButton>(child)) {
-			Buttons.Add(b);
+			if(b->GetIsEnabled())
+				Buttons.Add(b);
 		}
 	}
 

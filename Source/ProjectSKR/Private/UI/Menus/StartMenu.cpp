@@ -53,6 +53,7 @@ void UStartMenu::NativeConstruct()
 			LocalControllers[i]->Possess(pawn);
 
 			LocalControllers[i]->SetInputMode(mode);
+			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i Controllers"), DeviceCount));
 		}
 		});
 	
@@ -75,5 +76,5 @@ void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
 	Menu->AddToViewport();
 
 	RemoveFromParent();
-	Destruct();
+	//Destruct();
 }

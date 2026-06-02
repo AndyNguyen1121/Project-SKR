@@ -107,7 +107,7 @@ private:
 	FVector LastNonZeroDirectionToEnemy;
 
 	UPROPERTY(EditDefaultsOnly)
-	float RoundStartTime = 99;
+	float RoundStartTime = 300;
 
 	UPROPERTY(Replicated, BlueprintGetter = GetRoundTime)
 	float ElapsedTime = 0;
