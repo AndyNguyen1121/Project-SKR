@@ -51,7 +51,7 @@ void UFightingGameInstance::Server_SetPlayerChromaByIndex_Implementation(int Pla
 
 void UFightingGameInstance::PlaySoundFromInstance(USoundBase* sound)
 {
-	UGameplayStatics::PlaySound2D(GetWorld(), sound);
+	UGameplayStatics::SpawnSound2D(GetWorld(), sound);
 }
 
 FCharacterChromaData UFightingGameInstance::GetChromaData(int PlayerIndex)

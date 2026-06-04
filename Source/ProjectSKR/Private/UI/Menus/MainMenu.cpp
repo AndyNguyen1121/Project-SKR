@@ -36,28 +36,28 @@ void UMainMenu::NativeConstruct()
 FTimerHandle handle;
 void UMainMenu::SelectOnline()
 {
-	//GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
+	GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
 		GameState->SetGameType(EGameType::Online);
 		OnPlayModeSelected.Broadcast(EGameType::Online);
-	//	}, 1, false, .5);
+	}, 1, false, .5);
 }
 
 void UMainMenu::SelectLocal()
 {
 	//GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
-	//GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
+	GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
 		GameState->SetGameType(EGameType::Local);
 		OnPlayModeSelected.Broadcast(EGameType::Local);
-	//	}, 1, false, .5);
+	}, 1, false, .5);
 }
 
 void UMainMenu::SelectTraining()
 {
 	
-	//GetWorld()->GetTimerManager().SetTimer(handle,[this](){
+	GetWorld()->GetTimerManager().SetTimer(handle,[this](){
 		GameState->SetGameType(EGameType::Training);
 		OnPlayModeSelected.Broadcast(EGameType::Training);
-	//	},1,false, .5);
+	},1,false, .5);
 }
 
 void UMainMenu::MoveSelect(int MoveBy)
@@ -75,8 +75,8 @@ void UMainMenu::MoveSelect(int MoveBy)
 void UMainMenu::SelectItem()
 {
 	//ClickButtonSound->Start
-	//UGameplayStatics::PlaySound2D(GetWorld(), ClickButtonSound);
-	instance->PlaySoundFromInstance(ClickButtonSound);
+	UGameplayStatics::PlaySound2D(GetWorld(), ClickButtonSound);
+	//instance->PlaySoundFromInstance(ClickButtonSound);
 	
 	Buttons[PlayerPosition]->OnClicked.Broadcast();
 	//Buttons[PlayerPosition]->GetStyle().ClickedSlateSound;
