@@ -64,4 +64,7 @@ protected:
 	FButtonStyle UnFocusedStyle;
 
 	APlayerController* PlayerCon;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	class UMetaSoundSource* ClickButtonSound;
 };

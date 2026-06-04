@@ -8,6 +8,8 @@
 #include "Components/Widget.h"
 #include "UI/Menus/StartMainPawn.h"
 #include "GameFramework/Pawn.h"
+#include "MetasoundSource.h"
+#include "Sound/SoundBase.h"
 
 void UMainMenu::NativeConstruct()
 {
@@ -59,7 +61,11 @@ void UMainMenu::MoveSelect(int MoveBy)
 
 void UMainMenu::SelectItem()
 {
+	ClickButtonSound->AddPlayingSource();
+	//ClickButtonSound->Start
+	UGameplayStatics::PlaySound2D(GetWorld(), ClickButtonSound, 1, 1);
 	Buttons[PlayerPosition]->OnClicked.Broadcast();
+	//Buttons[PlayerPosition]->OnClick
 }
 
 
