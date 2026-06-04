@@ -115,10 +115,10 @@ void ABoxBase::DisableActor()
 
 	DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
 
-	/*if (BoxCollider->IsValidLowLevel() && BoxCollider->IsRegistered())
+	if (BoxCollider->IsValidLowLevel() && BoxCollider->IsRegistered())
 	{
 		BoxCollider->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	}*/
+	}
 
 	SetActorEnableCollision(false);
 	SetActorHiddenInGame(true);
@@ -215,15 +215,7 @@ void ABoxBase::OnRep_BoxEnabled()
 void ABoxBase::Server_SetBoxEnabled_Implementation(bool Enable)
 {
 	bBoxEnabled = Enable;
-
-	if (bBoxEnabled)
-	{
-		EnableActor();
-	}
-	else
-	{
-		DisableActor();
-	}
+	OnRep_BoxEnabled();
 }
 
 
