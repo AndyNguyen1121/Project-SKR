@@ -8,13 +8,16 @@
 #include "Components/Widget.h"
 #include "UI/Menus/StartMainPawn.h"
 #include "GameFramework/Pawn.h"
-#include "MetasoundSource.h"
+#include "TimerManager.h"
 #include "Sound/SoundBase.h"
+#include "Game/GameInstance/FightingGameInstance.h"
+
 
 void UMainMenu::NativeConstruct()
 {
 	Super::NativeConstruct();
 	GameState = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
+	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	//if (GameState->GetCurrentGameState() != EGameState::Playing) {
 		GameState->UpdateGameState(EGameState::Menu);
 		LocalButton->OnClicked.AddDynamic(this, &UMainMenu::SelectLocal);
@@ -30,28 +33,38 @@ void UMainMenu::NativeConstruct()
 
 }
 
+FTimerHandle handle;
 void UMainMenu::SelectOnline()
 {
-	GameState->SetGameType(EGameType::Online);
-	OnPlayModeSelected.Broadcast(EGameType::Online);
+	//GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
+		GameState->SetGameType(EGameType::Online);
+		OnPlayModeSelected.Broadcast(EGameType::Online);
+	//	}, 1, false, .5);
 }
 
 void UMainMenu::SelectLocal()
 {
-	GameState->SetGameType(EGameType::Local);
-	OnPlayModeSelected.Broadcast(EGameType::Local);
+	//GetWorld()->GetTimerManager().SetTimerForNextTick([this]() {
+	//GetWorld()->GetTimerManager().SetTimer(handle, [this]() {
+		GameState->SetGameType(EGameType::Local);
+		OnPlayModeSelected.Broadcast(EGameType::Local);
+	//	}, 1, false, .5);
 }
 
 void UMainMenu::SelectTraining()
 {
-	GameState->SetGameType(EGameType::Training);
-	OnPlayModeSelected.Broadcast(EGameType::Training);
+	
+	//GetWorld()->GetTimerManager().SetTimer(handle,[this](){
+		GameState->SetGameType(EGameType::Training);
+		OnPlayModeSelected.Broadcast(EGameType::Training);
+	//	},1,false, .5);
 }
 
 void UMainMenu::MoveSelect(int MoveBy)
 {
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Moved %i"), PlayerPosition));
 	Buttons[PlayerPosition]->SetStyle(UnFocusedStyle);
+	//Buttons[PlayerPosition]->Appear(Buttons[PlayerPosition]->GetStyle().Normal);
 
 	PlayerPosition = FMath::WrapExclusive<int>(PlayerPosition + MoveBy, 0, Buttons.Num());
 
@@ -61,10 +74,12 @@ void UMainMenu::MoveSelect(int MoveBy)
 
 void UMainMenu::SelectItem()
 {
-	ClickButtonSound->AddPlayingSource();
 	//ClickButtonSound->Start
-	UGameplayStatics::PlaySound2D(GetWorld(), ClickButtonSound, 1, 1);
+	//UGameplayStatics::PlaySound2D(GetWorld(), ClickButtonSound);
+	instance->PlaySoundFromInstance(ClickButtonSound);
+	
 	Buttons[PlayerPosition]->OnClicked.Broadcast();
+	//Buttons[PlayerPosition]->GetStyle().ClickedSlateSound;
 	//Buttons[PlayerPosition]->OnClick
 }
 

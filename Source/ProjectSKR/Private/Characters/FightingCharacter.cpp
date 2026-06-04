@@ -623,15 +623,20 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::Menu:
 		CustomTimeDilation = 0;
+		//StopAnimMontage();
+		//Animation
 		break;
 	case EGameState::PreRound:
 		CustomTimeDilation = 0;
+		//StopAnimMontage();
 		break;
 	case EGameState::WaitingForConnection:
 		CustomTimeDilation = 0;
+		//StopAnimMontage();
 		break;
 	case EGameState::Paused:
 		CustomTimeDilation = 0;
+		//StopAnimMontage();
 		//GEngine->AddOnScreenDebugMessage(-1, 7, FColor::Cyan, FString::Printf(TEXT("Paused")));
 		//InputManager->SetActive(false);
 		break;
@@ -639,6 +644,7 @@ void AFightingCharacter::OnGamestateChanged(EGameState NewState)
 		break;
 	case EGameState::EndRound:
 		CustomTimeDilation = 0;
+		//StopAnimMontage();
 	default:
 		break;
 	}

@@ -66,5 +66,7 @@ protected:
 	APlayerController* PlayerCon;
 
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
-	class UMetaSoundSource* ClickButtonSound;
+	class USoundBase* ClickButtonSound;
+
+	class UFightingGameInstance* instance;
 };

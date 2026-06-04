@@ -39,6 +39,9 @@ public:
 	UFUNCTION(Server, Reliable)
 	void Server_SetPlayerChromaByIndex(int PlayerIndex, FCharacterChromaData ChromaData);
 
+	UFUNCTION()
+	void PlaySoundFromInstance(class USoundBase* sound);
+
 	FCharacterChromaData GetChromaData(int PlayerIndex);
 
 	UFUNCTION()
