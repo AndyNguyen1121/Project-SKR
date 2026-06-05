@@ -127,7 +127,7 @@ void UCharacterCombatManager::HandleStunDuration()
 
 	UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
 
-	if (RecoveryAnimFrames == CurrentStunDuration)
+	if (RecoveryAnimFrames <= CurrentStunDuration)
 	{
 		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
 		{
