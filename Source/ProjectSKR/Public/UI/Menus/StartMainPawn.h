@@ -24,6 +24,7 @@ public:
 
 protected:
 	void BeginPlay() override;
+	virtual void PossessedBy(AController* NewController) override;
 
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
@@ -33,6 +34,10 @@ protected:
 	void MoveUp(const FInputActionValue& Value);
 	void MoveDown(const FInputActionValue& Value);
 
+	void OnMenuChange(EMenuSatus Status) override;
+
+public:
+	void SetMenuRef(class UMainMenu* MainMenu);
 
 protected:
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
@@ -42,12 +47,15 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* PauseAction;
 
+	class AMenusFightingGameState* menuState;
+
 public:
 	UPROPERTY(BlueprintReadOnly)
 	FPlatformUserId PlatformID;
 
 	UPROPERTY(BlueprintReadOnly)
 	class UFightingGameInstance* Instance;
+
 
 	UPROPERTY(EditDefaultsOnly)
 	TSoftObjectPtr<UWorld> LevelToOpen;

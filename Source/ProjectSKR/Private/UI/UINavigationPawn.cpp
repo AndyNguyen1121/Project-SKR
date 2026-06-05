@@ -17,7 +17,10 @@ void AUINavigationPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	
+	MenuState = Cast<AMenusFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
+	if (MenuState) {
+		MenuState->OnMenuChange.AddDynamic(this, &AUINavigationPawn::OnMenuChange);
+	}
 }
 
 void AUINavigationPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -34,6 +37,14 @@ void AUINavigationPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputCo
 	if (UEnhancedInputComponent* input = Cast<UEnhancedInputComponent>(PlayerInputComponent)) {
 		
 		AssignBinds(input);
+	}
+}
+
+void AUINavigationPawn::Destroyed()
+{
+	if (MenuState && !IsDestoryed) {
+		IsDestoryed = true;
+		MenuState->RemoveController(this);
 	}
 }
 
@@ -57,12 +68,29 @@ void AUINavigationPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 }
 
 void AUINavigationPawn::ConfirmSelect(const FInputActionValue& Value) {
-	
+	if (MenuState) {
+		MenuState->PlaySound(SelectSound);
+	}
 }
 
 void AUINavigationPawn::BackSelect(const FInputActionValue& Value) {
 
-	if (PreviousLevel.IsNull()) { return; }
-	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
+	if (MenuState == nullptr) {
+		if (PreviousLevel.IsNull()) 
+			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
+		return;
+	}
+	MenuState->PlaySound(BackSound);
+	MenuState->ChangeMenuState(BackStatus);
 }
 
+void AUINavigationPawn::OnMenuChange(EMenuSatus Status)
+{
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("from state parent")));
+
+	if (Status != MenuType) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Destroying %s"), *GetFName().ToString()));
+		MenuState->OnMenuChange.RemoveDynamic(this, &AUINavigationPawn::OnMenuChange);
+		Destroy();
+	}
+}

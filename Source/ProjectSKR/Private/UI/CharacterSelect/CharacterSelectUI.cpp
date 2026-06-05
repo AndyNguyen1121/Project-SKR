@@ -18,6 +18,7 @@
 #include "TimerManager.h"
 #include "UI/CharacterSelect/CharacterChromaManager.h"
 #include "Math/UnrealMathUtility.h"
+#include "Game/GameState/MenusFightingGameState.h"
 //#include "Components/GridSlot.h"
 
 
@@ -94,8 +95,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		if (GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
 		}
-		
-		SelectType = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
+		Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->GetGameType();
 
 		FActorSpawnParameters params;
 		ACharacterSelectPawn* Player1Pawn;

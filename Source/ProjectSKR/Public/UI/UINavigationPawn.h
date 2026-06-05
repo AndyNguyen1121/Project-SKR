@@ -7,7 +7,9 @@
 #include "EnhancedInputSubsystems.h"
 #include "EnhancedInputComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/GameState/MenusFightingGameState.h"
 #include "UINavigationPawn.generated.h"
+
 
 UCLASS()
 class PROJECTSKR_API AUINavigationPawn : public APawn
@@ -23,6 +25,8 @@ protected:
 	virtual void BeginPlay() override;
 
 	void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override;
+
+	void Destroyed() override;
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
@@ -37,8 +41,12 @@ protected:
 	virtual void ConfirmSelect(const FInputActionValue& Value);
 	UFUNCTION(BlueprintCallable)
 	virtual void BackSelect(const FInputActionValue& Value);
+	UFUNCTION()
+	virtual void OnMenuChange(EMenuSatus Status);
 
 protected:
+	UPROPERTY(EditDefaultsOnly)
+	EMenuSatus MenuType;
 	UPROPERTY(BlueprintReadOnly, EditDefaultsOnly)
 	class UInputMappingContext* InputMapping;
 
@@ -52,4 +60,17 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Levels To Open")
 	TSoftObjectPtr<UWorld> PreviousLevel;
+
+	class AMenusFightingGameState* MenuState;
+
+	UPROPERTY(EditDefaultsOnly)
+	EMenuSatus BackStatus;
+
+	UPROPERTY(EditDefaultsOnly, Category = "SFX")
+	class USoundBase* SelectSound;
+	UPROPERTY(EditDefaultsOnly, Category = "SFX")
+	class USoundBase* BackSound;
+
+public:
+	bool IsDestoryed = false;
 };
