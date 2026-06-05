@@ -11,6 +11,9 @@
 #include "GameFramework/PlayerController.h"
 #include "UI/Menus/MainMenu.h"
 #include "TimerManager.h"
+#include "Game/GameState/MenusFightingGameState.h"
+#include <Blueprint/WidgetLayoutLibrary.h>
+
 
 
 void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
@@ -21,21 +24,39 @@ void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
 
 	/*for (size_t i = LocalControllers.Num(); i > i; i--) {
 		if (LocalControllers[i]->GetPlatformUserId() != id) {
-			APlayerController* con = LocalControllers[i];
-			LocalControllers.RemoveAt(i);
-			con->Destroy();
+			LocalControllers[i]->Destroy();
 		}
 	}*/
+	/*for (APlayerController* playCon : LocalControllers) {
+		if(playCon != con)
+			playCon->Destroy();
+	}*/
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Ending id %i"), id.GetInternalId()));
-
+	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->Server_SetControllerPlatform(0, id);
 
 	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
-	Menu->SetPlayerCon(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id));
-	Menu->AddToViewport();
+	//if (!IsValid(Menu)) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("no menu")));
+	//}
 
-	RemoveFromParent();
-	//Destruct();
+	if (AMenusFightingGameState* state = Cast<AMenusFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))) {
+		state->AddUIController(con);
+		//state->AddUIController(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id), 0);
+		state->ChangeMenuState(EMenuSatus::MainMenu);
+	}
+	RemoveFromViewport();
+	//UWidgetLayoutLibrary::RemoveAllWidgets(this);
+	
+	Menu->AddToViewport();
+	Menu->SetPlayerCon(con);
+
+	//RemoveFromParent();
+	//if (!IsValid(Menu)) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("no menu")));
+	//}
+	Destruct();
 }
+
 
 
 void UStartMenu::NativeConstruct()

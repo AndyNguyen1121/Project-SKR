@@ -107,6 +107,10 @@ protected:
 
 	TSubclassOf<class AFightingCharacter> CharacterClass;
 	
+	UPROPERTY(EditDefaultsOnly)
+	USoundBase* RightMoveSound;
+	UPROPERTY(EditDefaultsOnly)
+	USoundBase* LeftMoveSound;
 
 	UPROPERTY(meta = (BindWidget))
 	class UTextBlock* ChromaNameDisplay;
@@ -119,5 +123,6 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	class UButton* RightButton;
 
-	
+private:
+	class AMenusFightingGameState* MenuState;
 };

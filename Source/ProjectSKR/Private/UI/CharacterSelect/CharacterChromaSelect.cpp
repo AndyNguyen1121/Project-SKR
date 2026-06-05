@@ -7,12 +7,16 @@
 #include "Components/Button.h"
 #include "Components/Image.h"
 #include "UI/CharacterSelect/ChromaDataTable.h"
+#include "Game/GameState/MenusFightingGameState.h"
+#include "Kismet/GameplayStatics.h"
 
 
 
 void UCharacterChromaSelect::NativeConstruct()
 {
 	Super::NativeConstruct();
+
+	MenuState = Cast<AMenusFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
 }
 
 void UCharacterChromaSelect::SetIsLockedIn(ECharacterSelectState NewState)
@@ -66,10 +70,17 @@ void UCharacterChromaSelect::ChangePosition(int Position, int MoveDirection)
 {
 	SelectedColor = Position;
 	
+	//UGameplayStatics::PlaySound2D(GetWorld(), MoveDirection > 0 ? RightMoveSound : LeftMoveSound);
 	if (MoveDirection > 0) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Move Right")));
+		//MenuState->PlaySound(RightMoveSound);
+
 		RightButton->OnClicked.Broadcast();
 	}
 	else if (MoveDirection < 0) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Move Left")));
+		MenuState->PlaySound(LeftMoveSound);
+
 		LeftButton->OnClicked.Broadcast();
 	}
 }

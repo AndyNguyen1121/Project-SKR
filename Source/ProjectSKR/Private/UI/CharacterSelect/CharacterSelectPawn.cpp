@@ -4,6 +4,8 @@
 #include "UI/CharacterSelect/CharacterSelectPawn.h"
 #include "Game/GameState/FightingGameState.h"
 #include "UI/CharacterSelect/CharacterChromaManager.h"
+#include "Game/GameState/MenusFightingGameState.h"
+
 
 // Sets default values
 ACharacterSelectPawn::ACharacterSelectPawn()
@@ -20,6 +22,9 @@ void ACharacterSelectPawn::BeginPlay()
 	
 	if (AFightingGameState* state = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))) {
 		GameState = state;
+	}
+	if (MenuState) {
+		MenuState->AddUIController(this);
 	}
 }
 
@@ -55,6 +60,12 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 		OnDoneWithPlayer.ExecuteIfBound(true, this);
 		break;
 	case ECharacterSelectState::Ready:
+		if (MenuState) {
+			if (MenuState->GetGameType() == EGameType::Online) {
+				MenuState->ChangeMenuState(EMenuSatus::ServerBrowser);
+				return;
+			}
+		}
 		UI->FinishedWithCharacterSelect();
 		break;
 	default:
@@ -67,19 +78,36 @@ void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 {
 	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Backing")));
 
+	MenuState->PlaySound(BackSound);
+
 	switch (UI->GetSelectState(Number))
 	{
 	case ECharacterSelectState::Character:
+		UI->RemoveFromParent();
 		switch (GameState->GetGameType())
 		{
 		case EGameType::Online:
-			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
+			if (MenuState) {
+				MenuState->ChangeMenuState(EMenuSatus::MainMenu);
+			}
+			else 
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), OnlinePrevious);
+
 			break;
 		case EGameType::Local:
-			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
+			if (MenuState) {
+				MenuState->ChangeMenuState(EMenuSatus::ControllerSelect);
+			}
+			else 
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), PreviousLevel);
 			break;
 		case EGameType::Training:
-			UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), TrainingPrevious);
+			if (MenuState) {
+				MenuState->ChangeMenuState(EMenuSatus::MainMenu);
+			}
+			else {
+				UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), TrainingPrevious);
+			}
 			OnDoneWithPlayer.ExecuteIfBound(false, this);
 			break;
 		default:

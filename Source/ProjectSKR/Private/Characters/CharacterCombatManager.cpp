@@ -127,7 +127,7 @@ void UCharacterCombatManager::HandleStunDuration()
 
 	UCharacterStateMachineManager* StateMachine = FightingCharacterOwner->GetStateMachineManager();
 
-	if (RecoveryAnimFrames == CurrentStunDuration)
+	if (RecoveryAnimFrames >= CurrentStunDuration)
 	{
 		if (StateMachine->GetCurrentReactionState() == EReactionState::ERS_KnockDown)
 		{
@@ -639,8 +639,11 @@ void UCharacterCombatManager::ProcessDamage(const FAttackAttributes& AttackAttri
 	{
 		FightingCharacterOwner->GetAudioManager()->Multicast_PlayBlockSFX(AttackAttributes.HitBoxType);
 	}
-
-	Multicast_OnUpdateComboCount();
+	
+	if (!AttackIsBlocked)
+	{
+		Multicast_OnUpdateComboCount();
+	}
 	FightingCharacterOwner->bGravityEffectActive = false;
 }
 

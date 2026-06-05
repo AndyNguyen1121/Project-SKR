@@ -11,6 +11,8 @@
 class AFightingCharacter;
 enum class EGameState : uint8;
 enum class EGameType : uint8;
+enum class EMenuSatus : uint8;
+
 //struct FCharacterChromaData;
 
 UCLASS()

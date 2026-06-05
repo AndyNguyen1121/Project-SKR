@@ -69,4 +69,5 @@ protected:
 	class USoundBase* ClickButtonSound;
 
 	class UFightingGameInstance* instance;
+
 };

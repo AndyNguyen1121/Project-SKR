@@ -10,6 +10,7 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "GameFramework/InputDeviceLibrary.h"
 #include "TimerManager.h"
+#include <Blueprint/WidgetLayoutLibrary.h>
 
 
 
@@ -18,6 +19,7 @@ void UControllerSelectWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Controller Widget")));
 	//instance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(-1));
 
 	//instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(-1));
@@ -103,6 +105,8 @@ void UControllerSelectWidget::MoveController(int MoveChange, UControllerIcon* Ic
 
 void UControllerSelectWidget::ConfirmCharacters()
 {
+	RemoveFromParent();
+	//UWidgetLayoutLibrary::RemoveAllWidgets(this);
 	FPlatformUserId p1 = GetPlatformFromBox(Player1Box);
 	FPlatformUserId p2 = GetPlatformFromBox(Player2Box);
 	//UFightingGameInstance* instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
@@ -122,6 +126,7 @@ void UControllerSelectWidget::ConfirmCharacters()
 
 	}
 
+	Destruct();
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("Player 1 platform %i, Player 2 platform %i"), p1.GetInternalId(), p2.GetInternalId()));
 }
 
