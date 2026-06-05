@@ -4,6 +4,9 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Characters/FightingCharacter.h"
 #include "GameFramework/CheatManager.h"
+#include "Sound/SoundBase.h"
+#include "Kismet/GameplayStatics.h"
+
 //#include "UI/CharacterSelect/CharacterChromaSelect.h"
 
 
@@ -44,6 +47,11 @@ void UFightingGameInstance::Server_SetPlayerChromaByIndex_Implementation(int Pla
 {
 	if (PlayerIndex == 0) { Player1ChromaData = ChromaData; }
 	if (PlayerIndex == 1) { Player2ChromaData = ChromaData; }
+}
+
+void UFightingGameInstance::PlaySoundFromInstance(USoundBase* sound)
+{
+	UGameplayStatics::SpawnSound2D(GetWorld(), sound);
 }
 
 FCharacterChromaData UFightingGameInstance::GetChromaData(int PlayerIndex)

@@ -11,6 +11,8 @@
 class AFightingCharacter;
 enum class EGameState : uint8;
 enum class EGameType : uint8;
+enum class EMenuSatus : uint8;
+
 //struct FCharacterChromaData;
 
 UCLASS()
@@ -38,6 +40,9 @@ public:
 
 	UFUNCTION(Server, Reliable)
 	void Server_SetPlayerChromaByIndex(int PlayerIndex, FCharacterChromaData ChromaData);
+
+	UFUNCTION()
+	void PlaySoundFromInstance(class USoundBase* sound);
 
 	FCharacterChromaData GetChromaData(int PlayerIndex);
 

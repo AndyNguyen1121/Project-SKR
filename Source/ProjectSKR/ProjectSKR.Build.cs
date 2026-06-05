@@ -10,7 +10,7 @@ public class ProjectSKR : ModuleRules
 	
 		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput", "AdvancedSessions", "AdvancedSteamSessions", "UMG", "Slate", "SlateCore", "Niagara", "InputDevice" });
 
-		PrivateDependencyModuleNames.AddRange(new string[] {  });
+		PrivateDependencyModuleNames.AddRange(new string[] { "MetasoundEngine" });
 
         if (Target.bBuildEditor)
         {

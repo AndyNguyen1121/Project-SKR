@@ -13,6 +13,14 @@ AControllerSelectPawn::AControllerSelectPawn()
 
 }
 
+void AControllerSelectPawn::BeginPlay()
+{
+	Super::BeginPlay();
+	if (MenuState) {
+		MenuState->AddUIController(this);
+	}
+}
+
 void AControllerSelectPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 {
 	Super::AssignBinds(PlayerInput);
@@ -31,39 +39,6 @@ void AControllerSelectPawn::MoveIconLeft(const FInputActionValue& Value)
 	OnMoveValue.ExecuteIfBound(-1, ControllerToMove);
 }
 
-// Called when the game starts or when spawned
-/*void AControllerSelectPawn::BeginPlay()
-{
-	Super::BeginPlay();
-	
-}
-
-void AControllerSelectPawn::PossessedBy(AController* NewController)
-{
-	Super::PossessedBy(NewController);
-
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Binding")));
-
-	APlayerController* PlayerController = Cast<APlayerController>(GetController());
-
-	if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(PlayerController->GetLocalPlayer())) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Sub")));
-		Subsystem->ClearAllMappings();
-		Subsystem->AddMappingContext(InputMapping, 0);
-	}
-}
-
-// Called every frame
-void AControllerSelectPawn::Tick(float DeltaTime)
-{
-	Super::Tick(DeltaTime);
-
-}
-
-void AControllerSelectPawn::MoveIconBy(int MoveBy)
-{
-	OnMoveValue.ExecuteIfBound(MoveBy, ControllerToMove);
-}*/
 
 void AControllerSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 {
@@ -71,6 +46,11 @@ void AControllerSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 	
 	OnConfirm.ExecuteIfBound();
 	//FTimerManager::SetTimerForNextTick([this]() {
+	if (MenuState) {
+		//Destroy();
+		MenuState->ChangeMenuState(EMenuSatus::CharacterSelect);
+	}
+	else
 		UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), AfterControllerSelect);
 		//});
 }
@@ -78,5 +58,6 @@ void AControllerSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 void AControllerSelectPawn::BackSelect(const FInputActionValue& Value)
 {
 	Super::BackSelect(Value);
+	//Destroy();
 }
 

@@ -64,4 +64,10 @@ protected:
 	FButtonStyle UnFocusedStyle;
 
 	APlayerController* PlayerCon;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
+	class USoundBase* ClickButtonSound;
+
+	class UFightingGameInstance* instance;
+
 };

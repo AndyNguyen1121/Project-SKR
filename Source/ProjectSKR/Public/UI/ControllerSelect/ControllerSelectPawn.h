@@ -21,6 +21,8 @@ public:
 	AControllerSelectPawn();
 
 protected:
+	void BeginPlay() override;
+
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
 protected:
@@ -32,17 +34,12 @@ protected:
 	
 	void ConfirmSelect(const FInputActionValue& Value) override;
 	void BackSelect(const FInputActionValue& Value) override;
-	//UFUNCTION(BlueprintCallable)
-	/*void MoveIconBy(int MoveBy);
-	UFUNCTION(BlueprintCallable)
-	void ConfirmSelect();*/
 
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveRightAction;
 	UPROPERTY(EditAnywhere, Category = "Key Binds")
 	class UInputAction* MoveLeftAction;
 	
-
 public:
 	FOnMoveValue OnMoveValue;
 

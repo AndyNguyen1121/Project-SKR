@@ -6,6 +6,8 @@
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "EnhancedInputComponent.h"
 #include "UI/Menus/MainMenu.h"
+#include "Game/GameState/MenusFightingGameState.h"
+
 
 
 // Sets default values
@@ -22,6 +24,15 @@ void AStartMainPawn::BeginPlay()
 	Super::BeginPlay();
 	
 	Instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
+
+}
+
+void AStartMainPawn::PossessedBy(AController* NewController)
+{
+	Super::PossessedBy(NewController);
+
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Possessed by %s"), *NewController->GetFName().ToString()));
+
 }
 
 
@@ -52,10 +63,11 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 void AStartMainPawn::BackSelect(const FInputActionValue& Value)
 {
 	if (!IsValid(mainMenu)) {
-		//UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
+		UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
 		return;
 	}
-	Super::BackSelect(Value);
+	//mainMenu->RemoveFromViewport();
+	//Super::BackSelect(Value);
 }
 
 void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
@@ -63,12 +75,35 @@ void AStartMainPawn::MoveUp(const FInputActionValue& Value) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Up")));
 		mainMenu->MoveSelect(-1);
 	}
+	else {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("No Main Menu on %s"), *GetFName().ToString()));
+	}
 }
 void AStartMainPawn::MoveDown(const FInputActionValue& Value) {
 	if (IsValid(mainMenu)) {
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Down")));
 		mainMenu->MoveSelect(1);
 	}
+	else {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("No Main Menu on %s"), *GetFName().ToString()));
+	}
+}
+
+void AStartMainPawn::OnMenuChange(EMenuSatus Status)
+{
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Blue, FString::Printf(TEXT("Changing")));
+
+	if (Status != EMenuSatus::MainMenu && Status != EMenuSatus::Options) {
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Destroying")));
+
+		//MenuState->OnMenuChange.RemoveDynamic(this, &AStartMainPawn::OnMenuChange);
+		Destroy();
+	}
+}
+
+void AStartMainPawn::SetMenuRef(UMainMenu* MainMenu)
+{
+	mainMenu = MainMenu;
 }
 
 
