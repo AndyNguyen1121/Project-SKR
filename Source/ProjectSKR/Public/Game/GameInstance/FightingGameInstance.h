@@ -60,12 +60,6 @@ public:
 	UFUNCTION(BlueprintCallable)
 	void SetMenuStatus(EMenuSatus newStatus); 
 
-	UFUNCTION(BlueprintCallable, BlueprintPure)
-	int GetControllerID(int PlayerIndex);
-
-	UFUNCTION(Server, Reliable)
-	void Server_SetControllerID(int PlayerIndex, int ControllerID);
-
 
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	FPlatformUserId GetControllerPlatform(int PlayerIndex);
@@ -81,16 +75,7 @@ protected:
 	TSubclassOf<class AFightingCharacter> Player2Character;
 
 	UPROPERTY(Replicated, BlueprintReadWrite)
-	int Player1ControllerID = -1;
-
-	UPROPERTY(Replicated, BlueprintReadWrite)
-	int Player2ControllerID = -1;
-
-	UPROPERTY(Replicated, BlueprintReadWrite)
-	FPlatformUserId Player1Platform;
-
-	UPROPERTY(Replicated, BlueprintReadWrite)
-	FPlatformUserId Player2Platform;
+	TArray<FPlatformUserId> PlayerPlatforms;
 
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	FCharacterChromaData Player1ChromaData;

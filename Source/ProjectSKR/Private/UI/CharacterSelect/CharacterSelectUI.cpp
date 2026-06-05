@@ -56,7 +56,6 @@ void UCharacterSelectUI::NativeConstruct() {
 	for (size_t i = 0; i < NumberOfPlayers; i++) {
 		
 
-		FString name = FString::Printf(TEXT("Players%iHover"), i);
 		UPlayerCharacterHover* hover = WidgetTree->ConstructWidget<UPlayerCharacterHover>(UPlayerCharacterHover::StaticClass(), FName(*FString::Printf(TEXT("Player%iHover"), i)));
 		Players.Add(hover);
 		UGridSlot* c = CharacterGrid->AddChildToGrid(hover, 0, 0);
@@ -103,7 +102,7 @@ void UCharacterSelectUI::NativeConstruct() {
 		FInputModeGameAndUI mode;
 		mode.ShouldFlushInputOnViewportFocus();
 
-		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
+		//UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), GameInstance->GetControllerPlatform(0));
 		
 		Player1Pawn = GetWorld()->SpawnActor<ACharacterSelectPawn>(PlayerToSpawn, FTransform(), params);
 		Player1Pawn->Number = 0;

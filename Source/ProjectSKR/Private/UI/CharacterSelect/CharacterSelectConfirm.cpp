@@ -11,6 +11,6 @@ void UCharacterSelectConfirm::NativeConstruct()
 
 void UCharacterSelectConfirm::DoneWithCharacterSelect()
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Done with select")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Done with select")));
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), LevelToOpen);
 }

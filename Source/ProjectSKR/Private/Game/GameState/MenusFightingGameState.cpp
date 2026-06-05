@@ -20,6 +20,7 @@ void AMenusFightingGameState::BeginPlay()
 	}
 	else {
 		CreateWidget(GetWorld(), EnumWidgets[(int)CurrentMenu])->AddToViewport();
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Making")));
 	}
 	//Cast<UFightingGameInstance>
 	
@@ -159,14 +160,14 @@ void AMenusFightingGameState::ManageMainMenuSetup(UUserWidget* menu, AStartMainP
 	
 	//AStartMainPawn* p = GetWorld()->SpawnActor<AStartMainPawn>(MainMenuPawn, FTransform(), SpawnParams);
 
-	if(IsValid(p))
+	/*if (IsValid(p))
 		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Not Valid From pawn")));
 
 	else
 		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid From pawn")));
-	return;
+	return;*/
 
-	APlayerController* con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(0));
+	APlayerController* con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(2));
 	con->Possess(p);
 	AddUIController(con, 0);
 
@@ -196,10 +197,10 @@ void AMenusFightingGameState::ManageMainMenuSetup(UUserWidget* menu)
 		return;
 	}
 
-	APlayerController* con = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(0));
+	APlayerController* con = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(2));
 	if (!IsValid(con)) {
 		
-		con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(0));
+		con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(2));
 		if (!IsValid(con)) {
 			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Controller")));
 			return;

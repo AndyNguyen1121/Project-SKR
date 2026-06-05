@@ -29,7 +29,8 @@ void UFightingGameInstance::Init()
 {
 	Super::Init();
 
-	MenuStatus = EMenuSatus::StartScreen;
+	
+	//MenuStatus = EMenuSatus::StartScreen;
 }
 
 void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -81,37 +82,25 @@ TSubclassOf<class AFightingCharacter> UFightingGameInstance::GetPlayerPawn(int I
 	return TSubclassOf<class AFightingCharacter>();
 }
 
-
-void UFightingGameInstance::Server_SetControllerID_Implementation(int PlayerIndex, int ControllerID)
-{
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));
-	if (PlayerIndex == 0) { Player1ControllerID = ControllerID; }
-	if (PlayerIndex == 1) { Player2ControllerID = ControllerID; }
-}
-
 void UFightingGameInstance::SetMenuStatus(EMenuSatus newStatus)
 {
 	MenuStatus = newStatus;
 }
 
-int UFightingGameInstance::GetControllerID(int PlayerIndex)
-{
-	if (PlayerIndex == 0) { return Player1ControllerID; }
-	if (PlayerIndex == 1) { return Player2ControllerID; }
-	return -1;
-}
-
 FPlatformUserId UFightingGameInstance::GetControllerPlatform(int PlayerIndex)
 {
-	if (PlayerIndex == 0) { return Player1Platform; }
-	if (PlayerIndex == 1) { return Player2Platform; }
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("NO PLATFORM for index: %i"), PlayerIndex));
-	return FPlatformUserId::CreateFromInternalId(-1);
+	
+	return (PlayerIndex < PlayerPlatforms.Num()) ? PlayerPlatforms[PlayerIndex] : FPlatformUserId::CreateFromInternalId(-1);
 }
 
 void UFightingGameInstance::Server_SetControllerPlatform_Implementation(int PlayerIndex, FPlatformUserId Platform)
 {
-	if (PlayerIndex == 0) { Player1Platform = Platform; }
-	if (PlayerIndex == 1) { Player2Platform = Platform; }
+	//if (PlayerIndex == 0) { Player1Platform = Platform; }
+	//if (PlayerIndex == 1) { Player2Platform = Platform; }
+	if (PlayerPlatforms.Num() < 2) {
+		PlayerPlatforms.SetNum(3);
+	}
+
+	PlayerPlatforms[PlayerIndex] = Platform;
 }
 

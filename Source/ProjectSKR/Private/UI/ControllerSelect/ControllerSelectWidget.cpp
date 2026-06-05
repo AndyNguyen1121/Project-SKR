@@ -19,7 +19,6 @@ void UControllerSelectWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Controller Widget")));
 	//instance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(-1));
 
 	//instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(-1));
@@ -51,15 +50,18 @@ void UControllerSelectWidget::NativeConstruct()
 		icon->Platform = ConnectedDevices[i];
 		//icon->Platform = CreatePlayerID(i);
 			//icon->Platform = FPlatformUserId::CreateFromInternalId(i);
-		UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
+		APlayerController* con = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), icon->Platform);
+		if (!con) {
+			con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), icon->Platform);
+		}
 
 		AControllerSelectPawn* pawn = GetWorld()->SpawnActor<AControllerSelectPawn>(ControllerPawn, FTransform(), Params);
 		pawn->ControllerToMove = Controllers[i];
 		pawn->OnMoveValue.BindDynamic(this, &UControllerSelectWidget::MoveController);
 		pawn->OnConfirm.BindDynamic(this, &UControllerSelectWidget::ConfirmCharacters);
 
-		UGameplayStatics::GetPlayerController(GetWorld(), i)->Possess(pawn);
-		UGameplayStatics::GetPlayerController(GetWorld(), i)->SetInputMode(mode);
+		con->Possess(pawn);
+		con->SetInputMode(mode);
 			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player %i platform %i"), i, icon->Platform.GetInternalId()));
 		
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Number of Devices %i"), DeviceCount));

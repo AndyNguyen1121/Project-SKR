@@ -18,7 +18,7 @@
 
 void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
 {
-	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->Server_SetControllerPlatform(0, id);
+	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->Server_SetControllerPlatform(2, id);
 
 	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
 	

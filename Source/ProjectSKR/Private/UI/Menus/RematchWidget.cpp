@@ -27,14 +27,16 @@ void URematchWidget::NativeConstruct()
 void URematchWidget::Rematch()
 {
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::PreRound);
-	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->SetMenuStatus(EMenuSatus::MainMenu);
-	//UGameplayStatics::Open
+	//Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->SetMenuStatus(EMenuSatus::MainMenu);
+
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), RematchWorld);
 }
 
 void URematchWidget::CharacterSelect()
 {
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
+	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->SetMenuStatus(EMenuSatus::CharacterSelect);
+
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), CharacterSelectWorld);
 }
 
@@ -42,6 +44,8 @@ void URematchWidget::MainMenu()
 {
 	
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
+	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->SetMenuStatus(EMenuSatus::MainMenu);
+
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), MainMenuWorld);
 }
 

@@ -17,7 +17,7 @@ void ALocalFightingGameMode::StartPlay()
 	APlayerController* PlayerOneController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(0));
 	APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(1));
 
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Player 1 Platform %i"), instance->GetControllerPlatform(0).GetInternalId()));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Player 1 Platform %i"), instance->GetControllerPlatform(0).GetInternalId()));
 
 	//UFightingGameInstance* instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	/*

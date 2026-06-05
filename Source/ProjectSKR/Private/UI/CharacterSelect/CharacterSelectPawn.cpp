@@ -76,7 +76,7 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 
 void ACharacterSelectPawn::BackSelect(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Backing")));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Backing")));
 
 	MenuState->PlaySound(BackSound);
 

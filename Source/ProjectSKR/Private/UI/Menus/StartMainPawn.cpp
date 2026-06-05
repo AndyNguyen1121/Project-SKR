@@ -66,8 +66,8 @@ void AStartMainPawn::BackSelect(const FInputActionValue& Value)
 		UKismetSystemLibrary::QuitGame(GetWorld(), GetWorld()->GetFirstPlayerController(), EQuitPreference::Quit, true);
 		return;
 	}
-	//mainMenu->RemoveFromViewport();
-	//Super::BackSelect(Value);
+	mainMenu->RemoveFromParent();
+	Super::BackSelect(Value);
 }
 
 void AStartMainPawn::MoveUp(const FInputActionValue& Value) {

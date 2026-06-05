@@ -113,13 +113,6 @@ void UMainMenu::SelectItem()
 void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 {
 	
-	if (playerCon->GetPawn() == nullptr) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("no menu")));
-	}
-	else {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("has menu")));
-	}
-	
 	PlayerCon = playerCon;
 	FInputModeGameAndUI mode;
 
@@ -146,9 +139,5 @@ void UMainMenu::SetPlayerCon(APlayerController* playerCon)
 
 		pawn->SetMenuRef(this);
 		Buttons[0]->SetStyle(FocusedStyle);
-		//Buttons[0]->SetUserFocus(PlayerCon);
-		if (pawn->mainMenu == nullptr) {
-			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("No Menu")));
-		}
 	}
 }
