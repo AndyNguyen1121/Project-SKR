@@ -157,4 +157,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly)
 	TSubclassOf<class ARematchPawn> RematchPawn;
 
+
+
 };

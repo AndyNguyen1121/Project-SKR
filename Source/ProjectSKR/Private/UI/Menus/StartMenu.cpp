@@ -18,42 +18,20 @@
 
 void UStartMenu::CompleteSelect(FPlatformUserId id, APlayerController* con)
 {
-	//UGameplayStatics::GetPlayerController(GetWorld(), id.GetInternalId())->GetLocalPlayer()->SetPlatformUserId(LocalControllers[0]->GetPlatformUserId());
-	//UGameplayStatics::GetPlayerController(GetWorld(), 0)->GetLocalPlayer()
-	//LocalControllers[0]->GetLocalPlayer()->SetPlatformUserId(id);
-
-	/*for (size_t i = LocalControllers.Num(); i > i; i--) {
-		if (LocalControllers[i]->GetPlatformUserId() != id) {
-			LocalControllers[i]->Destroy();
-		}
-	}*/
-	/*for (APlayerController* playCon : LocalControllers) {
-		if(playCon != con)
-			playCon->Destroy();
-	}*/
-	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Ending id %i"), id.GetInternalId()));
 	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->Server_SetControllerPlatform(0, id);
 
 	Menu = CreateWidget<UMainMenu>(GetWorld(), MainMenuWidget);
-	//if (!IsValid(Menu)) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("no menu")));
-	//}
+	
 
 	if (AMenusFightingGameState* state = Cast<AMenusFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))) {
 		state->AddUIController(con);
-		//state->AddUIController(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), id), 0);
 		state->ChangeMenuState(EMenuSatus::MainMenu);
 	}
-	RemoveFromViewport();
-	//UWidgetLayoutLibrary::RemoveAllWidgets(this);
+	RemoveFromParent();
 	
 	Menu->AddToViewport();
 	Menu->SetPlayerCon(con);
 
-	//RemoveFromParent();
-	//if (!IsValid(Menu)) {
-		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("no menu")));
-	//}
 	Destruct();
 }
 
@@ -64,12 +42,6 @@ void UStartMenu::NativeConstruct()
 	Super::NativeConstruct();
 
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::Menu);
-
-	UFightingGameInstance* in = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
-	if (in->SavedGameState != EGameState::None && in->GetControllerPlatform(0) != -1) {
-		//CompleteSelect(in->GetControllerPlatform(0));
-	}
-
 	
 		TArray<FPlatformUserId> ConnectedDevices;
 		int32 DeviceCount = UInputDeviceLibrary::GetAllActiveUsers(ConnectedDevices);
@@ -84,8 +56,7 @@ void UStartMenu::NativeConstruct()
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Found %i Controllers"), DeviceCount));
 		for (size_t i = 0; i < DeviceCount && i < 4; i++) {
 			AStartMainPawn* pawn = GetWorld()->SpawnActor<AStartMainPawn>(PawnClass);
-			//, FTransform(), Params
-			//pawn->PlatformID = FPlatformUserId::CreateFromInternalId(i);
+	
 			pawn->PlatformID = ConnectedDevices[i];
 			pawn->OnComplete.BindDynamic(this, &UStartMenu::CompleteSelect);
 			UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), pawn->PlatformID);

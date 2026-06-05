@@ -6,6 +6,7 @@
 #include "GameFramework/CheatManager.h"
 #include "Sound/SoundBase.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/GameState/MenusFightingGameState.h"
 
 //#include "UI/CharacterSelect/CharacterChromaSelect.h"
 
@@ -27,6 +28,8 @@ void UFightingGameInstance::Server_SetPlayer2Character_Implementation(AFightingC
 void UFightingGameInstance::Init()
 {
 	Super::Init();
+
+	MenuStatus = EMenuSatus::StartScreen;
 }
 
 void UFightingGameInstance::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -84,6 +87,11 @@ void UFightingGameInstance::Server_SetControllerID_Implementation(int PlayerInde
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player %i Set to Device %i"), PlayerIndex, ControllerID));
 	if (PlayerIndex == 0) { Player1ControllerID = ControllerID; }
 	if (PlayerIndex == 1) { Player2ControllerID = ControllerID; }
+}
+
+void UFightingGameInstance::SetMenuStatus(EMenuSatus newStatus)
+{
+	MenuStatus = newStatus;
 }
 
 int UFightingGameInstance::GetControllerID(int PlayerIndex)

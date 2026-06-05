@@ -21,6 +21,7 @@ protected:
 	void AssignBinds(class UEnhancedInputComponent* PlayerInput) override;
 
 	void ConfirmSelect(const FInputActionValue& Value) override;
+	void BackSelect(const FInputActionValue& Value) override;
 
 	void MoveUp(const FInputActionValue& Value);
 	void MoveDown(const FInputActionValue& Value);

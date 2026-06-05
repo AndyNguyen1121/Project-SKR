@@ -14,8 +14,14 @@ void AMenusFightingGameState::BeginPlay()
 {
 	Super::BeginPlay();
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Making")));
-	CreateWidget(GetWorld(), EnumWidgets[(int)CurrentMenu])->AddToViewport();
-
+	//CreateWidget(GetWorld(), EnumWidgets[(int)CurrentMenu])->AddToViewport();
+	if (instance) {
+		ChangeMenuState(instance->GetMenuStatus());
+	}
+	else {
+		CreateWidget(GetWorld(), EnumWidgets[(int)CurrentMenu])->AddToViewport();
+	}
+	//Cast<UFightingGameInstance>
 	
 	//if ();
 }
@@ -25,6 +31,14 @@ void AMenusFightingGameState::ChangeMenuState(EMenuSatus Status)
 	if (CurrentMenu == Status) { return; }
 
 	OnMenuChange.Broadcast(Status);
+	
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Status %s"), *UEnum::GetValueAsString(Status)));
+
+	if (EnumWidgets[(int)Status] == nullptr) {
+		CurrentMenu = Status;
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("NoWidget")));
+		return;
+	}
 
 	UUserWidget* widget = CreateWidget(GetWorld(), EnumWidgets[(int)Status]);
 
@@ -39,18 +53,14 @@ void AMenusFightingGameState::ChangeMenuState(EMenuSatus Status)
 	case EMenuSatus::MainMenu:
 		if (CurrentMenuControllers.IsEmpty() || ! Cast<AStartMainPawn>(CurrentMenuControllers[0])) {
 			
-			if (MainMenuPawn == nullptr) {
-				GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Pawn class issue")));
-
-			}
-			FActorSpawnParameters SpawnParams;
-			SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-			AStartMainPawn* p = GetWorld()->SpawnActor<AStartMainPawn>(MainMenuPawn.Get(), FTransform(), SpawnParams);
-
-			ManageMainMenuSetup(widget, p);
-			CurrentMenu = Status;
-			OnMenuChange.Broadcast(CurrentMenu);
-			return;
+			ManageMainMenuSetup(widget);
+			//FActorSpawnParameters SpawnParams;
+			//SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+			//AStartMainPawn* p = GetWorld()->SpawnActor<AStartMainPawn>(MainMenuPawn.Get(), FTransform(), SpawnParams);
+			//ManageMainMenuSetup(widget, p);
+			//CurrentMenu = Status;
+			//OnMenuChange.Broadcast(CurrentMenu);
+			//return;
 		}
 		
 		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Magenta, FString::Printf(TEXT("has controller %s"), *Cast<AStartMainPawn>(CurrentMenuControllers[0])->GetFName().ToString()));
@@ -68,8 +78,8 @@ void AMenusFightingGameState::ChangeMenuState(EMenuSatus Status)
 		break;
 	}
 	CurrentMenu = Status;
-	
-	widget->AddToViewport();
+	if(IsValid(widget))
+		widget->AddToViewport();
 
 }
 
@@ -171,6 +181,36 @@ void AMenusFightingGameState::ManageMainMenuSetup(UUserWidget* menu, AStartMainP
 	else
 		p->mainMenu->SetPlayerCon(Cast<APlayerController>(CurrentMenuControllers[0]->GetController()));*/
 	p->mainMenu->AddToViewport();
+}
+
+void AMenusFightingGameState::ManageMainMenuSetup(UUserWidget* menu)
+{
+
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+	AStartMainPawn* p = GetWorld()->SpawnActor<AStartMainPawn>(MainMenuPawn, FTransform(), SpawnParams);
+
+	if (!p) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Pawn Null")));
+		return;
+	}
+
+	APlayerController* con = UGameplayStatics::GetPlayerControllerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(0));
+	if (!IsValid(con)) {
+		
+		con = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->GetControllerPlatform(0));
+		if (!IsValid(con)) {
+			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, FString::Printf(TEXT("Not Valid Controller")));
+			return;
+		}
+	}
+	con->Possess(p);
+	AddUIController(con, 0);
+
+	p->mainMenu = Cast<UMainMenu>(menu);
+	p->mainMenu->SetPlayerCon(con);
+
 }
 
 void AMenusFightingGameState::PlaySound(USoundBase* sound) {

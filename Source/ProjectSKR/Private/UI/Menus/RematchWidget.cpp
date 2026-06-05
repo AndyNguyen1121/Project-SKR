@@ -6,6 +6,7 @@
 #include "Components/Button.h"
 #include "Game/GameState/FightingGameState.h"
 #include "Game/GameInstance/FightingGameInstance.h"
+#include "Game/GameState/MenusFightingGameState.h"
 
 
 void URematchWidget::NativeConstruct()
@@ -26,7 +27,7 @@ void URematchWidget::NativeConstruct()
 void URematchWidget::Rematch()
 {
 	Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()))->UpdateGameState(EGameState::PreRound);
-
+	Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()))->SetMenuStatus(EMenuSatus::MainMenu);
 	//UGameplayStatics::Open
 	UGameplayStatics::OpenLevelBySoftObjectPtr(GetWorld(), RematchWorld);
 }

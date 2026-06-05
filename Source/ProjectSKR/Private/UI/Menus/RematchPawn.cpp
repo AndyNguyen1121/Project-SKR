@@ -18,11 +18,17 @@ void ARematchPawn::AssignBinds(UEnhancedInputComponent* PlayerInput)
 	
 	PlayerInput->BindAction(MoveUpAction, ETriggerEvent::Started, this, &ARematchPawn::MoveUp);
 	PlayerInput->BindAction(MoveDownAction, ETriggerEvent::Started, this, &ARematchPawn::MoveDown);
+	//PlayerInput->RemoveActionBinding(BackAction, EInputEvent::IE_Pressed);
 }
 
 void ARematchPawn::ConfirmSelect(const FInputActionValue& Value)
 {
+	UGameplayStatics::PlaySound2D(GetWorld(), SelectSound);
 	Rematch->SelectButton();
+}
+
+void ARematchPawn::BackSelect(const FInputActionValue& Value)
+{
 }
 
 void ARematchPawn::MoveUp(const FInputActionValue& Value)

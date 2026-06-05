@@ -10,13 +10,14 @@
  * 
  */
 UENUM(Blueprintable)
-enum class EMenuSatus : uint8{
-	StartScreen = 0,
-	MainMenu = 1,
-	Options = 2,
-	ControllerSelect = 3,
-	CharacterSelect = 4,
-	ServerBrowser = 5,
+enum class EMenuSatus : uint8 {
+	None = 0,
+	StartScreen = 1,
+	MainMenu = 2,
+	Options = 3,
+	ControllerSelect = 4,
+	CharacterSelect = 5,
+	ServerBrowser = 6
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnMenuChange, EMenuSatus, NewStatus);
@@ -53,6 +54,7 @@ private:
 	int HasControllerClass(UClass* ClassToCheck);
 
 	void ManageMainMenuSetup(UUserWidget* menu, class AStartMainPawn* p);
+	void ManageMainMenuSetup(UUserWidget* menu);
 
 protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintGetter = GetCurrentStatus)

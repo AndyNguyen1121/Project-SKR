@@ -29,6 +29,7 @@ void APauseWidgetNav::MoveDown(const FInputActionValue& Value) {
 
 void APauseWidgetNav::Unpause(const FInputActionValue& Value)
 {
+	UGameplayStatics::PlaySound2D(GetWorld(), BackSound);
 	PauseWidget->SelectItem();
 }
 
@@ -40,5 +41,12 @@ void APauseWidgetNav::ResumeFromOther()
 void APauseWidgetNav::ConfirmSelect(const FInputActionValue& Value)
 {
 	Super::ConfirmSelect(Value);
+	PauseWidget->SelectItem();
+	UGameplayStatics::PlaySound2D(GetWorld(), SelectSound);
+}
+
+void APauseWidgetNav::BackSelect(const FInputActionValue& Value)
+{
+	UGameplayStatics::PlaySound2D(GetWorld(),BackSound);
 	PauseWidget->SelectItem();
 }

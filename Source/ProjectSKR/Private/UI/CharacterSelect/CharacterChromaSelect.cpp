@@ -72,13 +72,13 @@ void UCharacterChromaSelect::ChangePosition(int Position, int MoveDirection)
 	
 	//UGameplayStatics::PlaySound2D(GetWorld(), MoveDirection > 0 ? RightMoveSound : LeftMoveSound);
 	if (MoveDirection > 0) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Move Right")));
-		//MenuState->PlaySound(RightMoveSound);
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Move Right")));
+		MenuState->PlaySound(RightMoveSound);
 
 		RightButton->OnClicked.Broadcast();
 	}
 	else if (MoveDirection < 0) {
-		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Move Left")));
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Move Left")));
 		MenuState->PlaySound(LeftMoveSound);
 
 		LeftButton->OnClicked.Broadcast();

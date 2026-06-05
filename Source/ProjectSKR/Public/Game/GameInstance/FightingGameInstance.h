@@ -55,7 +55,11 @@ public:
 	UFUNCTION()
 	TSubclassOf<class AFightingCharacter> GetPlayerPawn(int Index);
 
-	
+	UFUNCTION(BlueprintCallable, BlueprintPure)
+	EMenuSatus GetMenuStatus() { return MenuStatus; }
+	UFUNCTION(BlueprintCallable)
+	void SetMenuStatus(EMenuSatus newStatus); 
+
 	UFUNCTION(BlueprintCallable, BlueprintPure)
 	int GetControllerID(int PlayerIndex);
 
@@ -94,9 +98,12 @@ protected:
 	UPROPERTY(Replicated, EditAnywhere, BlueprintReadWrite)
 	FCharacterChromaData Player2ChromaData;
 
+	UPROPERTY(EditDefaultsOnly)
+	EMenuSatus MenuStatus = (EMenuSatus)(1);
 public:
 	EGameState SavedGameState;
 	EGameType SavedGameType;
+	
 	
 	
 };
