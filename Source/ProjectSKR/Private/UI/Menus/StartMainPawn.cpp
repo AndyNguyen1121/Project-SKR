@@ -52,7 +52,7 @@ void AStartMainPawn::ConfirmSelect(const FInputActionValue& Value)
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Green, FString::Printf(TEXT("Got Confirm Input")));
 	if (!IsValid(mainMenu)) {
 		
-		Instance->Server_SetControllerPlatform(0, PlatformID);
+		Instance->Server_SetControllerPlatform(2, PlatformID);
 		OnComplete.ExecuteIfBound(PlatformID, Cast<APlayerController>(GetController()));
 	}
 	else {

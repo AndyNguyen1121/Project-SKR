@@ -90,7 +90,7 @@ void UFightingGameInstance::SetMenuStatus(EMenuSatus newStatus)
 FPlatformUserId UFightingGameInstance::GetControllerPlatform(int PlayerIndex)
 {
 	
-	return (PlayerIndex < PlayerPlatforms.Num()) ? PlayerPlatforms[PlayerIndex] : FPlatformUserId::CreateFromInternalId(-1);
+	return PlayerIndex < PlayerPlatforms.Num() ? PlayerPlatforms[PlayerIndex] : FPlatformUserId::CreateFromInternalId(-1);
 }
 
 void UFightingGameInstance::Server_SetControllerPlatform_Implementation(int PlayerIndex, FPlatformUserId Platform)
@@ -102,5 +102,8 @@ void UFightingGameInstance::Server_SetControllerPlatform_Implementation(int Play
 	}
 
 	PlayerPlatforms[PlayerIndex] = Platform;
+
+	//GEngine->AddOnScreenDebugMessage(-1, 10, FColor::Red, FString::Printf(TEXT("P%i Platform: %i, Set to %i"), (PlayerIndex+1), Platform.GetInternalId(), PlayerPlatforms[PlayerIndex].GetInternalId()));
+
 }
 

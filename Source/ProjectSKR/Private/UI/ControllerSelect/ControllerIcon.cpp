@@ -12,5 +12,5 @@ void UControllerIcon::NativeConstruct()
 void UControllerIcon::SetPlayerControllerIndex(int index)
 {
 	PlayerControllerIndex = index;
-	//PlayerNumber->SetText(FText::FromString(FString::Printf(TEXT("P%i"), PlayerControllerIndex+1)));
+	PlayerNumber->SetText(FText::FromString(FString::Printf(TEXT("P%i"), PlayerControllerIndex+1)));
 }

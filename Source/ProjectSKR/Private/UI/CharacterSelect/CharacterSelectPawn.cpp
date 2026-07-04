@@ -65,6 +65,9 @@ void ACharacterSelectPawn::ConfirmSelect(const FInputActionValue& Value)
 				MenuState->ChangeMenuState(EMenuSatus::ServerBrowser);
 				return;
 			}
+			if(MenuState->GetGameType() == EGameType::Training) {
+				Number = 0;
+			}
 		}
 		UI->FinishedWithCharacterSelect();
 		break;

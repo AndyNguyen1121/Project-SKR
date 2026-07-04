@@ -51,9 +51,17 @@ AActor* AFightingGameMode::ChoosePlayerStart_Implementation(AController* Player)
 
 void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 {
+	
+
 	if (PlayerStarts.IsEmpty() || PlayerStarts.Num() <= PlayersJoined) { return; }
 	if (instance->GetControllerPlatform(PlayersJoined) != -1 && Player->GetLocalPlayer()) {
 		Player->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(PlayersJoined));
+
+	}
+
+	if (UGameplayStatics::GetActorOfClass(GetWorld(), AFightingResetManager::StaticClass())) {
+		GetGameState<AFightingGameState>()->JoinPlayer(Player);
+		return;
 	}
 	/*else if (instance->GetControllerPlatform(PlayersJoined) == -1) {
 		FPlatformUserId id = FPlatformUserId::CreateFromInternalId(PlayersJoined);
@@ -65,10 +73,13 @@ void AFightingGameMode::SpawnPlayer(APlayerController* Player)
 	}*/
 
 	FInputModeGameOnly game;
-	
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Cyan, FString::Printf(TEXT("Player %i joined"), Player));
 
 	//PlayerStarts[PlayersJoined]->GetActorTransform()
 	FActorSpawnParameters params;
+
+	//GEngine->AddOnScreenDebugMessage(-1, 10, FColor::Magenta, FString::Printf(TEXT("P%i Class %s"), PlayersJoined + 1, *instance->GetPlayerPawn(PlayersJoined).Get()->GetFName().ToString()));
+
 	
 	AFightingCharacter* pawn = GetWorld()->SpawnActor<AFightingCharacter>(instance->GetPlayerPawn(PlayersJoined).Get(), PlayerStarts[PlayersJoined]->GetActorTransform(), params);
 	Player->UnPossess();

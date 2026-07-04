@@ -15,6 +15,7 @@
 #include "UI/Menus/RematchPawn.h"
 #include "TimerManager.h"
 #include "UI/CharacterSelect/CharacterChromaSelect.h"
+#include "Game/GameManagers/FightingResetManager.h"
 
 
 
@@ -82,21 +83,37 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 {
 	if (!IsValid(PlayerControllerOne))
 	{	
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, FString::Printf(TEXT("Player 1")));
+
 		PlayerControllerOne = Controller;
 		if (Controller->HasAuthority())
 			OnRep_PlayerJoined();
 	}
-	else
+	else 
 	{
+		//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Player 2")));
+
 		PlayerControllerTwo = Controller;
 		if (Controller->HasAuthority())
 			OnRep_PlayerJoined();
 	}
+	//else { return; }
 
 	if (instance == nullptr) {
 		instance = Cast<UFightingGameInstance>(UGameplayStatics::GetGameInstance(GetWorld()));
 	}
 	
+	ResetManager = Cast<AFightingResetManager>(UGameplayStatics::GetActorOfClass(GetWorld(), AFightingResetManager::StaticClass()));
+
+	//&& (!IsValid(Player1) || !IsValid(Player2))
+
+	if (IsValid(ResetManager) ) {
+		if (GameType == EGameType::Training || (IsValid(PlayerControllerOne) && IsValid(PlayerControllerTwo))) {
+			RoundStartManager();
+		}
+		return;
+	}
+
 	APawn* Pawn = Controller->GetPawnOrSpectator();
 	if (!Pawn)
 	{
@@ -141,6 +158,30 @@ void AFightingGameState::JoinPlayer(APlayerController* Controller)
 void AFightingGameState::SetGameType(EGameType gametype)
 {
 	GameType = gametype;
+}
+
+void AFightingGameState::RoundStartManager()
+{
+	//Will impement something like this so we can wait until both players have character info for online
+	/*if (!IsValid(PlayerControllerOne) || !IsValid(PlayerControllerTwo)) {
+		GetWorldTimerManager().SetTimerForNextTick([this]() {
+			RoundStartManager();
+			});
+		return;
+	}*/
+	ResetManager->SpawnPlayers(Player1, Player2);
+	PlayerControllerOne->Possess(Player1);
+	PlayerControllerTwo->Possess(Player2);
+	PlayerControllerOne->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(0));
+	PlayerControllerTwo->GetLocalPlayer()->SetPlatformUserId(instance->GetControllerPlatform(1));
+
+	if (Player1 && Player2) {
+		HandlePlayerJoined();
+	}
+
+	if (instance->SavedGameType == EGameType::Training) {
+		//Player2->UnPossessed();
+	}
 }
 
 void AFightingGameState::Multicast_ActivateThrowBreaks_Implementation()
@@ -244,7 +285,7 @@ void AFightingGameState::Tick(float DeltaTime)
 
 	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Is Ticking")));
 
-	if (IsRunning && HasAuthority()) {
+	if (GameType != EGameType::Training && IsRunning && HasAuthority()) {
 		ElapsedTime -= DeltaTime;
 	}
 }
@@ -313,6 +354,20 @@ void AFightingGameState::HandleRematch()
 	
 }
 
+void AFightingGameState::ResetRound()
+{
+	ElapsedTime = RoundStartTime;
+	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Reset")));
+
+	/*if (IsValid(Player1)) {
+		Player1->BattleUI->SetMaxTime(RoundStartTime);
+	}
+	if (IsValid(Player2)) {
+		Player2->BattleUI->SetMaxTime(RoundStartTime);
+	}*/
+	ResetManager->OnRoundReset.Broadcast();
+}
+
 void AFightingGameState::HandleNoConUIConnection()
 {
 	if (IsValid(Player1) && IsValid(Player2)) {
@@ -347,9 +402,8 @@ void AFightingGameState::BeginPlay()
 	if(instance->SavedGameState != EGameState::None) {
 		CurrentGameState = instance->SavedGameState;
 	}
-	//CurrentGameState = instance->SavedGameState;
-
-	//GEngine->AddOnScreenDebugMessage(-1, 5.0f, FColor::Purple, FString::Printf(TEXT("Saved: %s"), *UEnum::GetValueAsString(instance->SavedGameType)));
+	
+	//ResetManager = Cast<AFightingResetManager>(UGameplayStatics::GetActorOfClass(GetWorld(), AFightingResetManager::StaticClass()));
 }
 
 void AFightingGameState::ChangeCharacterInput_Implementation(bool IsEnabled)

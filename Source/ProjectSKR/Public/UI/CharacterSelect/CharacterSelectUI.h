@@ -93,6 +93,7 @@ public:
 	void FinishedWithCharacterSelect();
 
 	FOnSelectStateChange GetDelegate(int PlayerIndex);
+
 public:
 	class ACharacterChromaManager* ChromaManager;
 

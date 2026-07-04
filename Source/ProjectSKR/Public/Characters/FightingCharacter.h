@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Kismet/KismetMathLibrary.h"
+#include "Game/GameManagers/FightingResetManager.h"
 #include "FightingCharacter.generated.h"
 enum class ECharacterName : uint8;
 class UCharacterAudioManager;
@@ -212,7 +213,10 @@ public:
 
 	UFUNCTION()
 	class UDataTable* GetChromaData();
+
+	void HookupRest(FOnRoundReset& RoundResetDelegate, FTransform spawnPoint);
 	
+	void ResetRound();
 public:
 	UPROPERTY(EditAnywhere)
 	UInputMappingContext* InputMappingContext;
@@ -319,6 +323,8 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Chromas")
 	class UDataTable* ChromaDataTable;
+
+	FTransform StartLocation;
 
 private:
 	

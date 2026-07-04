@@ -78,6 +78,8 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, BlueprintGetter)
 	EGameType GetGameType() { return GameType; }
 
+	void RoundStartManager();
+
 	UFUNCTION(Server, Reliable)
 	void Server_ActivateThrowBreaks();
 
@@ -86,6 +88,7 @@ public:
 
 	void HandleRematch();
 
+	void ResetRound();
 private:
 	
 	UFUNCTION()
@@ -128,6 +131,8 @@ private:
 
 	UPROPERTY(Replicated)
 	bool bCanThrowBreak;
+
+	class AFightingResetManager* ResetManager;
 
 public:
 	UPROPERTY(Replicated, BlueprintAssignable)

@@ -4,18 +4,38 @@
 #include "Game/GameMode/LocalFightingGameMode.h"
 #include "Game/GameInstance/FightingGameInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "Game/GameState/FightingGameState.h"
+
 
 void ALocalFightingGameMode::StartPlay()
 {
 	Super::StartPlay();
 	
-	if (instance->GetControllerPlatform(0) == -1 && instance->GetControllerPlatform(1) == -1) {
-		instance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
-		instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
-	}
+	//AFightingGameState* gamestate = Cast<AFightingGameState>(UGameplayStatics::GetGameState(GetWorld()));
+	if (instance->SavedGameType != EGameType::Training) {
+		if (instance->GetControllerPlatform(0) == -1 && instance->GetControllerPlatform(1) == -1) {
+			instance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
+			instance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
+			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::White, FString::Printf(TEXT("No Vales")));
 
-	APlayerController* PlayerOneController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(0));
-	APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(1));
+
+		}
+
+		
+		APlayerController* PlayerOneController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(0));
+		APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(1));
+	}
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("P1 Platform: %i"), instance->GetControllerPlatform(0).GetInternalId()));
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("P2 Platform: %i"), instance->GetControllerPlatform(1).GetInternalId()));
+	/*
+	if (instance->SavedGameType != EGameType::Training)
+		
+	else
+		APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), instance->GetControllerPlatform(4));*/
+
+		//APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayer(GetWorld());
+		// APlayerController* PlayerTwoController = UGameplayStatics::CreatePlayerFromPlatformUser(GetWorld(), FPlatformUserId::CreateFromInternalId(-1));
+
 
 	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Player 1 Platform %i"), instance->GetControllerPlatform(0).GetInternalId()));
 

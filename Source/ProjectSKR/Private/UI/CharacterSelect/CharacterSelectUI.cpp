@@ -89,7 +89,7 @@ void UCharacterSelectUI::NativeConstruct() {
 
 		if (GameInstance->GetControllerPlatform(0).GetInternalId() == -1) {
 			//GEngine->AddOnScreenDebugMessage(-1, 10.0f, FColor::Red, FString::Printf(TEXT("both negative")));
-			GameInstance->Server_SetControllerPlatform(0, FPlatformUserId::CreateFromInternalId(0));
+			GameInstance->Server_SetControllerPlatform(0, GameInstance->GetControllerPlatform(2));
 		}
 		if (GameInstance->GetControllerPlatform(1).GetInternalId() == -1) {
 			GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId(1));
@@ -250,6 +250,10 @@ void UCharacterSelectUI::UpdateAllPlayerSelectStates(ECharacterSelectState NewSt
 
 void UCharacterSelectUI::FinishedWithCharacterSelect()
 {
+	if (SelectType == EGameType::Training) {
+		GameInstance->Server_SetControllerPlatform(0, GameInstance->GetControllerPlatform(0));
+		GameInstance->Server_SetControllerPlatform(1, FPlatformUserId::CreateFromInternalId( -1));
+	}
 	ConfirmWidget->FinishedCharacterSelect();
 }
 
@@ -257,6 +261,7 @@ FOnSelectStateChange UCharacterSelectUI::GetDelegate(int PlayerIndex)
 {
 	return SelectUpdatesDelegates[PlayerIndex];
 }
+
 
 void UCharacterSelectUI::CheckAllOverlap(int StartIndex)
 {

@@ -30,3 +30,5 @@ void ALocalFightingGameState::JoinPlayer(APlayerController* Controller)
 		BattleUI->RegisterPlayer2(Player2);
 	}
 }
+
+

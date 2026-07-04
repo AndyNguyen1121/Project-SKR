@@ -173,10 +173,11 @@ void AFightingCharacter::PossessedBy(AController* NewController)
 
 	if (AFightingGameState* GameState = Cast<AFightingGameState>(GetWorld()->GetGameState<AFightingGameState>()))
 	{
+		CachedGameState = GameState;
 		if (APlayerController* PlayerController = Cast<APlayerController>(NewController))
 		{
 			//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Orange, FString::Printf(TEXT("Joining")));
-			GameState->JoinPlayer(PlayerController);
+			//GameState->JoinPlayer(PlayerController);
 			PlayerController->ClientSetViewTarget(CachedCamera);
 		}
 	}
@@ -690,6 +691,33 @@ void AFightingCharacter::SetCameraTrackingActive(bool Active)
 UDataTable* AFightingCharacter::GetChromaData()
 {
 	return ChromaDataTable;
+}
+
+void AFightingCharacter::HookupRest(FOnRoundReset& RoundResetDelegate, FTransform spawnPoint)
+{
+	RoundResetDelegate.AddDynamic(this, &AFightingCharacter::ResetRound);
+
+	StartLocation = spawnPoint;
+}
+
+void AFightingCharacter::ResetRound()
+{
+	//SetActorLocation();
+	CancelAnimMontage();
+	SetActorTransform(StartLocation);
+
+	if (CombatManager)
+	{
+		CombatManager->bHitOpponent = false;
+	}
+
+	// Initialize health
+	if (HasAuthority())
+	{
+		Health = MaxHealth;
+	}
+	CustomTimeDilation = 1;
+	InitialGravityScale = GetCharacterMovement()->GravityScale;
 }
 
 void AFightingCharacter::Client_SetCameraTrackingActive_Implementation(bool Active)

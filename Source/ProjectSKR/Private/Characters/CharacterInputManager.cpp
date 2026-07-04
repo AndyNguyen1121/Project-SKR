@@ -265,7 +265,6 @@ int UCharacterInputManager::FindLastInput(EInputType InputType)
 
 void UCharacterInputManager::TriggerPause(const FInputActionValue& Value)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Pausing")));
 
 	if (FightingCharacterOwner->CachedGameState->GetGameType() != EGameType::Online) {
 		if (FightingCharacterOwner->CachedGameState->GetCurrentGameState() == EGameState::Paused) {
@@ -277,6 +276,19 @@ void UCharacterInputManager::TriggerPause(const FInputActionValue& Value)
 		}
 		
 	}
+}
+
+void UCharacterInputManager::ResetPositions(const FInputActionValue& Value)
+{
+	if (FightingCharacterOwner->CachedGameState->GetGameType() == EGameType::Training) {
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Yellow, FString::Printf(TEXT("Setting Reset")));
+		FightingCharacterOwner->CachedGameState->ResetRound();
+
+	}
+	//GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Emerald, FString::Printf(TEXT("Reseting Round")));
+
+
+	//
 }
 
 void UCharacterInputManager::ConsumeInput(const TArray<EInputType>& InputsToRemove)
@@ -361,6 +373,9 @@ void UCharacterInputManager::SetupInputs(UEnhancedInputComponent* PlayerInput)
 	PlayerInput->BindAction(SpecialAttackAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleSpecialInput);
 	PlayerInput->BindAction(JumpAction, ETriggerEvent::Started, this, &UCharacterInputManager::HandleJumpInput);
 	PlayerInput->BindAction(PauseAction, ETriggerEvent::Started, this, &UCharacterInputManager::TriggerPause);
+	PlayerInput->BindAction(ResetAction, ETriggerEvent::Started, this, &UCharacterInputManager::ResetPositions);
+
+	
 }
 
 void UCharacterInputManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

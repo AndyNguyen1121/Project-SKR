@@ -103,6 +103,8 @@ public:
 	UInputAction* DashAction;
 	UPROPERTY(EditAnywhere)
 	UInputAction* PauseAction;
+	UPROPERTY(EditAnywhere)
+	UInputAction* ResetAction;
 	
 	// Movement Information
 	UPROPERTY(Replicated, VisibleAnywhere, BlueprintReadOnly, Category=MovementInput)
@@ -148,6 +150,7 @@ protected:
 	int FindLastInput(EInputType InputType);
 	//void PauseHoldFill(const FInputActionInstance& Value);
 	void TriggerPause(const FInputActionValue& Value);
+	void ResetPositions(const FInputActionValue& Value);
 
 protected:
 	// Input Buffer
